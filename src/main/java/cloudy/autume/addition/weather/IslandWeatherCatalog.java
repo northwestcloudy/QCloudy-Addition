@@ -8,6 +8,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -28,6 +29,7 @@ public final class IslandWeatherCatalog {
     private final String source;
     private final List<IslandWeather> islands;
     private final Map<IslandArea, IslandWeather> byIsland;
+    private final Set<Integer> weatherGlyphs;
 
     private IslandWeatherCatalog(int schemaVersion, String contentVersion, String source,
                                  List<IslandWeather> islands) {
@@ -42,6 +44,9 @@ public final class IslandWeatherCatalog {
             }
         }
         this.byIsland = Map.copyOf(indexed);
+        this.weatherGlyphs = islands.stream().flatMap(island -> island.weather().stream())
+                .flatMap(weather -> weather.scoreboardGlyphs().stream())
+                .collect(java.util.stream.Collectors.toUnmodifiableSet());
     }
 
     public static IslandWeatherCatalog instance() {
@@ -73,9 +78,22 @@ public final class IslandWeatherCatalog {
         IslandWeather island = byIsland.get(area);
         if (island == null) return Optional.empty();
         String expected = normalize(receivedName);
-        if (normalize(island.mild().name()).equals(expected)) return Optional.of(island.mild());
-        if (normalize(island.extreme().name()).equals(expected)) return Optional.of(island.extreme());
+        if (island.mild().matchesName(expected)) return Optional.of(island.mild());
+        if (island.extreme().matchesName(expected)) return Optional.of(island.extreme());
         return Optional.empty();
+    }
+
+    /** Resolves only an explicitly listed server weather glyph on this island. */
+    public Optional<Weather> findGlyph(IslandArea area, int codePoint) {
+        IslandWeather island = byIsland.get(area);
+        if (island == null) return Optional.empty();
+        return island.weather().stream()
+                .filter(weather -> weather.scoreboardGlyphs().contains(codePoint))
+                .findFirst().map(weather -> weather.forGlyph(codePoint));
+    }
+
+    public boolean isWeatherGlyph(int codePoint) {
+        return weatherGlyphs.contains(codePoint);
     }
 
     /** True when the name belongs to some other official weather island. */
@@ -117,8 +135,30 @@ public final class IslandWeatherCatalog {
     private static Weather weather(JsonObject value, Severity severity) {
         List<String> effects = new ArrayList<>();
         value.getAsJsonArray("effects").forEach(effect -> effects.add(effect.getAsString()));
+        List<Integer> glyphs = new ArrayList<>();
+        value.getAsJsonArray("scoreboardGlyphs").forEach(glyph -> {
+            String text = glyph.getAsString();
+            if (text.codePointCount(0, text.length()) != 1) {
+                throw new IllegalStateException("Weather glyph must be one Unicode code point");
+            }
+            glyphs.add(text.codePointAt(0));
+        });
+        List<String> aliases = new ArrayList<>();
+        if (value.has("nameAliases")) {
+            value.getAsJsonArray("nameAliases").forEach(alias -> aliases.add(alias.getAsString()));
+        }
+        Map<Integer, String> glyphNames = new HashMap<>();
+        if (value.has("scoreboardNames")) {
+            value.getAsJsonObject("scoreboardNames").entrySet().forEach(entry -> {
+                String glyph = entry.getKey();
+                if (glyph.codePointCount(0, glyph.length()) != 1) {
+                    throw new IllegalStateException("Weather glyph alias must be one Unicode code point");
+                }
+                glyphNames.put(glyph.codePointAt(0), entry.getValue().getAsString());
+            });
+        }
         return new Weather(value.get("id").getAsString(), value.get("name").getAsString(),
-                severity, effects);
+                severity, effects, glyphs, aliases, glyphNames);
     }
 
     private void validate() {
@@ -139,6 +179,8 @@ public final class IslandWeatherCatalog {
             if (island.name().isBlank() || island.mild().severity() != Severity.MILD
                     || island.extreme().severity() != Severity.EXTREME
                     || island.mild().effects().isEmpty() || island.extreme().effects().isEmpty()
+                    || island.mild().scoreboardGlyphs().isEmpty() || island.extreme().scoreboardGlyphs().isEmpty()
+                    || island.mild().scoreboardGlyphs().stream().anyMatch(island.extreme().scoreboardGlyphs()::contains)
                     || !ids.add(island.mild().id()) || !ids.add(island.extreme().id())) {
                 throw new IllegalStateException("Incomplete or duplicate weather entry for "
                         + island.island());
@@ -181,12 +223,35 @@ public final class IslandWeatherCatalog {
         }
     }
 
-    public record Weather(String id, String name, Severity severity, List<String> effects) {
+    public record Weather(String id, String name, Severity severity, List<String> effects,
+                          List<Integer> scoreboardGlyphs, List<String> nameAliases,
+                          Map<Integer, String> scoreboardNames) {
         public Weather {
             if (id == null || id.isBlank() || name == null || name.isBlank() || severity == null) {
                 throw new IllegalArgumentException("Weather entry is incomplete");
             }
             effects = effects == null ? List.of() : List.copyOf(effects);
+            scoreboardGlyphs = scoreboardGlyphs == null ? List.of() : List.copyOf(scoreboardGlyphs);
+            nameAliases = nameAliases == null ? List.of() : List.copyOf(nameAliases);
+            scoreboardNames = scoreboardNames == null ? Map.of() : Map.copyOf(scoreboardNames);
+            for (var entry : scoreboardNames.entrySet()) {
+                if (!scoreboardGlyphs.contains(entry.getKey()) || entry.getValue().isBlank()
+                        || !normalize(name).equals(normalize(entry.getValue()))
+                        && nameAliases.stream().noneMatch(alias -> normalize(alias).equals(normalize(entry.getValue())))) {
+                    throw new IllegalArgumentException("Weather glyph name must be a declared name or alias");
+                }
+            }
+        }
+
+        private boolean matchesName(String normalizedName) {
+            return normalize(name).equals(normalizedName)
+                    || nameAliases.stream().anyMatch(alias -> normalize(alias).equals(normalizedName));
+        }
+
+        private Weather forGlyph(int codePoint) {
+            String displayedName = scoreboardNames.getOrDefault(codePoint, name);
+            return displayedName.equals(name) ? this : new Weather(id, displayedName, severity,
+                    effects, scoreboardGlyphs, nameAliases, scoreboardNames);
         }
     }
 }

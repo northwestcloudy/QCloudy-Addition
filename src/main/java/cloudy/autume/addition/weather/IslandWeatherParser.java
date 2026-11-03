@@ -51,6 +51,10 @@ public final class IslandWeatherParser {
                 || receivedTexts == null) return ParseResult.unrecognized();
 
         List<String> lines = flatten(receivedTexts);
+        if (source == WeatherSnapshot.EvidenceSource.SCOREBOARD
+                && IslandWeatherScoreboardParser.containsWeatherGlyph(lines)) {
+            return IslandWeatherScoreboardParser.parse(island, lines);
+        }
         for (int index = 0; index < lines.size(); index++) {
             String line = lines.get(index);
             if (CLEAR.matcher(line).matches()) return ParseResult.clear();

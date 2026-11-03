@@ -1,3 +1,20 @@
+# QCloudy_Addition 0.3.11-alpha2+26.1.2 天气图标修复验证
+
+日期：2026-11-03；目标：仅 Minecraft 26.1.2；通道：Alpha。
+
+- 完整读取原版可见计分板名称组件与排序，保留天气 Unicode 图标；天气由图标和当前岛屿共同确定，不要求英文句式。
+- 官方已接收字体包验证 18 个天气字符；11 岛/22 条记录及名称兼容关联来源、限制见 [WEATHER_SCOREBOARD.md](WEATHER_SCOREBOARD.md)。没有将构造测试行冒充远端实服抓取。
+- 15 秒计分板证据有效期跨过短暂闪烁；只有新的有效观察续期。未知/冲突/跨岛图标不创建天气，切岛/换世界/明确结束清除，图标不生成倒计时。
+- Java 25 完成离线 `clean test build prepareRelease`；补齐普通昼夜符号与天气同时间行的兼容检查后再次完成全量 `test build prepareRelease`。最终 72 套件、519 项测试，0 失败、错误或跳过（新增 36 项）。
+- 两个 JAR 通过 ZIP CRC、重复路径、全部 JSON、JDK `jar --validate` 与 `unzip -t`；release 副本与 build/weather-alpha2/libs 逐字节相同。可运行包 456 个外层 class，全部 major 69，内嵌 Hypixel Mod API 正常。元数据为 client-only、精确 Minecraft 26.1.2、Java 25+，Alpha/core/稳定基线字段一致。
+
+- `release/QCloudy_Addition-0.3.11-alpha2+26.1.2.jar` — 4,066,337 bytes — SHA-256 `c24d324367d43966fd0b1dd9575c270364edefa233acae6420cbad0fa1180a8a`
+- `release/QCloudy_Addition-0.3.11-alpha2+26.1.2-sources.jar` — 3,242,116 bytes — SHA-256 `1163848e2003a26e153a91c1fab78c0eb8f5de229703abc33cfc9e89fdd2c302`
+
+本次未安装、启动或进行远端已登录 Hypixel 验收；仍需用新安装 JAR 在出现天气图标时确认实际 HUD。未创建标签、发布版本、上传 JAR 或部署网站/后端。旧版本验收记录保留如下。
+
+---
+
 # QCloudy_Addition 0.3.11 Beta 验证状态
 
 日期：2026-10-16<br>

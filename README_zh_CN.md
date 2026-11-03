@@ -1,13 +1,13 @@
 # QCloudy_Addition
 
-QCloudy_Addition 是纯客户端 Fabric 模组，专注于更清晰的 SkyBlock 地图、简洁的目标 HUD、被动视觉辅助、宠物信息、背包质量优化和可选组队/聊天工具。模组以英文为默认界面，并保留 Hypixel 发来的原始名称。当前源码准备交付 **Beta 0.3.11，支持 Minecraft 26.1.2 与 26.2**，汇总公开 Beta 0.3.10 之后完成的变化，等待用户发布；最新稳定版与更新检查基线仍为 Release 0.3.9。
+QCloudy_Addition 是纯客户端 Fabric 模组，专注于更清晰的 SkyBlock 地图、简洁的目标 HUD、被动视觉辅助、宠物信息、背包质量优化和可选组队/聊天工具。模组以英文为默认界面，并保留 Hypixel 发来的原始名称。当前开发交付为 **Alpha 0.3.11-alpha2，支持 Minecraft 26.1.2**，修复计分板天气图标识别；稳定更新基线仍为 Release 0.3.9。
 
 ## 快速入口
 
 - [功能总览](docs/FEATURES_zh_CN.md)
 - [实现与数据流](docs/IMPLEMENTATION_zh_CN.md)
 - [Modrinth 中文简介](docs/MODRINTH_DESCRIPTION_zh_CN.md)
-- [更新日志（Beta 0.3.11；下方保留开发历史）](CHANGELOG_zh_CN.md)
+- [更新日志（Alpha 0.3.11-alpha2；下方保留开发历史）](CHANGELOG_zh_CN.md)
 - [版本与产物命名规则](docs/VERSIONING_zh_CN.md)
 - [验收与验证](docs/VALIDATION_zh_CN.md)
 - [合规说明](docs/COMPLIANCE_zh_CN.md)
@@ -87,7 +87,7 @@ Quick View 只连接固定的 `https://api.qcloudy.net`；模组不包含也不�
 
 ### 活动
 
-- **Island Weather HUD**：只显示客户端从聊天、Action Bar、Tab、计分板或已打开的 Weather/Professor Wynd/Forecast 菜单中明确收到的当前岛屿天气；覆盖官方 11 个天气岛与 22 种普通/极端天气。只有服务器提供倒计时才显示剩余时间，可单独关闭效果列表。不会用公开周期猜测实时天气；换岛/换世界会立即清除，跨岛名称会拒绝，Glacite Mineshaft 明确排除。
+- **岛屿天气 HUD** —— 结合客户端收到的计分板天气图标与当前岛屿识别天气，支持 11 个天气岛。短暂图标闪烁不会立即隐藏面板；持续 15 秒未收到图标后清除状态，切岛或换世界立即清除。未知图标与 Glacite Mineshaft 不推断天气，单独的图标不产生剩余时间倒计时。
 
 ### 战斗
 
@@ -129,8 +129,8 @@ Quick View 只连接固定的 `https://api.qcloudy.net`；模组不包含也不�
 
 ## 安装
 
-1. 安装 Minecraft 26.1.2 与 Fabric API 0.155.2+26.1.2，或 Minecraft 26.2 与 Fabric API 0.154.2+26.2；Beta 0.3.11 还需要 Fabric Loader 0.19.3 或更新版本及 Java 25。
-2. 按当前 Minecraft 版本选择 `QCloudy_Addition-0.3.11+26.1.2-Beta.jar` 或 `QCloudy_Addition-0.3.11+26.2-Beta.jar`，放入实例 `mods` 文件夹。只安装一份可运行 JAR，`-sources.jar` 供浏览源码；Mod Menu 为可选依赖。
+1. 本 Alpha 安装 Minecraft 26.1.2、Fabric Loader 0.19.3+、Fabric API 0.155.2+26.1.2 与 Java 25。
+2. 把 `QCloudy_Addition-0.3.11-alpha2+26.1.2.jar` 放入实例 `mods` 文件夹，替换旧 QCA 安装 JAR。只安装一份可运行 QCA JAR；`-sources.jar` 供浏览源码，Mod Menu 为可选依赖。
 3. 启动游戏后按 `O` 或输入任一本地设置命令进行配置。
 
 ## 从源码构建
@@ -149,7 +149,7 @@ Hypixel 明确说明所有模组均由玩家自行承担使用风险，未明确
 
 Modrinth 中文发布描述：[docs/MODRINTH_DESCRIPTION_zh_CN.md](docs/MODRINTH_DESCRIPTION_zh_CN.md)
 
-当前 Beta 0.3.11 变化：[CHANGELOG_zh_CN.md](CHANGELOG_zh_CN.md)
+当前 Alpha 0.3.11-alpha2 变化：[CHANGELOG_zh_CN.md](CHANGELOG_zh_CN.md)
 
 发布检查清单：[docs/PUBLISHING_CHECKLIST_zh_CN.md](docs/PUBLISHING_CHECKLIST_zh_CN.md)
 

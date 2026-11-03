@@ -9,12 +9,27 @@
       "mild": {
         "id": "crimson_isle.ashfall",
         "name": "Ashfall",
-        "effects": ["+25 Fishing Speed", "+5 Combat Wisdom", "+2.5 Trophy Fish Chance"]
+        "effects": [
+          "+25 Fishing Speed",
+          "+5 Combat Wisdom",
+          "+2.5 Trophy Fish Chance"
+        ],
+        "scoreboardGlyphs": [
+          ""
+        ]
       },
       "extreme": {
         "id": "crimson_isle.hellstorm",
         "name": "Hellstorm",
-        "effects": ["+50 Fishing Speed", "+10 Combat Wisdom", "+5 Trophy Fish Chance", "Trophy Fish are 5% more likely to be Gold or Diamond"]
+        "effects": [
+          "+50 Fishing Speed",
+          "+10 Combat Wisdom",
+          "+5 Trophy Fish Chance",
+          "Trophy Fish are 5% more likely to be Gold or Diamond"
+        ],
+        "scoreboardGlyphs": [
+          ""
+        ]
       }
     },
     {
@@ -23,12 +38,28 @@
       "mild": {
         "id": "spiders_den.rain",
         "name": "Rain",
-        "effects": ["+25 Fishing Speed", "+5 Combat Wisdom", "+2.5% Sea Creature Chance", "Rain Slimes spawn around the island"]
+        "effects": [
+          "+25 Fishing Speed",
+          "+5 Combat Wisdom",
+          "+2.5% Sea Creature Chance",
+          "Rain Slimes spawn around the island"
+        ],
+        "scoreboardGlyphs": [
+          ""
+        ]
       },
       "extreme": {
         "id": "spiders_den.thunderstorm",
         "name": "Thunderstorm",
-        "effects": ["+50 Fishing Speed", "+10 Combat Wisdom", "+5% Sea Creature Chance", "Toxic Rain Slimes spawn around the island"]
+        "effects": [
+          "+50 Fishing Speed",
+          "+10 Combat Wisdom",
+          "+5% Sea Creature Chance",
+          "Toxic Rain Slimes spawn around the island"
+        ],
+        "scoreboardGlyphs": [
+          ""
+        ]
       }
     },
     {
@@ -37,12 +68,34 @@
       "mild": {
         "id": "moonglade_marsh.moonfall",
         "name": "Moonfall",
-        "effects": ["+25 Fishing Speed", "+10 Foraging Fortune", "+2.5% Sea Creature Chance"]
+        "effects": [
+          "+25 Fishing Speed",
+          "+10 Foraging Fortune",
+          "+2.5% Sea Creature Chance"
+        ],
+        "scoreboardGlyphs": [
+          ""
+        ]
       },
       "extreme": {
         "id": "moonglade_marsh.fog",
         "name": "Fog",
-        "effects": ["+50 Fishing Speed", "+25 Foraging Fortune", "+5% Sea Creature Chance", "Gain 10% more Forest Whispers"]
+        "effects": [
+          "+50 Fishing Speed",
+          "+25 Foraging Fortune",
+          "+5% Sea Creature Chance",
+          "Gain 10% more Forest Whispers"
+        ],
+        "scoreboardGlyphs": [
+          "",
+          ""
+        ],
+        "nameAliases": [
+          "Thunderstorm"
+        ],
+        "scoreboardNames": {
+          "": "Thunderstorm"
+        }
       }
     },
     {
@@ -51,12 +104,27 @@
       "mild": {
         "id": "dwarven_mines.breeze",
         "name": "Breeze",
-        "effects": ["+100 Mining Speed", "+25 Mining Fortune", "+25 Fishing Speed"]
+        "effects": [
+          "+100 Mining Speed",
+          "+25 Mining Fortune",
+          "+25 Fishing Speed"
+        ],
+        "scoreboardGlyphs": [
+          ""
+        ]
       },
       "extreme": {
         "id": "dwarven_mines.mist",
         "name": "Mist",
-        "effects": ["+250 Mining Speed", "+50 Mining Fortune", "+50 Fishing Speed", "Gain 10% more Mithril Powder"]
+        "effects": [
+          "+250 Mining Speed",
+          "+50 Mining Fortune",
+          "+50 Fishing Speed",
+          "Gain 10% more Mithril Powder"
+        ],
+        "scoreboardGlyphs": [
+          ""
+        ]
       }
     },
     {
@@ -65,12 +133,27 @@
       "mild": {
         "id": "crystal_hollows.breeze",
         "name": "Breeze",
-        "effects": ["+100 Mining Speed", "+25 Mining Fortune", "+25 Fishing Speed"]
+        "effects": [
+          "+100 Mining Speed",
+          "+25 Mining Fortune",
+          "+25 Fishing Speed"
+        ],
+        "scoreboardGlyphs": [
+          ""
+        ]
       },
       "extreme": {
         "id": "crystal_hollows.rockfall",
         "name": "Rockfall",
-        "effects": ["+250 Mining Speed", "+50 Mining Fortune", "+50 Fishing Speed", "Gain 10% more Gemstone Powder"]
+        "effects": [
+          "+250 Mining Speed",
+          "+50 Mining Fortune",
+          "+50 Fishing Speed",
+          "Gain 10% more Gemstone Powder"
+        ],
+        "scoreboardGlyphs": [
+          ""
+        ]
       }
     },
     {
@@ -79,12 +162,27 @@
       "mild": {
         "id": "glacite_tunnels.breeze",
         "name": "Breeze",
-        "effects": ["+100 Mining Speed", "+25 Mining Fortune", "+25 Fishing Speed"]
+        "effects": [
+          "+100 Mining Speed",
+          "+25 Mining Fortune",
+          "+25 Fishing Speed"
+        ],
+        "scoreboardGlyphs": [
+          ""
+        ]
       },
       "extreme": {
         "id": "glacite_tunnels.snowstorm",
         "name": "Snowstorm",
-        "effects": ["+250 Mining Speed", "+50 Mining Fortune", "+50 Fishing Speed", "Gain 10% more Glacite Powder"]
+        "effects": [
+          "+250 Mining Speed",
+          "+50 Mining Fortune",
+          "+50 Fishing Speed",
+          "Gain 10% more Glacite Powder"
+        ],
+        "scoreboardGlyphs": [
+          ""
+        ]
       }
     },
     {
@@ -93,12 +191,39 @@
       "mild": {
         "id": "the_end.wispful",
         "name": "Wispful",
-        "effects": ["+25 Mining Fortune", "+1 Tracking", "+5 Combat Wisdom"]
+        "effects": [
+          "+25 Mining Fortune",
+          "+1 Tracking",
+          "+5 Combat Wisdom"
+        ],
+        "scoreboardGlyphs": [
+          ""
+        ],
+        "nameAliases": [
+          "Wispfall"
+        ],
+        "scoreboardNames": {
+          "": "Wispfall"
+        }
       },
       "extreme": {
         "id": "the_end.void_storm",
         "name": "Void Storm",
-        "effects": ["+50 Mining Fortune", "+2.5 Tracking", "+10 Combat Wisdom", "Superior Dragons are 1% more likely to spawn"]
+        "effects": [
+          "+50 Mining Fortune",
+          "+2.5 Tracking",
+          "+10 Combat Wisdom",
+          "Superior Dragons are 1% more likely to spawn"
+        ],
+        "scoreboardGlyphs": [
+          ""
+        ],
+        "nameAliases": [
+          "Voidstorm"
+        ],
+        "scoreboardNames": {
+          "": "Voidstorm"
+        }
       }
     },
     {
@@ -107,12 +232,27 @@
       "mild": {
         "id": "backwater_bayou.smog",
         "name": "Smog",
-        "effects": ["+25 Fishing Speed", "+2.5 Sea Creature Chance", "+1 Treasure Chance"]
+        "effects": [
+          "+25 Fishing Speed",
+          "+2.5 Sea Creature Chance",
+          "+1 Treasure Chance"
+        ],
+        "scoreboardGlyphs": [
+          ""
+        ]
       },
       "extreme": {
         "id": "backwater_bayou.acid_rain",
         "name": "Acid Rain",
-        "effects": ["+50 Fishing Speed", "+5 Sea Creature Chance", "+2.5 Treasure Chance", "+20% chance to catch two pieces of Junk at once"]
+        "effects": [
+          "+50 Fishing Speed",
+          "+5 Sea Creature Chance",
+          "+2.5 Treasure Chance",
+          "+20% chance to catch two pieces of Junk at once"
+        ],
+        "scoreboardGlyphs": [
+          ""
+        ]
       }
     },
     {
@@ -121,12 +261,27 @@
       "mild": {
         "id": "lotus_atoll.tropical_rain",
         "name": "Tropical Rain",
-        "effects": ["+25 Fishing Speed", "+2.5 Sea Creature Chance", "+2.5 Trophy Chance"]
+        "effects": [
+          "+25 Fishing Speed",
+          "+2.5 Sea Creature Chance",
+          "+2.5 Trophy Chance"
+        ],
+        "scoreboardGlyphs": [
+          ""
+        ]
       },
       "extreme": {
         "id": "lotus_atoll.blossoming",
         "name": "Blossoming",
-        "effects": ["+50 Fishing Speed", "+5 Sea Creature Chance", "+5 Trophy Chance", "Trophy Frogs are 5% more likely to be Gold or Diamond"]
+        "effects": [
+          "+50 Fishing Speed",
+          "+5 Sea Creature Chance",
+          "+5 Trophy Chance",
+          "Trophy Frogs are 5% more likely to be Gold or Diamond"
+        ],
+        "scoreboardGlyphs": [
+          ""
+        ]
       }
     },
     {
@@ -135,12 +290,27 @@
       "mild": {
         "id": "garden.rain",
         "name": "Rain",
-        "effects": ["+5 Bonus Pest Chance", "+2.5 Overbloom", "+25 Farming Fortune"]
+        "effects": [
+          "+5 Bonus Pest Chance",
+          "+2.5 Overbloom",
+          "+25 Farming Fortune"
+        ],
+        "scoreboardGlyphs": [
+          ""
+        ]
       },
       "extreme": {
         "id": "garden.blooming",
         "name": "Blooming",
-        "effects": ["+10 Bonus Pest Chance", "+5 Overbloom", "+50 Farming Fortune", "Gain 10% more Sowdust"]
+        "effects": [
+          "+10 Bonus Pest Chance",
+          "+5 Overbloom",
+          "+50 Farming Fortune",
+          "Gain 10% more Sowdust"
+        ],
+        "scoreboardGlyphs": [
+          ""
+        ]
       }
     },
     {
@@ -149,13 +319,37 @@
       "mild": {
         "id": "jerrys_workshop.breeze",
         "name": "Breeze",
-        "effects": ["+25 Fishing Speed", "+5 Sea Creature Chance", "+2.5 Treasure Chance"]
+        "effects": [
+          "+25 Fishing Speed",
+          "+5 Sea Creature Chance",
+          "+2.5 Treasure Chance"
+        ],
+        "scoreboardGlyphs": [
+          ""
+        ]
       },
       "extreme": {
         "id": "jerrys_workshop.blizzard",
         "name": "Blizzard",
-        "effects": ["+50 Fishing Speed", "+10 Sea Creature Chance", "+5 Treasure Chance", "Gain 10% more Ice Essence"]
+        "effects": [
+          "+50 Fishing Speed",
+          "+10 Sea Creature Chance",
+          "+5 Treasure Chance",
+          "Gain 10% more Ice Essence"
+        ],
+        "scoreboardGlyphs": [
+          ""
+        ]
       }
     }
-  ]
+  ],
+  "scoreboardGlyphSource": {
+    "url": "https://resourcepacks.hypixel.net/SkyBlock/1b5b3899-cdc3-4c90-ac57-7d3867e099d5/84.zip",
+    "sha1": "5a79711e084ac6da613fb1195c4e69117566a528",
+    "font": "assets/minecraft/font/default.json",
+    "texture": "assets/hypixel_skyblock/textures/gui/weather.png",
+    "verifiedDate": "2026-11-03",
+    "nameAssociationReference": "https://hypixelskyblock.minecraft.wiki/w/Weather?oldid=865520",
+    "note": "Official font verifies code points and bitmap positions; names are associated using the original official weather table and the cited community documentation. Glyph-name aliases preserve the original table IDs and legacy text names."
+  }
 }

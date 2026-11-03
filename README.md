@@ -1,13 +1,13 @@
 # QCloudy_Addition
 
-QCloudy_Addition is a client-only Fabric mod focused on readable SkyBlock maps, compact objective HUDs, client-side visual helpers, pet information, inventory quality-of-life tools, and opt-in party/chat utilities. The mod is bilingual, English-first, and keeps Hypixel-provided names in their original form. This source tree prepares **Beta 0.3.11 for Minecraft 26.1.2 and 26.2** for publication. It consolidates the completed changes since public Beta 0.3.10; the latest stable release and update-check baseline remain Release 0.3.9.
+QCloudy_Addition is a client-only Fabric mod focused on readable SkyBlock maps, compact objective HUDs, client-side visual helpers, pet information, inventory quality-of-life tools, and opt-in party/chat utilities. The mod is bilingual, English-first, and keeps Hypixel-provided names in their original form. The current development output is **Alpha 0.3.11-alpha2 for Minecraft 26.1.2**, correcting scoreboard weather-icon detection. The stable-update baseline remains Release 0.3.9.
 
 ## Quick links
 
 - [Feature list](docs/FEATURES.md)
 - [Implementation notes](docs/IMPLEMENTATION.md)
 - [Modrinth description](docs/MODRINTH_DESCRIPTION.md)
-- [Changelog (Beta 0.3.11; earlier development history below)](CHANGELOG.md)
+- [Changelog (Alpha 0.3.11-alpha2; earlier history below)](CHANGELOG.md)
 - [Version and artifact naming](docs/VERSIONING.md)
 - [Validation](docs/VALIDATION.md)
 - [Compliance](docs/COMPLIANCE.md)
@@ -89,7 +89,7 @@ Foraging and Hunting are separate top-level settings categories, while Safari is
 
 ### Events
 
-- **Island Weather HUD** — tracks the explicit mild/extreme weather currently received for Crimson Isle, Spider's Den, Moonglade Marsh, Dwarven Mines, Crystal Hollows, Glacite Tunnels, The End, Backwater Bayou, Lotus Atoll, Garden, or Jerry's Workshop. It can show the bundled effects and a remaining time only when that time arrived in server text. It never derives live weather from the published cadence; an island/world change invalidates the snapshot, cross-island weather is rejected, and Glacite Mineshafts are intentionally outside the weather set.
+- **Island Weather HUD** — reads the received scoreboard weather symbol together with the current island. It supports all 11 weather islands, keeps the panel through brief icon blinking, and expires missing scoreboard evidence after 15 seconds. Island/world changes clear it immediately; unknown symbols and Glacite Mineshafts never receive guessed weather. A symbol does not supply a remaining-time countdown.
 
 ### Combat
 
@@ -135,8 +135,8 @@ Inventory and menu tools include the Attribute Shard Fusion Guide, item timestam
 
 ## Installation
 
-1. Install Minecraft 26.1.2 with Fabric API 0.155.2+26.1.2, or Minecraft 26.2 with Fabric API 0.154.2+26.2. Beta 0.3.11 requires Fabric Loader 0.19.3 or newer and Java 25.
-2. Put either `QCloudy_Addition-0.3.11+26.1.2-Beta.jar` or `QCloudy_Addition-0.3.11+26.2-Beta.jar`, matching your exact Minecraft version, in the instance's `mods` folder. Install only one playable JAR; `-sources.jar` files are for source browsing. Mod Menu is optional.
+1. Install Minecraft 26.1.2, Fabric Loader 0.19.3+, Fabric API 0.155.2+26.1.2, and Java 25 for this Alpha output.
+2. Put `QCloudy_Addition-0.3.11-alpha2+26.1.2.jar` in the instance's `mods` folder, replacing the older QCA playable JAR. Install only one playable QCA JAR; `-sources.jar` is for source browsing. Mod Menu is optional.
 3. Start the game and press `O` or type one of the local settings commands to configure the mod.
 
 ## Building from source
@@ -157,7 +157,7 @@ Implementation and data flow: [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md)
 
 Modrinth-ready description: [docs/MODRINTH_DESCRIPTION.md](docs/MODRINTH_DESCRIPTION.md)
 
-Current Beta 0.3.11 changes: [CHANGELOG.md](CHANGELOG.md)
+Current Alpha 0.3.11-alpha2 changes: [CHANGELOG.md](CHANGELOG.md)
 
 Publication checklist: [docs/PUBLISHING_CHECKLIST.md](docs/PUBLISHING_CHECKLIST.md)
 

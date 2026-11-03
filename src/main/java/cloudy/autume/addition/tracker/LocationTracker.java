@@ -2,14 +2,7 @@ package cloudy.autume.addition.tracker;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.scores.DisplaySlot;
-import net.minecraft.world.scores.Objective;
-import net.minecraft.world.scores.PlayerTeam;
-import net.minecraft.world.scores.ScoreHolder;
-import net.minecraft.world.scores.Scoreboard;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
@@ -212,22 +205,8 @@ public final class LocationTracker {
     }
 
     private static List<String> scoreboardLines(Minecraft client) {
-        List<String> result = new ArrayList<>();
-        Scoreboard scoreboard = client.level.getScoreboard();
-        Objective objective = scoreboard.getDisplayObjective(DisplaySlot.BY_ID.apply(1));
-        if (objective == null) return result;
-
-        Component title = objective.getDisplayName();
-        result.add(strip(title.getString()));
-        for (ScoreHolder holder : scoreboard.getTrackedPlayers()) {
-            if (!scoreboard.listPlayerScores(holder).containsKey(objective)) continue;
-            PlayerTeam team = scoreboard.getPlayersTeam(holder.getScoreboardName());
-            if (team == null) continue;
-            String line = team.getPlayerPrefix().getString() + team.getPlayerSuffix().getString();
-            line = strip(line).trim();
-            if (!line.isEmpty()) result.add(line);
-        }
-        return result;
+        return SidebarScoreboardReader.read(client.level.getScoreboard(),
+                client.player == null ? null : client.player.getScoreboardName());
     }
 
     private static String strip(String text) {

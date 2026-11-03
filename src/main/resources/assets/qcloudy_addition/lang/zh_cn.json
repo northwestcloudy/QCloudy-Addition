@@ -268,7 +268,7 @@
   "config.desc.hunting.safari_dashboard": "显示本轮用时、Ticket Tier 与有明确客户端证据的 Eagle 状态，不重复显示 Safari Essence。",
   "config.hunting.eagle_status": "Eagle 伙伴状态",
   "config.weather.hud": "岛屿天气 HUD",
-  "config.desc.weather.hud": "仅显示客户端从 Tab、计分板、聊天、动作栏或天气菜单明确收到的当前岛屿天气；不会按 20 分钟周期自行推算。",
+  "config.desc.weather.hud": "根据计分板天气图标与当前岛屿显示天气；短暂图标闪烁不会立即隐藏，证据过期或切换岛屿后清除。",
   "config.weather.show_bonuses": "显示天气效果",
   "config.hunting.safari_shard_stats": "捕获 Shard 统计",
   "config.desc.hunting.safari_shard_stats": "在 Hunting HUD 中按地区显示本轮捕获的 Safari Shards。默认关闭。",

@@ -268,7 +268,7 @@
   "config.desc.hunting.safari_dashboard": "Elapsed run time, Ticket Tier, and evidence-bounded Eagle status without duplicating Safari Essence.",
   "config.hunting.eagle_status": "Eagle companion status",
   "config.weather.hud": "Island Weather HUD",
-  "config.desc.weather.hud": "Shows only current-island weather explicitly received in Tab, scoreboard, chat, action bar, or a weather menu. It never predicts the 20-minute cadence.",
+  "config.desc.weather.hud": "Shows current-island weather from its scoreboard icon. Brief icon blinking is tolerated; missing evidence or island changes clear the panel.",
   "config.weather.show_bonuses": "Show weather effects",
   "config.hunting.safari_shard_stats": "Captured Shard Stats",
   "config.desc.hunting.safari_shard_stats": "Shows captured Safari Shards grouped by biome in the Hunting HUD. Off by default.",

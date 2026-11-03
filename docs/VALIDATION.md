@@ -1,3 +1,20 @@
+# QCloudy_Addition 0.3.11-alpha2+26.1.2 weather-icon validation
+
+Date: 2026-11-03; target: Minecraft 26.1.2 only; channel: Alpha.
+
+- Match vanilla visible-sidebar name components/order and preserve weather Unicode. Resolve weather from the received symbol plus current island, without requiring an English sentence.
+- The received official font verifies 18 weather characters. Sources and limits for the 11-island/22-record associations and name compatibility are in [WEATHER_SCOREBOARD.md](WEATHER_SCOREBOARD.md). Constructed regression rows are not captured remote-game fixtures.
+- A 15-second scoreboard-evidence lifetime bridges brief blinking; only valid observations renew it. Unknown/conflicting/cross-island symbols cannot create weather; island/world changes and explicit ends clear it. Symbols invent no countdown.
+- Java 25 completed offline `clean test build prepareRelease`; after adding day/night decoration compatibility, full `test build prepareRelease` passed again. Final result: 72 suites, 519 tests, no failures/errors/skips (36 new cases).
+- Both JARs pass ZIP CRC, duplicate-path, packaged-JSON, JDK `jar --validate`, and `unzip -t` checks. Release copies match build/weather-alpha2/libs byte for byte. Playable contains 456 outer classes, all major 69, plus a valid nested Hypixel Mod API. Metadata is client-only, exact Minecraft 26.1.2, Java 25+, with matching Alpha/core/stable-baseline fields.
+
+- `release/QCloudy_Addition-0.3.11-alpha2+26.1.2.jar` — 4,066,337 bytes — SHA-256 `c24d324367d43966fd0b1dd9575c270364edefa233acae6420cbad0fa1180a8a`
+- `release/QCloudy_Addition-0.3.11-alpha2+26.1.2-sources.jar` — 3,242,116 bytes — SHA-256 `1163848e2003a26e153a91c1fab78c0eb8f5de229703abc33cfc9e89fdd2c302`
+
+No installation, client launch, or authenticated remote-Hypixel acceptance test was performed. The new playable JAR still needs an in-game HUD check while a weather symbol is present. No tag, public release, JAR upload, website deployment, or backend deployment was performed. Earlier validation records follow unchanged.
+
+---
+
 # QCloudy_Addition 0.3.11 Beta validation status
 
 Date: 2026-10-16<br>

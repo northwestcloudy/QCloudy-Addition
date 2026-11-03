@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.11-alpha2] - 2026-11-03
+
+Alpha development output for Minecraft 26.1.2 only.
+
+- Fix Weather HUD ignoring icon-only live sidebar weather: resolve the received symbol together with the current island, without requiring an English weather sentence.
+- Read the same visible sidebar name components/order as vanilla, preserving owner/display-name weather Unicode while excluding hidden and overflow rows.
+- Retain fresh symbol evidence through brief blinking and expire it after 15 seconds without a valid refresh; clear on island/world changes or explicit end, without guessing a cadence or countdown.
+- Add glyph mappings and regressions for shared symbols, conflicting/cross-island evidence, and lifecycle expiry; retain legacy weather IDs and text-name compatibility.
+
 All notable public changes to QCloudy_Addition are documented here.
 
 ## [0.3.11-beta] - 2026-10-16

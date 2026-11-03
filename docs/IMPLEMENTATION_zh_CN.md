@@ -49,7 +49,7 @@ Feesh 使用 Kotlin 委托设置，而不是可直接修改的公开字段。适
 
 ### 1.2 永久开启的 Release 更新提醒
 
-这是客户端生命周期基础设施，不是可配置玩法功能，因此没有 `ModConfig` 数值，也不显示功能卡片。`ReleaseBuildInfo` 会读取构建资源中内嵌的 QCA 通道、版本、Minecraft 目标与大于零的 Release 基线序号；Beta 0.3.11 内嵌当前已发布稳定版基线 `1`。客户端入口会为所有通道注册进入世界监听器，但 Alpha 会在本地门控处直接返回，不会安排任务或构造 HTTP 请求。对 Beta 与 Release，`ReleaseUpdateChecker` 的原子进程门控保证整个客户端进程最多安排一次检查。第一次进入世界后延迟五秒执行，网络工作不占用渲染/客户端线程。
+这是客户端生命周期基础设施，不是可配置玩法功能，因此没有 `ModConfig` 数值，也不显示功能卡片。`ReleaseBuildInfo` 会读取构建资源中内嵌的 QCA 通道、版本、Minecraft 目标与大于零的 Release 基线序号；当前 Alpha 构建内嵌稳定更新基线 `1`。客户端入口会为所有通道注册进入世界监听器，但 Alpha 会在本地门控处直接返回，不会安排任务或构造 HTTP 请求。对 Beta 与 Release，`ReleaseUpdateChecker` 的原子进程门控保证整个客户端进程最多安排一次检查。第一次进入世界后延迟五秒执行，网络工作不占用渲染/客户端线程。
 
 `ReleaseUpdateChecker` 最多尝试向 `https://www.qcloudy.net/assets/data/release-manifest.json` 发送一次 HTTPS `GET`：连接超时五秒、请求超时十秒、重定向策略为 `NEVER`、只接受 HTTP 200、User-Agent 为 `QCloudy_Addition/<版本>`，响应上限为 128 KiB。`ReleaseManifest` 解析 schema 版本 1，并要求 `channel` 精确为 `Release`、`releaseSequence` 为大于零且高于内嵌基线的整数、版本为三段纯数字且 Tag 精确为 `v<版本>`，同时资产列表中必须只有一项与当前 Minecraft 完全匹配的可运行文件 `QCloudy_Addition-<版本>+<minecraft>-Release.jar`。该资产还必须包含小写 `sha256:<64 位十六进制>`，而且 HTTPS URL 的主机、仓库、精确 `v<版本>` Release Tag 与文件名都必须符合官方 `northwestcloudy/QCloudy-Addition` GitHub 资产路径；重复匹配直接判为无效。它不会选择第一个模糊匹配的 Release，也不会把 Alpha/Beta 后缀当成稳定版本比较。
 
@@ -59,7 +59,7 @@ Feesh 使用 Kotlin 委托设置，而不是可直接修改的公开字段。适
 
 ### 1.3 SkyBlock 0.27.2 证据生命周期
 
-`IslandWeatherTracker` 只接受属于当前 `IslandArea`、且已经从聊天、Action Bar、Tab、计分板或标题受限 Weather 菜单收到的天气名称。`island_weather_v1.json` 精确固定 11 个岛、22 种普通/极端天气；只有同一证据携带剩余时间才显示该时间，不在本地递减，也不会本地推进公开周期。换岛、换世界、明确结束或 Mineshaft 状态都会清除快照。Weather 面板拥有独立外观、位置、缩放与效果行开关。
+`SidebarScoreboardReader` 按原版可见计分板顺序读取完整显示名称（包括 team prefix/owner/suffix 或现代 displayName），保留 Unicode 天气图标。`IslandWeatherScoreboardParser` 仅在 SCOREBOARD 来源识别独立天气图标或时钟行中的已列出图标，并用当前 `IslandArea` 选择具体天气；跨岛或冲突图标拒绝。已收到的计分板天气证据最多保留 15 秒以跨过闪烁，真实图标刷新续期；时间行、未知图标与无关消息不能续期。换岛、换世界或明确结束立即清除，图标不产生倒计时；既有明确文字路径保留。来源、18 个字体码点及名称兼容关联见 [WEATHER_SCOREBOARD.md](WEATHER_SCOREBOARD.md)。
 
 `SafariEagleTracker` 只保存本次会话证据，当前只接入单个 Safari Essence Shop 物品或本机 Safari Widget。纯实体辅助函数在调用方没有独立证明本机归属时会拒绝，因此 QCA 不扫描任意附近 Eagle。没有可接受证据时，解锁、在场与品质保持未知；离开 Safari 或换世界即重置。`PetSkinTracker` 另行读取 Pets 菜单收到的 `petInfo`：只有受支持 tier 才参与经验曲线，UUID 用于精确实例存储，未知 UUID 的 Precursor Drone 不会读取或写入类型级配件状态。三种 Drone Mod 离线打包。换世界还会同时清理 Tab、宠物、Hunting、天气、钓鱼、Deployable、Dungeon 发布、PartyInfo 与 membership epoch 的运行时状态，但不丢弃用户设置或 Profile 记忆。
 
