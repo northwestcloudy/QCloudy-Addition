@@ -4,6 +4,7 @@
 
 | 功能 | 客户端输入 | 本地输出 | 对外发送 |
 |---|---|---|---|
+| 终端中键点击 | 真实普通左键、官方 SkyBlock 会话、实时 F7/M7、精确原版 ChestMenu 标题/格数及被点上方有物品格子、空光标 | 独立默认关闭的输入转换；Color、右键/Shift、背包和拖拽保持原样 | 每次物理按下一次标准容器输入，原始左键被按钮 2 + `ContainerInput.CLONE` 替换；不判断答案/时机，不排队或连点 |
 | 矮人矿洞地图 | 仅玩家 X/Z/yaw；投影明确排除 Y 与子地点文字 | 固定示意 PNG 与实时大致位置箭头 HUD | 无 |
 | 冰川隧道地图 | 玩家 X/Y/Z/yaw、解析到的地点 | 固定分层 PNG 与箭头 HUD | 无 |
 | 挖矿任务/粉尘/HOTM 配置 | 已收到的 Tab 文本及玩家已打开菜单中的物品名/说明 | 文字与进度条 HUD、缓存的当前配置名 | 无 |
@@ -85,7 +86,10 @@
 
 ## 网络与自动化审计
 
-QCA 打包 Hypixel 官方 Mod API Fabric 实现，用于接收服务器的 Hello/Location plugin message、注册 Location 事件，并且只在活动中的已开启 Dungeon 入队判定时请求/接收 PartyInfo。QCA 不自行实现协议，不用 Public API 判断当前连接，不持有客户端 Hypixel API Key，不自动发送 `/locraw`，也不会直接请求需要认证的 Hypixel Profile 端点。模组不包含 WebSocket、遥测、坐标共享服务、自动下载/安装更新器、宏、模拟输入、自动点击/移动或方块交互。QCloudy 有界 API 客户端与下述 Release 提醒客户端是 QCA 自有的两条网页访问路径；对外网络包/指令仅限于上方逐项列出的官方 PartyInfo 权威刷新、快捷命令、点击动作、组队/聊天工具、受保护的入队指令，以及玩家点击“重新连接”后的一次普通服务器连接。重连没有倒计时、重试循环、后台尝试或自动加入。
+终端中键点击会改变发给服务器的标准容器输入，因此属于主动输入转换，不能归为纯 HUD 或“完全无服务器包”。它默认关闭，独立于 Quick View，只在官方已确认的 SkyBlock 会话、实时 F7/M7、精确原版 ChestMenu 标题/格数、上方有物品格子和空光标条件下替换一次真实普通左键；不额外生成物理输入、选择答案或时机、排队或连点。Color、右键/Shift、玩家背包和拖拽保持原样。其他模组的自定义 Terminal GUI 不在本次路径内，未进行实服验收，也不承诺所有 Mod 兼容。
+
+
+QCA 打包 Hypixel 官方 Mod API Fabric 实现，用于接收服务器的 Hello/Location plugin message、注册 Location 事件，并且只在活动中的已开启 Dungeon 入队判定时请求/接收 PartyInfo。QCA 不自行实现协议，不用 Public API 判断当前连接，不持有客户端 Hypixel API Key，不自动发送 `/locraw`，也不会直接请求需要认证的 Hypixel Profile 端点。模组不包含 WebSocket、遥测、坐标共享服务、自动下载/安装更新器、宏、模拟输入、自动点击/移动或方块交互。QCloudy 有界 API 客户端与下述 Release 提醒客户端是 QCA 自有的两条网页访问路径；对外网络包/指令仅限于上方逐项列出的官方 PartyInfo 权威刷新、快捷命令、点击动作、一对一终端容器输入替换、组队/聊天工具、受保护的入队指令，以及玩家点击“重新连接”后的一次普通服务器连接。重连没有倒计时、重试循环、后台尝试或自动加入。
 
 Dungeon/市场客户端只接受普通 HTTPS 端口的 `https://api.qcloudy.net`，禁止跳转，连接超时五秒、请求超时十五秒、响应上限 4 MiB。Dungeon 请求会让 QCloudy 服务器看到连接 IP、QCA User-Agent、新成员名称与可选发布/排队楼层；它不会发送 Minecraft 会话凭据、Cookie、Hypixel API Key、服务器地址、模组列表、聊天记录、坐标或遥测标识。后端持有应用 Key，只提供固定转换端点而不是通用代理，会合并/缓存上游请求、限制解码 NBT 大小并保留私密/缺失/过旧状态。规则证据绑定目标 UUID、Profile 选择、楼层、新鲜度与来源覆盖；证据缺失/版本不支持、私密/缺失资料、身份/楼层过旧或不符、背包/宠物/职业不完整、PartyInfo 不确定或网络失败，均不能成为自动失败。证据版本 2 只使用 selected Profile 的 Dungeon Secrets 与明确 F1–F7/M1–M7 完成次数计算平均值；版本 1 只作过渡兼容，其平均值保持 UNKNOWN；Mage 新人完整跳过该规则。模组只在进程内缓存成功 Quick View 60 秒；远程玩家数据和价格历史不会写入 QCA 本地配置。
 

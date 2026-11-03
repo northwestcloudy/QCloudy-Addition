@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.11-alpha3] - 2026-11-03
+
+Alpha development output for Minecraft 26.1.2 only, retaining the Alpha 2 weather-icon repair.
+
+- Add the independent, default-off Dungeons → Terminals → Terminal Middle Click toggle.
+- In confirmed Hypixel SkyBlock with live F7/M7 evidence and an exact vanilla menu title/size match, replace ordinary left clicks on occupied upper-menu slots with one middle click for Order, Name, Panes, Same Color/Rubix, and Melody.
+- Preserve Select Color, right clicks, Shift clicks, player-inventory slots, and dragging. Empty-cursor guards and vanilla release handling keep each physical press to one standard container input.
+- Do not select answers or Melody timing or repeat clicks. Other mods' custom Terminal GUIs are outside this path; authenticated live acceptance remains unverified.
+
 ## [0.3.11-alpha2] - 2026-11-03
 
 Alpha development output for Minecraft 26.1.2 only.

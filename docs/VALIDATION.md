@@ -1,3 +1,20 @@
+# QCloudy_Addition 0.3.11-alpha3+26.1.2 terminal-middle-click validation
+
+Date: 2026-11-03; target: Minecraft 26.1.2 only; channel: Alpha.
+
+- Add independent, default-off Dungeons → Terminals → Terminal Middle Click, persisted as `dungeons.terminalMiddleClick` independently of Dungeon Quick View.
+- Require authoritative SkyBlock, a current live F7/M7 location row, the same ChestMenu/player container, exact title/upper-slot count, an occupied upper-container slot, and an empty cursor. Replace ordinary left PICKUP with button 2 / CLONE in Order, Name, Panes, Same Color, and Melody. Color, right/Shift clicks, carried items, player inventory, dragging, and uncertain contexts remain unchanged.
+- Modify the existing `slotClicked` invocation inside `mouseClicked`, without an additional sender call. Clear doubleclick before vanilla sets skipNextRelease, preventing release-time PICKUP_ALL. There is no answer/timing judgement, queued clicking, or automatic repeated input.
+- Java 25 offline `clean test build prepareRelease` passed: 74 suites / 545 tests, with no failures/errors/skips, 26 new cases over Alpha2. Two Fabric JUnit/Knot checks confirm the real Minecraft target contains both the conversion handler and existing Group Builder observer. These establish class transformation/signature validity, not live server packet counts.
+- Both JARs pass ZIP CRC, duplicate-path, packaged-JSON, JDK `jar --validate`, and `unzip -t` checks. Release copies match build/terminal-alpha3/libs byte for byte. Playable contains 459 outer classes, all major 69, and a valid nested Hypixel Mod API. Version/channel/Minecraft/client metadata and both language resources match. The previous weather-icon repair remains packaged.
+
+- `release/QCloudy_Addition-0.3.11-alpha3+26.1.2.jar` — 4,073,714 bytes — SHA-256 `22e804e6eba11f8318e0c9bb78a8d92a281b6e6b64831fa322ede7ab8e8834cc`
+- `release/QCloudy_Addition-0.3.11-alpha3+26.1.2-sources.jar` — 3,244,806 bytes — SHA-256 `ebb0a5d3ac0527b0241ac7244e55e522e63dd6ea349b30c4e4b03a389285d1ba`
+
+No installation, game launch, or authenticated Hypixel F7/M7 acceptance test was performed. Other mods' custom terminal GUIs are outside this vanilla ChestMenu click path. No JAR upload, public release/tag, website deployment, or backend deployment occurred. Earlier validation records follow.
+
+---
+
 # QCloudy_Addition 0.3.11-alpha2+26.1.2 weather-icon validation
 
 Date: 2026-11-03; target: Minecraft 26.1.2 only; channel: Alpha.

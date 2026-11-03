@@ -672,6 +672,7 @@ public final class ConfigScreen extends Screen {
         COMBAT_DEPLOYABLES(Category.COMBAT, "config.group.deployables"),
         COMBAT_VISIBILITY(Category.COMBAT, "config.group.combat_visibility"),
         DUNGEON_PARTY(Category.DUNGEONS, "config.group.dungeon_party"),
+        DUNGEON_TERMINALS(Category.DUNGEONS, "config.group.dungeon_terminals"),
         WEATHER_EVENTS(Category.EVENTS, "config.group.weather"),
         PET_DISPLAY(Category.ITEMS_AND_MENUS, "config.group.pet_display"),
         CENTURY_CAKES(Category.ITEMS_AND_MENUS, "config.group.century_cakes"),
@@ -709,6 +710,8 @@ public final class ConfigScreen extends Screen {
                 "config.desc.commands.party_commands"),
         DUNGEON_QUICK_VIEW(FeatureGroup.DUNGEON_PARTY, "config.dungeon.quick_view",
                 "config.desc.dungeon.quick_view"),
+        TERMINAL_MIDDLE_CLICK(FeatureGroup.DUNGEON_TERMINALS, "config.dungeon.terminal_middle_click",
+                "config.desc.dungeon.terminal_middle_click"),
         WEATHER_HUD(FeatureGroup.WEATHER_EVENTS, "config.weather.hud", "config.desc.weather.hud"),
         FISHING_BITE_ALERT(FeatureGroup.FISHING, "config.fishing.bite_alert", "config.desc.fishing.bite_alert"),
         DWARVEN_MAP(FeatureGroup.MAPS, "config.dwarven_map", "config.desc.dwarven_map"),
@@ -780,6 +783,7 @@ public final class ConfigScreen extends Screen {
                 case FAST_PARTY_COMMANDS -> config.chat.fastPartyCommands;
                 case PARTY_COMMANDS -> config.chat.partyCommands;
                 case DUNGEON_QUICK_VIEW -> config.dungeons.playerQuickView;
+                case TERMINAL_MIDDLE_CLICK -> config.dungeons.terminalMiddleClick;
                 case WEATHER_HUD -> config.weather.hud;
                 case FISHING_BITE_ALERT -> config.fishing.biteAlert;
                 case DWARVEN_MAP -> config.maps.dwarvenMines;
@@ -845,6 +849,8 @@ public final class ConfigScreen extends Screen {
                     config.dungeons.playerQuickView = !config.dungeons.playerQuickView;
                     DungeonQuickViewManager.onAdmissionPolicyChanged();
                 }
+                case TERMINAL_MIDDLE_CLICK -> config.dungeons.terminalMiddleClick =
+                        !config.dungeons.terminalMiddleClick;
                 case WEATHER_HUD -> config.weather.hud = !config.weather.hud;
                 case FISHING_BITE_ALERT -> config.fishing.biteAlert = !config.fishing.biteAlert;
                 case DWARVEN_MAP -> config.maps.dwarvenMines = !config.maps.dwarvenMines;
@@ -920,7 +926,7 @@ public final class ConfigScreen extends Screen {
                 case HUD_ANIMATIONS, HUNTING_ALERT_SOUND, UNIFIED_SETTINGS_EDITOR, UNIFIED_HUD_EDITOR,
                         MANUAL_RECONNECT, CHAT_CHANNEL_SWITCHER, PARTY_AUTO_ACCEPT, DIRECT_MESSAGE_PARTY_REQUEST,
                         QUICK_PRIVATE_PARTY_REQUEST, FAST_PARTY_COMMANDS, PARTY_COMMANDS,
-                        DUNGEON_QUICK_VIEW,
+                        DUNGEON_QUICK_VIEW, TERMINAL_MIDDLE_CLICK,
                         FISHING_BITE_ALERT,
                         COLD_SAFETY, DOOMSPIRAL_READY, WARDEN_READY_ALERT,
                         FAIRY_SOUL_WAYPOINTS, SAFARI_CRITTER_HIGHLIGHT, BEEHEEMOTH_HELPER,
@@ -948,6 +954,7 @@ public final class ConfigScreen extends Screen {
         boolean hasSettings() {
             if (this == HUD_ANIMATIONS || this == HUNTING_ALERT_SOUND
                     || this == MANUAL_RECONNECT || this == DEATH_SAVE_ALERTS
+                    || this == TERMINAL_MIDDLE_CLICK
                     || this == DIRECT_MESSAGE_PARTY_REQUEST
                     || this == QUICK_PRIVATE_PARTY_REQUEST) return false;
             if (this == FAIRY_SOUL_WAYPOINTS) return false;

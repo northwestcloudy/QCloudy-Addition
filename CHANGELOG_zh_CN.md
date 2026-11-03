@@ -1,5 +1,14 @@
 # 更新日志
 
+## [0.3.11-alpha3] - 2026-11-03
+
+仅 Minecraft 26.1.2 的 Alpha 开发交付；保留 Alpha 2 的天气图标修复。
+
+- 新增独立、默认关闭的“地牢 → 终端 → 终端中键点击”开关。
+- 仅在已确认 Hypixel SkyBlock、实时 F7/M7 及精确原版菜单标题/格数条件下，把 Order、Name、Panes、Same Color/Rubix、Melody 上方有物品格子的普通左键转换为一次中键。
+- Color 保持原样；右键、Shift 点击、背包格子和拖拽保持原样。空光标条件与原版点击释放状态保证每次物理按下只发送一次标准容器输入。
+- 不判断答案或 Melody 时机，不自动连点；本次不覆盖其他 Mod 的自定义 Terminal GUI，尚未完成实服验收。
+
 ## [0.3.11-alpha2] - 2026-11-03
 
 仅 Minecraft 26.1.2 的 Alpha 开发交付。

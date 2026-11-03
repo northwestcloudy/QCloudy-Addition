@@ -260,6 +260,7 @@ public final class ModConfig {
 
     public static final class Dungeons {
         public boolean playerQuickView = true;
+        public boolean terminalMiddleClick;
         public PartyFinderAutoKick partyFinderAutoKick = new PartyFinderAutoKick();
 
         private void normalize() {

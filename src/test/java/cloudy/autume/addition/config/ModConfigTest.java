@@ -11,6 +11,34 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 final class ModConfigTest {
     @Test
+    void terminalMiddleClickDefaultsOffAndSurvivesNormalizationAndPersistenceIndependently() {
+        com.google.gson.Gson gson = new com.google.gson.Gson();
+        ModConfig legacy = gson.fromJson("{\"configVersion\":32,\"dungeons\":{\"playerQuickView\":false}}",
+                ModConfig.class);
+        legacy.normalize();
+        assertFalse(legacy.dungeons.terminalMiddleClick);
+        assertFalse(legacy.dungeons.playerQuickView);
+
+        legacy.dungeons.terminalMiddleClick = true;
+        legacy.dungeons.partyFinderAutoKick = null;
+        legacy.normalize();
+        assertTrue(legacy.dungeons.terminalMiddleClick);
+        assertFalse(legacy.dungeons.playerQuickView);
+        assertNotNull(legacy.dungeons.partyFinderAutoKick);
+        assertFalse(legacy.dungeons.partyFinderAutoKick.enabled);
+
+        ModConfig restored = gson.fromJson(gson.toJson(legacy), ModConfig.class);
+        restored.normalize();
+        assertTrue(restored.dungeons.terminalMiddleClick);
+        assertFalse(restored.dungeons.playerQuickView);
+        assertFalse(restored.dungeons.partyFinderAutoKick.enabled);
+
+        restored.dungeons = null;
+        restored.normalize();
+        assertFalse(restored.dungeons.terminalMiddleClick);
+    }
+
+    @Test
     void repairsNullSectionsAndUnsafeStyleValues() {
         ModConfig config = new ModConfig();
         config.language = "invalid";

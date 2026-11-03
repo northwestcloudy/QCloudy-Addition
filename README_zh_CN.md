@@ -1,13 +1,13 @@
 # QCloudy_Addition
 
-QCloudy_Addition 是纯客户端 Fabric 模组，专注于更清晰的 SkyBlock 地图、简洁的目标 HUD、被动视觉辅助、宠物信息、背包质量优化和可选组队/聊天工具。模组以英文为默认界面，并保留 Hypixel 发来的原始名称。当前开发交付为 **Alpha 0.3.11-alpha2，支持 Minecraft 26.1.2**，修复计分板天气图标识别；稳定更新基线仍为 Release 0.3.9。
+QCloudy_Addition 是纯客户端 Fabric 模组，专注于更清晰的 SkyBlock 地图、简洁的目标 HUD、被动视觉辅助、宠物信息、背包质量优化和可选组队/聊天工具。模组以英文为默认界面，并保留 Hypixel 发来的原始名称。当前开发交付为 **Alpha 0.3.11-alpha3，支持 Minecraft 26.1.2**，新增独立的终端中键点击开关，并保留计分板天气图标修复；稳定更新基线仍为 Release 0.3.9。
 
 ## 快速入口
 
 - [功能总览](docs/FEATURES_zh_CN.md)
 - [实现与数据流](docs/IMPLEMENTATION_zh_CN.md)
 - [Modrinth 中文简介](docs/MODRINTH_DESCRIPTION_zh_CN.md)
-- [更新日志（Alpha 0.3.11-alpha2；下方保留开发历史）](CHANGELOG_zh_CN.md)
+- [更新日志（Alpha 0.3.11-alpha3；下方保留开发历史）](CHANGELOG_zh_CN.md)
 - [版本与产物命名规则](docs/VERSIONING_zh_CN.md)
 - [验收与验证](docs/VALIDATION_zh_CN.md)
 - [合规说明](docs/COMPLIANCE_zh_CN.md)
@@ -127,10 +127,16 @@ Quick View 只连接固定的 `https://api.qcloudy.net`；模组不包含也不�
 
 **AOTE/AOTV 传送声音**不会默认静音。普通传送与 Etherwarp 分别默认保留原声，也可独立改成紫颂果传送、末影人传送、紫水晶清响、经验球、末地传送门填充或潜影贝传送；自定义音量使用 10–200% 滑条，音调使用 50–200% 滑条。HUD 透明度/缩放和光标记忆时间等跨度大的数值也统一使用 Windows 风格拖动条，松开即保存；少量离散档位仍保留按钮切换。
 
+## 终端中键点击
+
+“地牢 → 终端 → 终端中键点击”是独立、默认关闭的开关，不依赖 Dungeon Quick View。启用后，只在已确认的 Hypixel SkyBlock F7/M7 中，将 Order、Name、Panes、Same Color/Rubix 和 Melody 原版箱子菜单上方有物品格子的普通左键转换为一次中键。Color（选指定颜色）保持原样，右键、Shift 点击、玩家背包和拖拽保持原样。每次物理按下只产生一次标准容器点击；玩家仍自行选择格子和 Melody 点击时机。
+
+该功能会向服务器发送替换后的容器点击，并非纯显示。它不识别答案、不选择时机或自动连点；其他模组的自定义 Terminal GUI 不属于本次原版 ChestMenu 路径，未承诺所有 Mod 兼容，也未完成实服验收。
+
 ## 安装
 
 1. 本 Alpha 安装 Minecraft 26.1.2、Fabric Loader 0.19.3+、Fabric API 0.155.2+26.1.2 与 Java 25。
-2. 把 `QCloudy_Addition-0.3.11-alpha2+26.1.2.jar` 放入实例 `mods` 文件夹，替换旧 QCA 安装 JAR。只安装一份可运行 QCA JAR；`-sources.jar` 供浏览源码，Mod Menu 为可选依赖。
+2. 把 `QCloudy_Addition-0.3.11-alpha3+26.1.2.jar` 放入实例 `mods` 文件夹，替换旧 QCA 安装 JAR。只安装一份可运行 QCA JAR；`-sources.jar` 供浏览源码，Mod Menu 为可选依赖。
 3. 启动游戏后按 `O` 或输入任一本地设置命令进行配置。
 
 ## 从源码构建
@@ -139,7 +145,7 @@ Quick View 只连接固定的 `https://api.qcloudy.net`；模组不包含也不�
 
 ## 安全边界
 
-发布版不包含 `sendChat`、WebSocket、遥测、宏、自动移动或区块请求代码。Hypixel 官方 Mod API 的共享实现用于 Hello/Location 会话权威。已开启的 Dungeon 入队判定会先请求一次新鲜 PartyInfo 成员 UUID/角色；只有确认 FAIL 后才会再请求一次最终快照，因此每名新成员最多两次 PartyInfo 请求。QCA 不使用 Public API、客户端 API Key、自制协议实现或自动 `/locraw`。QCA 自身网页访问只限固定、有界的 HTTPS 路径：Dungeon 新成员审核、Shard Planner 的明确价格读取，以及 Beta/Release 每进程最多一次的 Release manifest 检查。更新检查无权下载或安装文件，Alpha 在安排该检查前直接返回。普通 HUD 只读取客户端已收到的数据；`/qshard`、`/cake` 与 `/centurycakeeffect` 只打开本地界面，不发送任何内容。永久可用的本地 `/th` 与 `/helia` 只会在玩家输入时分别发送准确内容 `warp torrhus` 与 `chapter torrhus`，等同手动输入 `/warp torrhus` 与 `/chapter torrhus`。Century Cake 提醒中的带下划线续效果文字只会在玩家实际点击后发送精确 `/visit northwestcloudy`。文档列出的可选组队/聊天工具可在各自门控通过后发送对应服务器指令；Dungeon 自动踢人另有默认关闭且必须确认的总开关，只有确认失败和全部 PartyInfo/自己的发布条目最终保护同时成立才发送 `party kick <已校验新成员>`。这些工具不会模拟点击、移动玩家或使用物品。
+发布版不包含 `sendChat`、WebSocket、遥测、宏、自动移动或区块请求代码。Hypixel 官方 Mod API 的共享实现用于 Hello/Location 会话权威。已开启的 Dungeon 入队判定会先请求一次新鲜 PartyInfo 成员 UUID/角色；只有确认 FAIL 后才会再请求一次最终快照，因此每名新成员最多两次 PartyInfo 请求。QCA 不使用 Public API、客户端 API Key、自制协议实现或自动 `/locraw`。QCA 自身网页访问只限固定、有界的 HTTPS 路径：Dungeon 新成员审核、Shard Planner 的明确价格读取，以及 Beta/Release 每进程最多一次的 Release manifest 检查。更新检查无权下载或安装文件，Alpha 在安排该检查前直接返回。普通 HUD 只读取客户端已收到的数据；`/qshard`、`/cake` 与 `/centurycakeeffect` 只打开本地界面，不发送任何内容。永久可用的本地 `/th` 与 `/helia` 只会在玩家输入时分别发送准确内容 `warp torrhus` 与 `chapter torrhus`，等同手动输入 `/warp torrhus` 与 `/chapter torrhus`。Century Cake 提醒中的带下划线续效果文字只会在玩家实际点击后发送精确 `/visit northwestcloudy`。文档列出的可选组队/聊天工具可在各自门控通过后发送对应服务器指令；Dungeon 自动踢人另有默认关闭且必须确认的总开关，只有确认失败和全部 PartyInfo/自己的发布条目最终保护同时成立才发送 `party kick <已校验新成员>`。这些工具不会移动玩家或自动使用物品；独立的终端中键点击功能只替换玩家当次普通左键产生的标准容器输入，具体发送边界见上文。
 
 Hypixel 明确说明所有模组均由玩家自行承担使用风险，未明确列出的功能也不代表获得许可。使用前请阅读 [docs/COMPLIANCE_zh_CN.md](docs/COMPLIANCE_zh_CN.md) 和最新的 [Hypixel Allowed Modifications 说明](https://support.hypixel.net/hc/en-us/articles/6472550754962-Hypixel-Allowed-Modifications)。
 
@@ -149,7 +155,7 @@ Hypixel 明确说明所有模组均由玩家自行承担使用风险，未明确
 
 Modrinth 中文发布描述：[docs/MODRINTH_DESCRIPTION_zh_CN.md](docs/MODRINTH_DESCRIPTION_zh_CN.md)
 
-当前 Alpha 0.3.11-alpha2 变化：[CHANGELOG_zh_CN.md](CHANGELOG_zh_CN.md)
+当前 Alpha 0.3.11-alpha3 变化：[CHANGELOG_zh_CN.md](CHANGELOG_zh_CN.md)
 
 发布检查清单：[docs/PUBLISHING_CHECKLIST_zh_CN.md](docs/PUBLISHING_CHECKLIST_zh_CN.md)
 

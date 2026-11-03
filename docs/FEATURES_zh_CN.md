@@ -1,10 +1,14 @@
 # QCloudy_Addition 功能说明
 
-## 统一设置与 HUD 控制——Alpha 0.3.11-alpha2
+## 统一设置与 HUD 控制——Alpha 0.3.11-alpha3
 
-> 当前开发交付为 Minecraft 26.1.2 的 Alpha `0.3.11-alpha2+26.1.2`，修复计分板天气图标识别；稳定更新基线保持 Release 0.3.9。
+> 当前开发交付为 Minecraft 26.1.2 的 Alpha `0.3.11-alpha3+26.1.2`，新增独立终端中键点击并保留天气图标修复；稳定更新基线保持 Release 0.3.9。
 
 > **注意：**统一设置编辑与统一 HUD 编辑仍是概念测试，默认关闭且尚不稳定。第三方模组更新可能使已识别路径失效。请先备份配置、谨慎使用，并在对应模组原生编辑器中核对写入结果。
+
+### 终端中键点击
+
+独立开关位于“地牢 → 终端 → 终端中键点击”，默认关闭，不依赖 Dungeon Quick View。已确认 Hypixel SkyBlock 且实时计分板证明当前为 F7/M7 后，使用完整标题与格数识别真实 ChestMenu：Order、Name、Panes、Same Color/Rubix、Melody 的上方有物品格子在空光标时将普通左键替换成一次中键；Color 保持原样。右键、Shift 点击、背包格子与拖拽不转换。玩家决定每个点击位置和 Melody 时机，功能不解谜或连点。自定义 Terminal GUI 不属于本次原版容器路径；未进行实服验收或承诺所有 Mod 兼容。
 
 ### SkyBlock 0.27.2 新增适配
 

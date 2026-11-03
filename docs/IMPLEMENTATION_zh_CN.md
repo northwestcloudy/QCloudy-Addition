@@ -436,10 +436,19 @@ QCA 通用玩家档案浏览已完整删除：不再有 `ProfileCommands`、`/qp
 `MarketManager` 继续供 Shard Planner 与固定市场 API 使用。Bazaar 每 60 秒、active AH 每 120 秒、ended auctions 每 30 秒、静态资源每六小时刷新；Dungeon 查询不会启动或加速采集器。
 Release 检查状态和已经确认的远端结果只保存在本次进程内；不会持久化更新响应、提醒历史、用户名、UUID 或服务器地址。
 
+## Terminal 中键点击
+
+`dungeons.terminalMiddleClick` 是“地牢 → 终端”下独立、默认关闭的开关，不依赖 Quick View。每次真实普通左键点击时重新验证官方 Mod API 的 SkyBlock 会话、实时 F7/M7 计分板、当前屏幕与玩家真实 ChestMenu、完整标题和容器格数、上方有物品格子，以及空光标。Order、Name、Panes、Same Color/Rubix 与 Melody 可以转换；Color 标题明确排除。证据不足时保留原始输入。右键、Shift、背包和拖拽输入不转换，玩家自行决定位置及 Melody 时机。
+
+Mixin 在 `mouseClicked` 调用 `slotClicked` 的边界以 `ModifyArgs` 将 `(button=0, ContainerInput.PICKUP)` 替换为 `(button=2, ContainerInput.CLONE)`，并清除该次 `doubleclick` 标记；原版 `skipNextRelease` 阻止释放时再发 `PICKUP_ALL`。它替换同一次玩家点击，不额外发送一次输入，也不加入解谜、延时排队或连点。现有 `slotClicked` 的 Group Builder 观察 hook 保持独立；终端精确识别不会匹配 Group Builder。
+
+替换后的标准容器输入会发送到服务器，不能描述为完全被动或完全无包。其他模组自定义 Terminal GUI 不属于本次原版 ChestMenu 路径；尚未进行已登录实服验收，也不承诺每种 Mod 组合兼容。
+
 ## 14. 完整对外操作清单
 
 | 玩家触发 | 精确行为 | 是否自动 |
 |---|---|---|
+| 玩家在启用终端中键点击后，普通左键点击符合条件的 F7/M7 Terminal 上方有物品格子 | 同一次原版容器输入改为按钮 2 + `ContainerInput.CLONE`；Color、右键、Shift、背包和拖拽保持原样 | 否；必须有该次真实物理按下，不排队、不选答案或时机、不连点 |
 | `/qca`、`/qc` | 打开本地QCA设置 | 无服务器载荷 |
 | `/qshard [英文查询]` | 打开本地离线 Shard Fusion Guide 并预填搜索 | 无服务器载荷 |
 | `/cake`、`/centurycakeeffect` | 打开本地 Century Cake 效果/计时界面 | 无服务器载荷 |

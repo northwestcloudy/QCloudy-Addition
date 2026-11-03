@@ -130,6 +130,30 @@ final class ConfigScreenFeatureTest {
     }
 
     @Test
+    void terminalMiddleClickIsASettingsFreeIndependentDungeonToggle() {
+        ModConfig config = new ModConfig();
+        ConfigScreen.Feature feature = ConfigScreen.Feature.TERMINAL_MIDDLE_CLICK;
+
+        assertEquals(ConfigScreen.Category.DUNGEONS, feature.category);
+        assertEquals(ConfigScreen.FeatureGroup.DUNGEON_TERMINALS, feature.group);
+        assertEquals("config.dungeon.terminal_middle_click", feature.titleKey);
+        assertFalse(feature.enabled(config));
+        assertFalse(feature.hasSettings());
+        assertEquals(null, feature.hudType());
+
+        config.dungeons.playerQuickView = false;
+        feature.toggle(config);
+        assertTrue(feature.enabled(config));
+        assertTrue(config.dungeons.terminalMiddleClick);
+        assertFalse(config.dungeons.playerQuickView);
+        assertFalse(config.dungeons.partyFinderAutoKick.enabled);
+
+        feature.toggle(config);
+        assertFalse(config.dungeons.terminalMiddleClick);
+        assertFalse(config.dungeons.playerQuickView);
+    }
+
+    @Test
     void secondaryBooleanRowsUseSwitchesAndOnlyRequirementPolicyHasAChildEditor() {
         assertTrue(FeatureSettingsScreen.isBooleanSettingKind(
                 FeatureSettingsScreen.Kind.CHAT_CHANNEL_SHOW_OFFICER));

@@ -1,13 +1,13 @@
 # QCloudy_Addition
 
-QCloudy_Addition is a client-only Fabric mod focused on readable SkyBlock maps, compact objective HUDs, client-side visual helpers, pet information, inventory quality-of-life tools, and opt-in party/chat utilities. The mod is bilingual, English-first, and keeps Hypixel-provided names in their original form. The current development output is **Alpha 0.3.11-alpha2 for Minecraft 26.1.2**, correcting scoreboard weather-icon detection. The stable-update baseline remains Release 0.3.9.
+QCloudy_Addition is a client-only Fabric mod focused on readable SkyBlock maps, compact objective HUDs, client-side visual helpers, pet information, inventory quality-of-life tools, and opt-in party/chat utilities. The mod is bilingual, English-first, and keeps Hypixel-provided names in their original form. The current development output is **Alpha 0.3.11-alpha3 for Minecraft 26.1.2**, adding an independent Terminal Middle Click toggle while retaining the scoreboard weather-icon repair. The stable-update baseline remains Release 0.3.9.
 
 ## Quick links
 
 - [Feature list](docs/FEATURES.md)
 - [Implementation notes](docs/IMPLEMENTATION.md)
 - [Modrinth description](docs/MODRINTH_DESCRIPTION.md)
-- [Changelog (Alpha 0.3.11-alpha2; earlier history below)](CHANGELOG.md)
+- [Changelog (Alpha 0.3.11-alpha3; earlier history below)](CHANGELOG.md)
 - [Version and artifact naming](docs/VERSIONING.md)
 - [Validation](docs/VALIDATION.md)
 - [Compliance](docs/COMPLIANCE.md)
@@ -133,10 +133,16 @@ Inventory and menu tools include the Attribute Shard Fusion Guide, item timestam
 
 **AOTE/AOTV sound settings** never silence teleport tools by default. Instant Transmission and Etherwarp each default to their original sound and can independently use Chorus Teleport, Enderman Teleport, Amethyst Chime, Experience Orb, End Portal Fill, or Shulker Teleport. Custom volume and pitch are continuous 10–200% and 50–200% sliders. Other broad numeric settings—including HUD opacity/scale and cursor-memory duration—use Windows-style draggable sliders and save on release; short discrete choices remain buttons.
 
+## Terminal Middle Click
+
+**Dungeons → Terminals → Terminal Middle Click** is independent and off by default; it does not depend on Dungeon Quick View. When enabled in confirmed Hypixel SkyBlock F7/M7, an ordinary left click on an occupied upper-menu slot becomes one middle click in the vanilla Order, Name, Panes, Same Color/Rubix, or Melody chest menu. Select Color remains unchanged, as do right clicks, Shift clicks, player-inventory slots, and dragging. Each physical press sends one standard container click; the player chooses the slot and Melody timing.
+
+This is an active replacement container input sent to the server, not a display-only feature. It neither solves a terminal nor chooses timing or repeats clicks. Other mods' custom Terminal GUIs are outside this vanilla ChestMenu path; compatibility with every mod is not claimed, and authenticated live acceptance remains unverified.
+
 ## Installation
 
 1. Install Minecraft 26.1.2, Fabric Loader 0.19.3+, Fabric API 0.155.2+26.1.2, and Java 25 for this Alpha output.
-2. Put `QCloudy_Addition-0.3.11-alpha2+26.1.2.jar` in the instance's `mods` folder, replacing the older QCA playable JAR. Install only one playable QCA JAR; `-sources.jar` is for source browsing. Mod Menu is optional.
+2. Put `QCloudy_Addition-0.3.11-alpha3+26.1.2.jar` in the instance's `mods` folder, replacing the older QCA playable JAR. Install only one playable QCA JAR; `-sources.jar` is for source browsing. Mod Menu is optional.
 3. Start the game and press `O` or type one of the local settings commands to configure the mod.
 
 ## Building from source
@@ -157,7 +163,7 @@ Implementation and data flow: [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md)
 
 Modrinth-ready description: [docs/MODRINTH_DESCRIPTION.md](docs/MODRINTH_DESCRIPTION.md)
 
-Current Alpha 0.3.11-alpha2 changes: [CHANGELOG.md](CHANGELOG.md)
+Current Alpha 0.3.11-alpha3 changes: [CHANGELOG.md](CHANGELOG.md)
 
 Publication checklist: [docs/PUBLISHING_CHECKLIST.md](docs/PUBLISHING_CHECKLIST.md)
 

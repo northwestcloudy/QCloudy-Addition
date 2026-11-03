@@ -1,3 +1,20 @@
+# QCloudy_Addition 0.3.11-alpha3+26.1.2 终端中键点击验证
+
+日期：2026-11-03；目标：仅 Minecraft 26.1.2；通道：Alpha。
+
+- 新增独立、默认关闭的“地牢 → 终端 → 终端中键点击”，持久化字段为 `dungeons.terminalMiddleClick`，不依赖 Dungeon Quick View。
+- 仅权威 SkyBlock 会话＋当前实时 F7/M7 地点行＋相同 ChestMenu/玩家容器＋准确标题/上层格数通过时，将上方有物品槽位的普通左键 PICKUP 替换为 button 2 / CLONE。Order、Name、Panes、Same Color、Melody 生效；Color、右键、Shift、光标已有物品、下方背包、拖拽与不明确上下文保持原样。
+- 在 `mouseClicked` 的 `slotClicked` 调用处修改原调用参数，不额外调用发送器；清除 doubleclick 分支，随后原版 skipNextRelease 避免释放时追加 PICKUP_ALL。没有答案/点击时机判断、排队点击或自动连点。
+- Java 25 离线 `clean test build prepareRelease` 成功：74 套件、545 项测试，0 失败、错误或跳过，较 Alpha2 新增 26 项。两项真实 Minecraft 类检查经 Fabric JUnit/Knot 确认新转换 handler 与旧 Group Builder observer 均已注入；这证明类变换与目标签名，不等同实服发包计数验收。
+- 安装包与 Sources 均通过 ZIP CRC、重复路径、打包 JSON、JDK `jar --validate` 与 `unzip -t`；release 副本与 build/terminal-alpha3/libs 逐字节一致。可运行包包含 459 个外层 class、全部 major 69，内嵌 Hypixel Mod API 完整；版本/通道/Minecraft/客户端字段及双语开关资源匹配。此前天气图标修复仍在包内。
+
+- `release/QCloudy_Addition-0.3.11-alpha3+26.1.2.jar` — 4,073,714 bytes — SHA-256 `22e804e6eba11f8318e0c9bb78a8d92a281b6e6b64831fa322ede7ab8e8834cc`
+- `release/QCloudy_Addition-0.3.11-alpha3+26.1.2-sources.jar` — 3,244,806 bytes — SHA-256 `ebb0a5d3ac0527b0241ac7244e55e522e63dd6ea349b30c4e4b03a389285d1ba`
+
+本次未安装、启动游戏或进行已登录 Hypixel F7/M7 验收；其他 Mod 自定义终端界面不属于本次原版 ChestMenu 点击路径。未上传 JAR、建立公开版本/标签或部署网站/后端。旧验证记录保留如下。
+
+---
+
 # QCloudy_Addition 0.3.11-alpha2+26.1.2 天气图标修复验证
 
 日期：2026-11-03；目标：仅 Minecraft 26.1.2；通道：Alpha。

@@ -1,10 +1,14 @@
 # QCloudy_Addition feature specification
 
-## Unified settings and HUD control — Alpha 0.3.11-alpha2
+## Unified settings and HUD control — Alpha 0.3.11-alpha3
 
-> Current development output: Alpha `0.3.11-alpha2+26.1.2`, repairing scoreboard weather-icon detection. The stable-update baseline remains Release 0.3.9.
+> Current development output: Alpha `0.3.11-alpha3+26.1.2`, adding Terminal Middle Click while retaining the scoreboard weather-icon repair. The stable-update baseline remains Release 0.3.9.
 
 > **Caution:** Unified Settings Editor and Unified HUD Editor are concept tests, remain disabled by default, and are not yet stable. Provider updates may invalidate recognised paths. Back up provider configuration, use these editors cautiously, and verify writes in the provider-native editor.
+
+### Terminal Middle Click
+
+The independent **Dungeons → Terminals → Terminal Middle Click** toggle defaults off and does not depend on Dungeon Quick View. Confirmed Hypixel SkyBlock plus a live F7/M7 sidebar and an exact title/size match identify the real ChestMenu. With an empty cursor, ordinary left clicks on occupied upper-menu slots become one middle click for Order, Name, Panes, Same Color/Rubix, and Melody. Select Color, right/Shift clicks, player-inventory slots, and dragging retain their original behavior. The player chooses every slot and Melody timing; there is no solver or repeated-click loop. Other mods' custom Terminal GUIs are outside this vanilla-container path. No live acceptance or all-mod compatibility is claimed.
 
 ### SkyBlock 0.27.2 additions
 

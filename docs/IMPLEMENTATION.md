@@ -459,10 +459,19 @@ The source FastAPI service exposes one bounded Dungeon response. It resolves the
 `MarketManager` remains for the Shard Planner and fixed market API. It refreshes Bazaar every 60 seconds, active AH every 120 seconds, ended auctions every 30 seconds, and static resources every six hours; Dungeon requests do not start or accelerate collectors.
 Release-check state and a confirmed remote result are process-memory only; no update response, notification history, username, UUID, or server address is persisted.
 
+## Terminal Middle Click
+
+`dungeons.terminalMiddleClick` is an independent, default-off Dungeons → Terminals toggle, separate from Quick View. Each physical ordinary left click revalidates official Mod API SkyBlock authority, live F7/M7 sidebar evidence, the current screen and player's actual ChestMenu, exact title and upper-container size, an occupied upper slot, and an empty cursor. Order, Name, Panes, Same Color/Rubix, and Melody qualify; Select Color is explicitly excluded. Insufficient evidence preserves the original input. Right clicks, Shift input, player-inventory slots, and dragging are unchanged; the player chooses the target and Melody timing.
+
+A `ModifyArgs` at the `mouseClicked` call to `slotClicked` replaces `(button=0, ContainerInput.PICKUP)` with `(button=2, ContainerInput.CLONE)` and clears that press's `doubleclick` marker. Vanilla `skipNextRelease` prevents a release-time `PICKUP_ALL`. This replaces the same physical click rather than sending an additional input; it adds no solution choice, timing queue, or repeat loop. The existing Group Builder `slotClicked` observation hook remains separate, and exact terminal matching never identifies Group Builder.
+
+The replacement is a standard container input sent to the server and must not be described as wholly passive or packet-free. Other mods' custom Terminal GUIs are outside this vanilla ChestMenu path. Authenticated live acceptance and every-modpack compatibility remain unverified.
+
 ## 14. Complete outbound-action inventory
 
 | Trigger | Exact action | Automatic? |
 |---|---|---|
+| Player ordinarily left-clicks an occupied upper slot in an eligible F7/M7 terminal with Terminal Middle Click enabled | Replace the same vanilla container input with button 2 + `ContainerInput.CLONE`; preserve Select Color, right/Shift clicks, inventory slots and dragging | No; the physical press is required, with no answer/timing selection, queue or repeat loop |
 | `/qca`, `/qc` | Opens the local QCA settings screen | No server payload |
 | `/qshard [English query]` | Opens the local offline Shard Fusion Guide and pre-fills its search | No server payload |
 | `/cake`, `/centurycakeeffect` | Opens the local Century Cake effects/timer screen | No server payload |
