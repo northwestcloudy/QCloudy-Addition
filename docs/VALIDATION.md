@@ -1,3 +1,19 @@
+# QCloudy_Addition 0.3.12 Release validation
+
+Date: 2026-11-16. Minecraft 26.1.2 and 26.2 were built separately with Java 25, Gradle 9.6.1, and their respective Fabric API dependencies.
+
+- Preserve the Alpha3 scoreboard weather and terminal behavior. Team-color sidebar selection now uses each target's native Minecraft API. The shared priority and fallback tests pass on both targets.
+- Each target passed 74 suites and 545 tests, with no failures, errors, or skips. Fabric JUnit/Knot verified both the terminal conversion and existing Group Builder Mixin on each target.
+- All four JARs passed ZIP CRC, duplicate-entry, packaged JSON, JDK `jar --validate`, and `unzip -t` checks. The playable artifacts are client-only, include the weather and terminal changes, and declare their exact Minecraft versions. Release embeds stable baseline sequence 2.
+- No installation or authenticated Hypixel gameplay was validated. The matching website files and update manifest are staged locally for deployment after the public assets are available.
+
+- `QCloudy_Addition-0.3.12+26.1.2-Release.jar` — SHA-256 `3288b0bb87198601cf0fca23677464adbf6833873dda77dced62665007e9c0ad`
+- `QCloudy_Addition-0.3.12+26.1.2-Release-sources.jar` — SHA-256 `8328006c05e7c4312b13fb0820d24aad8ac7879b7211ef66d949ab5fbf2e04cc`
+- `QCloudy_Addition-0.3.12+26.2-Release.jar` — SHA-256 `18488caa63092fe121753a154df4f4197bf740a283e4261cec39edb900d79ebc`
+- `QCloudy_Addition-0.3.12+26.2-Release-sources.jar` — SHA-256 `302eb446bb6753163ae01d1889c4200d3ef1623385c6aa1e5dbfc1e1ddde9ed4`
+
+---
+
 # QCloudy_Addition 0.3.11-alpha3+26.1.2 terminal-middle-click validation
 
 Date: 2026-11-03; target: Minecraft 26.1.2 only; channel: Alpha.

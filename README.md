@@ -1,13 +1,13 @@
 # QCloudy_Addition
 
-QCloudy_Addition is a client-only Fabric mod focused on readable SkyBlock maps, compact objective HUDs, client-side visual helpers, pet information, inventory quality-of-life tools, and opt-in party/chat utilities. The mod is bilingual, English-first, and keeps Hypixel-provided names in their original form. The current development output is **Alpha 0.3.11-alpha3 for Minecraft 26.1.2**, adding an independent Terminal Middle Click toggle while retaining the scoreboard weather-icon repair. The stable-update baseline remains Release 0.3.9.
+QCloudy_Addition is a client-only Fabric mod focused on readable SkyBlock maps, compact objective HUDs, client-side visual helpers, pet information, inventory quality-of-life tools, and opt-in party/chat utilities. The mod is bilingual, English-first, and keeps Hypixel-provided names in their original form. Release **0.3.12** targets Minecraft 26.1.2 and 26.2 and includes the scoreboard weather-icon repair and opt-in F7/M7 Terminal Middle Click.
 
 ## Quick links
 
 - [Feature list](docs/FEATURES.md)
 - [Implementation notes](docs/IMPLEMENTATION.md)
 - [Modrinth description](docs/MODRINTH_DESCRIPTION.md)
-- [Changelog (Alpha 0.3.11-alpha3; earlier history below)](CHANGELOG.md)
+- [Changelog (Release 0.3.12; earlier history below)](CHANGELOG.md)
 - [Version and artifact naming](docs/VERSIONING.md)
 - [Validation](docs/VALIDATION.md)
 - [Compliance](docs/COMPLIANCE.md)
@@ -141,8 +141,8 @@ This is an active replacement container input sent to the server, not a display-
 
 ## Installation
 
-1. Install Minecraft 26.1.2, Fabric Loader 0.19.3+, Fabric API 0.155.2+26.1.2, and Java 25 for this Alpha output.
-2. Put `QCloudy_Addition-0.3.11-alpha3+26.1.2.jar` in the instance's `mods` folder, replacing the older QCA playable JAR. Install only one playable QCA JAR; `-sources.jar` is for source browsing. Mod Menu is optional.
+1. Install Java 25, Fabric Loader 0.19.3+, and the matching Fabric API for Minecraft 26.1.2 or 26.2 (0.155.2+26.1.2 and 0.154.2+26.2 respectively, or newer compatible builds).
+2. Put the matching `QCloudy_Addition-0.3.12+26.1.2-Release.jar` or `QCloudy_Addition-0.3.12+26.2-Release.jar` in the instance's `mods` folder, replacing the older QCA playable JAR. Install only one playable QCA JAR; `-sources.jar` is for source browsing. Mod Menu is optional.
 3. Start the game and press `O` or type one of the local settings commands to configure the mod.
 
 ## Building from source
@@ -163,7 +163,7 @@ Implementation and data flow: [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md)
 
 Modrinth-ready description: [docs/MODRINTH_DESCRIPTION.md](docs/MODRINTH_DESCRIPTION.md)
 
-Current Alpha 0.3.11-alpha3 changes: [CHANGELOG.md](CHANGELOG.md)
+Current Release 0.3.12 changes: [CHANGELOG.md](CHANGELOG.md)
 
 Publication checklist: [docs/PUBLISHING_CHECKLIST.md](docs/PUBLISHING_CHECKLIST.md)
 

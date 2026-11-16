@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.12] - 2026-11-16
+
+- **Island Weather HUD:** recognizes the received scoreboard weather icon and current island on 11 supported islands. Brief blinking is tolerated; stale evidence expires, and changing islands clears it.
+- **F7/M7 Terminal Middle Click:** a separate, default-off toggle replaces one ordinary left click with one middle click in Order, Name, Panes, Same Color/Rubix and Melody. Select Color and right clicks remain unchanged.
+- **Dungeon Party Finder:** newcomer Profile cards, optional per-floor admission rules, selected-Profile average Secrets and improved floor tracking.
+- **SkyBlock 0.27.2:** refreshed Shard catalog and prices, Safari Eagle observations, updated pet tiers and Drone Mods, and Mango Dye alerts.
+- **Other improvements:** chat-channel switching, more precise party shortcut permissions, and refinements to the fishing bite alert.
+
+- Use each Minecraft version’s native team-color sidebar API so the same scoreboard reader works on both targets.
+
+Use the playable JAR for your exact Minecraft version. Requires Fabric Loader 0.19.3+ and a compatible Fabric API. Automated builds and tests are documented in the repository; live F7/M7 gameplay has not been verified.
+
 ## [0.3.11-alpha3] - 2026-11-03
 
 Alpha development output for Minecraft 26.1.2 only, retaining the Alpha 2 weather-icon repair.

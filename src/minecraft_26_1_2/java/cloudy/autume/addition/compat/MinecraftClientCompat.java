@@ -6,10 +6,16 @@ import net.minecraft.client.gui.components.PlayerTabOverlay;
 import net.minecraft.client.gui.components.toasts.ToastManager;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.scores.DisplaySlot;
+import net.minecraft.world.scores.PlayerTeam;
 
 /** Minecraft 26.1.2 client GUI access points used by shared QCA code. */
 public final class MinecraftClientCompat {
     private MinecraftClientCompat() {
+    }
+
+    public static DisplaySlot teamSidebarSlot(PlayerTeam team) {
+        return DisplaySlot.teamColorToSlot(team.getColor());
     }
 
     public static Screen screen(Minecraft client) {

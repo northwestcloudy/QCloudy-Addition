@@ -1,3 +1,19 @@
+# QCloudy_Addition 0.3.12 Release 验证
+
+日期：2026-11-16。Minecraft 26.1.2 和 26.2 分别使用 Java 25、Gradle 9.6.1 及各自的 Fabric API 构建。
+
+- 保留 Alpha3 的计分板天气与终端转换行为。队伍颜色的计分板选择交由两版 Minecraft 各自的原版接口；现有优先级和回退测试在两个版本上都通过。
+- 两个目标分别通过 74 个套件、545 项测试，0 失败、错误或跳过。Fabric JUnit/Knot 在两版上均确认终端转换和 Group Builder Mixin 注入。
+- 四个 JAR 均通过 ZIP CRC、重复项、JSON、JDK `jar --validate` 和 `unzip -t` 检查；安装版均为纯客户端，包含天气修复与终端选项，明确声明各自的 Minecraft 版本。Release 内置更新基线 2。
+- 未安装到游戏实例、未进行已登录 Hypixel 实服验收。网站文件及更新清单只在本地暂存，待公开资产发布后再上线。
+
+- `QCloudy_Addition-0.3.12+26.1.2-Release.jar` — SHA-256 `3288b0bb87198601cf0fca23677464adbf6833873dda77dced62665007e9c0ad`
+- `QCloudy_Addition-0.3.12+26.1.2-Release-sources.jar` — SHA-256 `8328006c05e7c4312b13fb0820d24aad8ac7879b7211ef66d949ab5fbf2e04cc`
+- `QCloudy_Addition-0.3.12+26.2-Release.jar` — SHA-256 `18488caa63092fe121753a154df4f4197bf740a283e4261cec39edb900d79ebc`
+- `QCloudy_Addition-0.3.12+26.2-Release-sources.jar` — SHA-256 `302eb446bb6753163ae01d1889c4200d3ef1623385c6aa1e5dbfc1e1ddde9ed4`
+
+---
+
 # QCloudy_Addition 0.3.11-alpha3+26.1.2 终端中键点击验证
 
 日期：2026-11-03；目标：仅 Minecraft 26.1.2；通道：Alpha。

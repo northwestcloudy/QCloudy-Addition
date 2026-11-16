@@ -1,13 +1,13 @@
 # QCloudy_Addition
 
-QCloudy_Addition 是纯客户端 Fabric 模组，专注于更清晰的 SkyBlock 地图、简洁的目标 HUD、被动视觉辅助、宠物信息、背包质量优化和可选组队/聊天工具。模组以英文为默认界面，并保留 Hypixel 发来的原始名称。当前开发交付为 **Alpha 0.3.11-alpha3，支持 Minecraft 26.1.2**，新增独立的终端中键点击开关，并保留计分板天气图标修复；稳定更新基线仍为 Release 0.3.9。
+QCloudy_Addition 是纯客户端 Fabric 模组，专注于更清晰的 SkyBlock 地图、简洁的目标 HUD、被动视觉辅助、宠物信息、背包质量优化和可选组队/聊天工具。模组以英文为默认界面，并保留 Hypixel 发来的原始名称。本次为 **0.3.12 Release**，支持 Minecraft 26.1.2 与 26.2，包含计分板天气图标修复和可选 F7/M7 终端中键点击。
 
 ## 快速入口
 
 - [功能总览](docs/FEATURES_zh_CN.md)
 - [实现与数据流](docs/IMPLEMENTATION_zh_CN.md)
 - [Modrinth 中文简介](docs/MODRINTH_DESCRIPTION_zh_CN.md)
-- [更新日志（Alpha 0.3.11-alpha3；下方保留开发历史）](CHANGELOG_zh_CN.md)
+- [更新日志（Release 0.3.12；下方保留开发历史）](CHANGELOG_zh_CN.md)
 - [版本与产物命名规则](docs/VERSIONING_zh_CN.md)
 - [验收与验证](docs/VALIDATION_zh_CN.md)
 - [合规说明](docs/COMPLIANCE_zh_CN.md)
@@ -135,8 +135,8 @@ Quick View 只连接固定的 `https://api.qcloudy.net`；模组不包含也不�
 
 ## 安装
 
-1. 本 Alpha 安装 Minecraft 26.1.2、Fabric Loader 0.19.3+、Fabric API 0.155.2+26.1.2 与 Java 25。
-2. 把 `QCloudy_Addition-0.3.11-alpha3+26.1.2.jar` 放入实例 `mods` 文件夹，替换旧 QCA 安装 JAR。只安装一份可运行 QCA JAR；`-sources.jar` 供浏览源码，Mod Menu 为可选依赖。
+1. 安装 Java 25、Fabric Loader 0.19.3+，以及与 Minecraft 26.1.2 或 26.2 对应的 Fabric API（分别为 0.155.2+26.1.2 和 0.154.2+26.2 或兼容的新版本）。
+2. 把 `QCloudy_Addition-0.3.12+26.1.2-Release.jar` 或 `QCloudy_Addition-0.3.12+26.2-Release.jar`（按 Minecraft 版本选择） 放入实例 `mods` 文件夹，替换旧 QCA 安装 JAR。只安装一份可运行 QCA JAR；`-sources.jar` 供浏览源码，Mod Menu 为可选依赖。
 3. 启动游戏后按 `O` 或输入任一本地设置命令进行配置。
 
 ## 从源码构建
@@ -155,7 +155,7 @@ Hypixel 明确说明所有模组均由玩家自行承担使用风险，未明确
 
 Modrinth 中文发布描述：[docs/MODRINTH_DESCRIPTION_zh_CN.md](docs/MODRINTH_DESCRIPTION_zh_CN.md)
 
-当前 Alpha 0.3.11-alpha3 变化：[CHANGELOG_zh_CN.md](CHANGELOG_zh_CN.md)
+当前 Release 0.3.12 变化：[CHANGELOG_zh_CN.md](CHANGELOG_zh_CN.md)
 
 发布检查清单：[docs/PUBLISHING_CHECKLIST_zh_CN.md](docs/PUBLISHING_CHECKLIST_zh_CN.md)
 

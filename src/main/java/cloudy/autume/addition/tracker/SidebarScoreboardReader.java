@@ -1,5 +1,6 @@
 package cloudy.autume.addition.tracker;
 
+import cloudy.autume.addition.compat.MinecraftClientCompat;
 import net.minecraft.ChatFormatting;
 import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
@@ -45,10 +46,8 @@ final class SidebarScoreboardReader {
         if (scoreboard == null) return null;
         PlayerTeam team = localScoreboardName == null ? null
                 : scoreboard.getPlayersTeam(localScoreboardName);
-        if (team != null && team.getColor().isColor()) {
-            // Vanilla team-color sidebars occupy slots 3..18, in color-id order.
-            // The numeric slot lookup is shared by both supported MC targets.
-            DisplaySlot slot = DisplaySlot.BY_ID.apply(3 + team.getColor().getId());
+        DisplaySlot slot = team == null ? null : MinecraftClientCompat.teamSidebarSlot(team);
+        if (slot != null) {
             Objective colored = scoreboard.getDisplayObjective(slot);
             if (colored != null) return colored;
         }

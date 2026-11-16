@@ -10,7 +10,7 @@ QCloudy_Addition separates the core mod version, Minecraft target, release chann
 - Every new Alpha artifact handoff increments `alpha_iteration` exactly once before building. Never reuse the previous handoff's Alpha number, even when the new output is only a corrected rebuild.
 - Beta is a public test channel but is not a stable-update candidate. Release is the stable channel tracked by the in-game updater.
 
-The current development output is Alpha `0.3.11-alpha3+26.1.2`, containing Terminal Middle Click and retaining the scoreboard weather-icon repair. It is not a public release. The stable-update baseline remains Release 0.3.9, sequence 1.
+This delivery is **0.3.12 Release** for Minecraft 26.1.2 and 26.2, with embedded baseline sequence 2. Publish the matching update manifest after the release assets are available.
 
 ## Alpha iteration reset
 
@@ -25,7 +25,7 @@ Project numbering examples supplied by the project owner:
 
 - Alpha: `QCloudy_Addition-0.3.11-alpha3+26.1.2.jar`.
 - Beta: `QCloudy_Addition-0.3.11+26.1.2-Beta.jar` or `QCloudy_Addition-0.3.11+26.2-Beta.jar`.
-- Release: `QCloudy_Addition-0.3.9+26.1.2-Release.jar`.
+- Release: `QCloudy_Addition-0.3.12+26.1.2-Release.jar`.
 - Sources use the same version with `-sources` immediately before `.jar`.
 
 ## Build properties
@@ -34,9 +34,10 @@ Project numbering examples supplied by the project owner:
 
 ```properties
 minecraft_version=26.1.2
-release_channel=Alpha
-mod_version=0.3.11
-alpha_iteration=3
+release_channel=Release
+mod_version=0.3.12
+alpha_iteration=1
+release_baseline_sequence=2
 ```
 
 `release_channel` accepts only `Alpha`, `Beta`, or `Release`. `alpha_iteration` is required only by Alpha builds and is ignored in Beta and Release artifact names.
@@ -45,6 +46,6 @@ Fabric metadata uses version-comparison-friendly forms:
 
 - Alpha: `0.3.11-alpha3+26.1.2`
 - Beta: `0.3.11-beta+26.1.2` or `0.3.11-beta+26.2`
-- Release: `0.3.9+26.1.2`
+- Release: `0.3.12+26.1.2`
 
 The Gradle build constructs both the artifact name and metadata version from these properties. Do not rename a built JAR manually.

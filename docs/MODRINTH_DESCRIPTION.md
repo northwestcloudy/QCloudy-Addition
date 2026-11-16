@@ -4,7 +4,7 @@
 
 QCloudy_Addition combines readable maps, content-aware HUDs, fishing and hunting alerts, pet information, Century Cake timers, deployable expiry warnings, and a complete offline Attribute Shard guide and planner in one function-first interface.
 
-> **Beta 0.3.11 is prepared for publication for Minecraft 26.1.2 and 26.2. Latest stable: Release 0.3.9.** Download the JAR that exactly matches your Minecraft version. Java 25, Fabric Loader 0.19.3+, and Fabric API are required.
+> **0.3.12 Release supports Minecraft 26.1.2 and 26.2.** Download the JAR that exactly matches your Minecraft version. Java 25, Fabric Loader 0.19.3+, and Fabric API are required.
 
 ## Experimental unified editors
 
@@ -14,7 +14,7 @@ When explicitly enabled and confirmed, QCA can discover recognised capabilities 
 
 ## Highlights
 
-Beta 0.3.11 consolidates the completed changes since Beta 0.3.10, including SkyBlock 0.27.2 support, Dungeon newcomer cards and optional admission rules, QCloudy-hosted Shard prices, and chat-channel switching.
+Release 0.3.12 consolidates the completed changes since Release 0.3.9, including SkyBlock 0.27.2 support, Dungeon newcomer cards and optional admission rules, QCloudy-hosted Shard prices, and chat-channel switching.
 
 ### Attribute Shard Lab
 
@@ -35,6 +35,8 @@ Beta 0.3.11 consolidates the completed changes since Beta 0.3.10, including SkyB
 - Evidence version 2 computes average Secrets from only the selected Profile's Dungeon Secrets and explicit F1–F7/M1–M7 completions. Entrance, totals, account achievements, and blood-mob compensation are excluded; confirmed Mage newcomers skip this rule. Older version-1 responses remain readable but keep this rule UNKNOWN. The service's inventory-coverage fix prevents ordinary inventory metadata from falsely marking weapon coverage incomplete; a missing or damaged real container still leaves absence unknown.
 - The mod provides no generic `//pv` or `/qpv` Profile Viewer.
 
+- Optional F7/M7 Terminal Middle Click defaults off. It replaces a normal left click with one middle click in Order, Name, Panes, Same Color and Melody. Select Color is unchanged. The player chooses the slot and timing.
+
 ### Chat and party controls
 
 - Optional All/Party/Guild/Co-op channel buttons preserve the full draft and wait for Hypixel's acknowledgement before marking the channel active. Officer has a separate advanced switch; timeout leaves the channel unknown.
@@ -44,7 +46,7 @@ Beta 0.3.11 consolidates the completed changes since Beta 0.3.10, including SkyB
 ### HUDs, pets, and timers
 
 - Equipped Pet HUD with authoritative received `petInfo` tier/UUID, SPECIAL/VERY_SPECIAL-safe Phoenix display, per-instance Precursor Drone state, verified pet/skin head, XP progress, skin, and held pet item.
-- Separate Island Weather HUD for the 11 supported islands, using explicit current-island evidence only, plus bounded Safari Eagle status and Mango Dye Tree Gift support.
+- The Island Weather HUD recognizes received scoreboard icons on 11 supported islands using the current island. An icon alone supplies no countdown. Bounded Safari Eagle observations and Mango Dye Tree Gift alerts are also available.
 - Mining tasks and powders, Torrhus and Galatea resources, Safari progress, Crimson Isle faction quests, and other panels render only when they have useful content.
 - Century Cake menu via `/cake` or `/centurycakeeffect`, real-world 48-hour timers, grouped expiry notifications, and a directly clicked renewal action.
 - Power Orb and Flare despawn alerts. Replacing a Flare resets its complete lifecycle; range, entity unloading, and failed uses are not treated as despawns.
@@ -56,12 +58,13 @@ Beta 0.3.11 consolidates the completed changes since Beta 0.3.10, including SkyB
 - Three coordinate-aligned Glacite maps selected by elevation.
 - Optional Fairy Soul waypoints, Ender Dragon outlines, Beeheemoth helper, Lasso REEL cue, Warden readiness, Tree Gift alerts, and other passive client-visible helpers.
 
+
 ## Installation
 
 | Minecraft | Required Fabric API | Playable file |
 |---|---|---|
-| 26.1.2 | 0.155.2+26.1.2 or newer compatible build | `QCloudy_Addition-0.3.11+26.1.2-Beta.jar` |
-| 26.2 | matching 26.2 Fabric API build | `QCloudy_Addition-0.3.11+26.2-Beta.jar` |
+| 26.1.2 | 0.155.2+26.1.2 or newer compatible build | `QCloudy_Addition-0.3.12+26.1.2-Release.jar` |
+| 26.2 | 0.154.2+26.2 or newer compatible build | `QCloudy_Addition-0.3.12+26.2-Release.jar` |
 
 Also required: Fabric Loader 0.19.3 or newer and Java 25. Mod Menu is optional. Put exactly one playable JAR in the instance's `mods` folder; do not install a `-sources.jar` as the mod.
 
@@ -76,6 +79,8 @@ The request sends no Minecraft username, UUID, server address, profile, mod list
 ## Client-only boundary
 
 QCA reads information already delivered to the client plus bounded Dungeon-newcomer and Shard-price requests to its fixed transformed-data origin. It does not automate movement, clicks, combat, fishing, captures, Fusions, or reconnect loops; it has no telemetry, automatic downloader/updater, or hidden chunk request. The mod has no client Hypixel API key and never directly calls authenticated Hypixel profile routes. It uses only fixed `https://api.qcloudy.net` routes (no redirects, bounded response), the official Mod API's Hello/Location and admission-only PartyInfo packets, and the stable Release-manifest request disclosed above. A Dungeon request reveals the connecting IP, QCA User-Agent, newcomer name, and optional advertised/queued floor to QCloudy's server, but sends no Minecraft session credential, server address, mod list, chat, coordinates, cookie, party roster, or telemetry identifier. The separately opt-in admission rule is the documented exception to otherwise manual party removal: after confirmed FAIL and all final guards, it can send one `party kick <validated newcomer>` to the Minecraft server.
+
+Terminal Middle Click replaces an eligible physical click with one standard container action. It does not choose answers, time Melody, or repeat clicks.
 
 The always-available local `/th` and `/helia` shortcuts send `warp torrhus` and `chapter torrhus` only when the player enters those shortcuts; the Century Cake renewal action sends `visit northwestcloudy` only when its chat action is clicked. Separately enabled party/chat tools can send their documented Party, private-message, Stream, coordinate, Dungeon, and Kuudra command payloads only after their own master/child switches, sender scope, exact parser, player resolution, and cooldown gates permit them. These tools never simulate a click, move the player, or use an item.
 

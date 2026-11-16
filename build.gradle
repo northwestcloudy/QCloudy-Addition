@@ -57,6 +57,9 @@ sourceSets {
     main {
         java.srcDir("src/${targetPlatform.sourceSet}/java")
     }
+    test {
+        java.srcDir("src/test_${targetPlatform.sourceSet}/java")
+    }
 }
 
 if (project.hasProperty('target_build_dir')) {

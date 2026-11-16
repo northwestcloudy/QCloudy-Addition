@@ -4,7 +4,7 @@
 
 QCloudy_Addition 将地图、按内容显示的 HUD、钓鱼与狩猎提示、宠物信息、Century Cake 计时、Deployable 消失提醒，以及完整离线 Attribute Shard 指南与规划器整合进一个按功能分类的界面。
 
-> **Beta 0.3.11 已准备交付，支持 Minecraft 26.1.2 与 26.2，等待用户发布；最新稳定版仍为 Release 0.3.9。** 必须下载与 Minecraft 版本完全一致的 JAR；需要 Java 25、Fabric Loader 0.19.3+ 与 Fabric API。
+> **0.3.12 Release 支持 Minecraft 26.1.2 与 26.2。** 必须下载与 Minecraft 版本完全一致的 JAR；需要 Java 25、Fabric Loader 0.19.3+ 与 Fabric API。
 
 ## 实验性统一编辑器
 
@@ -14,7 +14,7 @@ QCloudy_Addition 将地图、按内容显示的 HUD、钓鱼与狩猎提示、�
 
 ## 主要功能
 
-Beta 0.3.11 汇总 Beta 0.3.10 之后完成的变化，包括 SkyBlock 0.27.2 兼容、Dungeon 新成员卡片与可选入队规则、QCloudy 托管的 Shard 价格和聊天频道切换。
+Release 0.3.12 汇总 Release 0.3.9 之后完成的变化，包括 SkyBlock 0.27.2 兼容、Dungeon 新成员卡片与可选入队规则、QCloudy 托管的 Shard 价格和聊天频道切换。
 
 ### Attribute Shard Lab
 
@@ -35,6 +35,8 @@ Beta 0.3.11 汇总 Beta 0.3.10 之后完成的变化，包括 SkyBlock 0.27.2 �
 - 证据版本 2 只用 selected Profile 的 Dungeon Secrets 与明确 F1–F7/M1–M7 完成次数计算平均值；Entrance、聚合数、账号 Achievement 与 blood-mob 补偿都排除，确认 Mage 新人会跳过此规则。兼容旧版本 1 响应时，平均 Secrets 规则保持 UNKNOWN。后端库存覆盖修复会忽略普通库存元数据，避免误报武器扫描不完整；真正容器缺失或损坏时，仍不能确认武器不存在。
 - 模组不提供通用 `//pv`、`/qpv` 玩家档案浏览器。
 
+- F7/M7 的可选终端中键点击默认关闭。Order、Name、Panes、Same Color 和 Melody 中，一次普通左键替换为一次中键；Color 保持原样。玩家仍自行选择槽位与时机。
+
 ### 聊天与组队控制
 
 - 可选 All/Party/Guild/Co-op 频道按钮保留完整草稿，等待 Hypixel 确认后才标记当前频道；Officer 有独立高级开关，超时则频道保持未知。
@@ -44,7 +46,7 @@ Beta 0.3.11 汇总 Beta 0.3.10 之后完成的变化，包括 SkyBlock 0.27.2 �
 ### HUD、宠物与计时
 
 - 装备宠物 HUD 使用收到的权威 `petInfo` tier/UUID，安全显示 SPECIAL/VERY_SPECIAL Phoenix，按实例隔离 Precursor Drone，并显示已验证宠物/皮肤头像、经验进度、皮肤与 Pet Item。
-- 独立 Island Weather HUD 只使用 11 个支持岛屿的明确当前岛证据；同时加入有限 Safari Eagle 状态与 Mango Dye Tree Gift 支持。
+- 岛屿天气 HUD 根据计分板天气图标及当前岛屿识别 11 个岛屿的天气；图标本身不提供倒计时。 Safari Eagle 观察与 Mango Dye Tree Gift 提示也可用。
 - 挖矿任务与粉末、Torrhus/Galatea 资源、Safari 进度、Crimson Isle 阵营任务等 HUD 只有在存在有效内容时才显示。
 - `/cake` 或 `/centurycakeeffect` 打开 Century Cake 菜单；使用现实时间 48 小时计时，合并同时过期提醒，并提供必须由玩家点击的续效果操作。
 - Power Orb 与 Flare 消失提醒；重新放置 Flare 会完整重置生命周期，距离、实体卸载和使用失败不会被当作消失。
@@ -56,12 +58,13 @@ Beta 0.3.11 汇总 Beta 0.3.10 之后完成的变化，包括 SkyBlock 0.27.2 �
 - 三层 Glacite 地图按高度选择。
 - 可选 Fairy Soul 路标、Ender Dragon 轮廓、Beeheemoth 辅助、Lasso REEL、Warden 就绪、Tree Gift 等纯客户端提示。
 
+
 ## 安装
 
 | Minecraft | 必需 Fabric API | 可运行文件 |
 |---|---|---|
-| 26.1.2 | 0.155.2+26.1.2 或更高兼容版本 | `QCloudy_Addition-0.3.11+26.1.2-Beta.jar` |
-| 26.2 | 对应 26.2 的 Fabric API | `QCloudy_Addition-0.3.11+26.2-Beta.jar` |
+| 26.1.2 | 0.155.2+26.1.2 或更高兼容版本 | `QCloudy_Addition-0.3.12+26.1.2-Release.jar` |
+| 26.2 | 0.154.2+26.2 或更高兼容版本 | `QCloudy_Addition-0.3.12+26.2-Release.jar` |
 
 还需要 Fabric Loader 0.19.3 或更新版本、Java 25。Mod Menu 可选。实例 `mods` 文件夹中只放一个可运行 JAR；不要把 `-sources.jar` 当成模组安装。
 
@@ -76,6 +79,8 @@ Beta 0.3.10 是首个公开包含此检查器的版本。Release 更新提醒永
 ## 纯客户端边界
 
 QCA 读取客户端已经收到的 Tab/计分板/聊天/标题文字、已打开菜单、本地背包、已加载实体/方块，以及发送到固定转换数据源的有界 Dungeon 新成员与 Shard 价格请求。它不会自动移动、点击、战斗、钓鱼、捕捉、Fusion 或循环重连；也没有遥测、自动下载/安装更新器或隐藏区块请求。模组中没有客户端 Hypixel API Key，也不会直接请求需要认证的 Hypixel Profile 路由；只使用固定 `https://api.qcloudy.net` 路由（禁止跳转、限制响应大小）、官方 Mod API 的 Hello/Location 与仅供入队判定的 PartyInfo，以及上面披露的稳定版 Release manifest。Dungeon 请求会让 QCloudy 服务器看到连接 IP、QCA User-Agent、新成员名称与可选发布/排队楼层，但不会发送 Minecraft 会话凭据、服务器地址、模组列表、聊天、坐标、Cookie、队伍成员表或遥测标识。单独选择开启的入队规则是原本手动移除边界的明确例外：确认 FAIL 且全部最终保护通过后，可以向 Minecraft 服务器发送一次 `party kick <已校验新成员>`。
+
+终端中键开关只替换合格的玩家亲自点击，沿原版容器路径发送一次点击；不选答案、不判断 Melody 时机、不连点。
 
 永久可用的本地 `/th` 与 `/helia` 只会在玩家输入这些快捷命令时发送 `warp torrhus` 与 `chapter torrhus`；Century Cake 续效果操作只会在玩家点击对应聊天操作时发送 `visit northwestcloudy`。另外，玩家单独开启的组队/聊天工具可以在各自总开关、子开关、发送者范围、精确解析、玩家解析与冷却门控全部允许后，发送文档列出的 Party、私信、Stream、坐标、地牢与 Kuudra 指令。这些工具不会模拟点击、移动玩家或使用物品。
 

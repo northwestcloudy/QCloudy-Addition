@@ -1,6 +1,5 @@
 package cloudy.autume.addition.tracker;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
@@ -84,7 +83,7 @@ final class SidebarScoreboardReaderTest {
         Objective shared = objective(scoreboard, "shared", "Shared");
         scoreboard.setDisplayObjective(DisplaySlot.SIDEBAR, shared);
         PlayerTeam local = scoreboard.addPlayerTeam("localTeam");
-        local.setColor(ChatFormatting.RED);
+        SidebarTeamTestFixture.setRed(local);
         scoreboard.addPlayerToTeam("local", local);
         assertEquals(List.of("Shared"), SidebarScoreboardReader.read(scoreboard, "local"));
 
