@@ -1,6 +1,6 @@
 # QCloudy_Addition
 
-QCloudy_Addition 是纯客户端 Fabric 模组，专注于更清晰的 SkyBlock 地图、简洁的目标 HUD、被动视觉辅助、宠物信息、背包质量优化和可选组队/聊天工具。模组以英文为默认界面，并保留 Hypixel 发来的原始名称。本次为 **0.3.12 Release**，支持 Minecraft 26.1.2 与 26.2，包含计分板天气图标修复和可选 F7/M7 终端中键点击。
+QCloudy_Addition 是纯客户端 Fabric 模组，专注于更清晰的 SkyBlock 地图、简洁的目标 HUD、被动视觉辅助、宠物信息、背包质量优化和可选组队/聊天工具。模组以英文为默认界面，并保留 Hypixel 发来的原始名称。**0.3.12 Release** 支持 Minecraft 26.1.2、26.2 和 26.3，包含计分板天气图标修复和可选 F7/M7 终端中键点击。
 
 ## 快速入口
 
@@ -135,13 +135,13 @@ Quick View 只连接固定的 `https://api.qcloudy.net`；模组不包含也不�
 
 ## 安装
 
-1. 安装 Java 25、Fabric Loader 0.19.3+，以及与 Minecraft 26.1.2 或 26.2 对应的 Fabric API（分别为 0.155.2+26.1.2 和 0.154.2+26.2 或兼容的新版本）。
-2. 把 `QCloudy_Addition-0.3.12+26.1.2-Release.jar` 或 `QCloudy_Addition-0.3.12+26.2-Release.jar`（按 Minecraft 版本选择） 放入实例 `mods` 文件夹，替换旧 QCA 安装 JAR。只安装一份可运行 QCA JAR；`-sources.jar` 供浏览源码，Mod Menu 为可选依赖。
+1. Minecraft 26.3 需要 Java 25、Fabric Loader 0.20.1+ 与 Fabric API 0.166.2+26.3 或更新的兼容版本。26.1.2 与 26.2 使用各自的 JAR 和 Fabric API（分别为 0.155.2+26.1.2、0.154.2+26.2），Fabric Loader 至少为 0.19.3。
+2. 将与游戏版本一致的安装 JAR 放进 `mods`，替换旧版 QCA。Minecraft 26.3 的文件名为 `QCloudy_Addition-0.3.12+26.3-Release.jar`。`-sources.jar` 只用于查看源码，Mod Menu 为可选。
 3. 启动游戏后按 `O` 或输入任一本地设置命令进行配置。
 
 ## 从源码构建
 
-安装 JDK 25 后运行 `bash tools/build_all_versions.sh`。脚本会按 `gradle.properties` 中选择的通道构建：Alpha 会测试并生成 Minecraft 26.1.2 的可运行 JAR 与 Sources JAR；Beta 与 Release 会测试并在 `release/` 生成 Minecraft 26.1.2 和 26.2 的两组文件。项目已包含固定为 Gradle 9.6.1 的 Wrapper 与 Fabric Loom 1.17.17；五个功能参考模组仍是可选项，不是构建或运行依赖。QCA 打包 Hypixel 官方 Mod API Fabric 运行库，用 Hello/Location 判断会话/地点，并在需要判断 Dungeon 自动操作时获取新鲜 PartyInfo 成员 UUID 与角色。宠物 Profile 元数据、Shard 配方、Wiki 摘要、图标与速率基线会离线生成并写入 QCA 资源；Dungeon 新成员审核与 Shard Planner 的明确价格加载使用上文披露的有界 `https://api.qcloudy.net` 路径，独立的 Release 更新检查使用固定 QCloudy 官网地址。QCA 不需要 Firmament。
+安装 JDK 25 后运行 `bash tools/build_all_versions.sh`。脚本会按 `gradle.properties` 中选择的通道构建：Alpha 会测试并生成 Minecraft 26.1.2 的可运行 JAR 与 Sources JAR；Beta 与 Release 会构建全部受支持的 Minecraft 版本，并将文件存放在 `release/`。只构建 26.3 时传入参数 `26.3`。项目已包含固定为 Gradle 9.6.1 的 Wrapper 与 Fabric Loom 1.17.17；五个功能参考模组仍是可选项，不是构建或运行依赖。QCA 打包 Hypixel 官方 Mod API Fabric 运行库，用 Hello/Location 判断会话/地点，并在需要判断 Dungeon 自动操作时获取新鲜 PartyInfo 成员 UUID 与角色。宠物 Profile 元数据、Shard 配方、Wiki 摘要、图标与速率基线会离线生成并写入 QCA 资源；Dungeon 新成员审核与 Shard Planner 的明确价格加载使用上文披露的有界 `https://api.qcloudy.net` 路径，独立的 Release 更新检查使用固定 QCloudy 官网地址。QCA 不需要 Firmament。
 
 ## 安全边界
 

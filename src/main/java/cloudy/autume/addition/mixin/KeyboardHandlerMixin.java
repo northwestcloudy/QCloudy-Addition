@@ -20,7 +20,7 @@ public abstract class KeyboardHandlerMixin {
 
     @Inject(method = "keyPress", at = @At("HEAD"), cancellable = true)
     private void aca$openConfigChord(long window, int action, KeyEvent event, CallbackInfo ci) {
-        if (action != org.lwjgl.glfw.GLFW.GLFW_PRESS || MinecraftClientCompat.screen(minecraft) != null) return;
+        if (action != com.mojang.blaze3d.platform.InputConstants.PRESS || MinecraftClientCompat.screen(minecraft) != null) return;
         if (QCloudyAdditionClient.matchesChord(
                 QCloudyAdditionClient.ChordAction.OPEN_CONFIG, event)) {
             MinecraftClientCompat.setScreen(minecraft, new ConfigScreen(null));

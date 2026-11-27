@@ -1,5 +1,6 @@
 package cloudy.autume.addition.config;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import cloudy.autume.addition.compat.MinecraftClientCompat;
 import cloudy.autume.addition.dungeon.DungeonQuickViewManager;
 import cloudy.autume.addition.i18n.ModText;
@@ -402,7 +403,7 @@ public final class ConfigScreen extends Screen {
             MinecraftClientCompat.setScreen(minecraft, new IntegrationCompatibilityScreen(this));
             return true;
         }
-        if (click.button() == 1
+        if (click.button() == InputConstants.MOUSE_BUTTON_RIGHT
                 && AcaUiTheme.contains(click.x(), click.y(), contentX, contentY, contentWidth, contentHeight)) {
             for (Hit<UnifiedModIntegration.UnifiedFeature> hit : featureHits) {
                 if (hit.contains(click.x(), click.y())) {
@@ -414,7 +415,7 @@ public final class ConfigScreen extends Screen {
             }
         }
         if (super.mouseClicked(click, doubled)) return true;
-        if (click.button() != 0) return false;
+        if (click.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
         double mouseX = click.x();
         double mouseY = click.y();
         if (searchBox != null && AcaUiTheme.contains(mouseX, mouseY, searchFrameX, searchFrameY,
@@ -611,7 +612,7 @@ public final class ConfigScreen extends Screen {
     }
 
     static boolean opensCompatibilityReport(int mouseButton) {
-        return mouseButton == 0 || mouseButton == 1;
+        return mouseButton == InputConstants.MOUSE_BUTTON_LEFT || mouseButton == InputConstants.MOUSE_BUTTON_RIGHT;
     }
 
     private void drawFittedText(GuiGraphicsExtractor graphics, Component value, int x, int y,

@@ -4,7 +4,7 @@
 
 QCloudy_Addition 将地图、按内容显示的 HUD、钓鱼与狩猎提示、宠物信息、Century Cake 计时、Deployable 消失提醒，以及完整离线 Attribute Shard 指南与规划器整合进一个按功能分类的界面。
 
-> **0.3.12 Release 支持 Minecraft 26.1.2 与 26.2。** 必须下载与 Minecraft 版本完全一致的 JAR；需要 Java 25、Fabric Loader 0.19.3+ 与 Fabric API。
+> **0.3.12 Release 已支持 Minecraft 26.3。** 必须下载与 Minecraft 版本完全一致的 JAR；Minecraft 26.3 需要 Java 25、Fabric Loader 0.20.1+ 与 Fabric API 0.166.2+26.3 或更高兼容版本。
 
 ## 实验性统一编辑器
 
@@ -65,8 +65,9 @@ Release 0.3.12 汇总 Release 0.3.9 之后完成的变化，包括 SkyBlock 0.27
 |---|---|---|
 | 26.1.2 | 0.155.2+26.1.2 或更高兼容版本 | `QCloudy_Addition-0.3.12+26.1.2-Release.jar` |
 | 26.2 | 0.154.2+26.2 或更高兼容版本 | `QCloudy_Addition-0.3.12+26.2-Release.jar` |
+| 26.3 | 0.166.2+26.3 或更新的兼容版本 | `QCloudy_Addition-0.3.12+26.3-Release.jar` |
 
-还需要 Fabric Loader 0.19.3 或更新版本、Java 25。Mod Menu 可选。实例 `mods` 文件夹中只放一个可运行 JAR；不要把 `-sources.jar` 当成模组安装。
+Minecraft 26.3 需要 Fabric Loader 0.20.1+，早期目标需要 0.19.3+。均需要 Java 25。Mod Menu 可选。实例 `mods` 文件夹中只放一个可运行 JAR；不要把 `-sources.jar` 当成模组安装。
 
 使用 `O`、Mod Menu、`/qca` 或 `/qc` 打开 QCA。`/qca`、`/qc`、`/qshard`、`/cake` 与 `/centurycakeeffect` 都是本地客户端命令。
 

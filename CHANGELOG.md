@@ -2,6 +2,7 @@
 
 ## [0.3.12] - 2026-11-16
 
+- Add a Minecraft 26.3 build with SDL3 keyboard and mouse compatibility and the updated container click hook. Keep saved shortcut modifiers, Weather HUD and F7/M7 terminal conversion.
 - **Island Weather HUD:** recognizes the received scoreboard weather icon and current island on 11 supported islands. Brief blinking is tolerated; stale evidence expires, and changing islands clears it.
 - **F7/M7 Terminal Middle Click:** a separate, default-off toggle replaces one ordinary left click with one middle click in Order, Name, Panes, Same Color/Rubix and Melody. Select Color and right clicks remain unchanged.
 - **Dungeon Party Finder:** newcomer Profile cards, optional per-floor admission rules, selected-Profile average Secrets and improved floor tracking.

@@ -1,3 +1,17 @@
+# QCloudy_Addition 0.3.12 Release · Minecraft 26.3 validation
+
+2026-11-27. Minecraft 26.3 Release built with Java 25, Fabric Loader 0.20.1 and Fabric API 0.166.2+26.3.
+
+- SDL3 key, modifier and mouse regressions passed. Fabric JUnit/Knot verified input hooks, Group Builder and the terminal conversion Mixin.
+- Each of 26.3, 26.2 and 26.1.2 passed 74 suites and 547 tests, with zero failures, errors or skips. Only 26.3 release artifacts were regenerated in this delivery.
+- The delivered 26.3 JAR initialized in an isolated client, reloaded resources and started the sound engine. No authenticated Hypixel gameplay was tested.
+- Both 26.3 JARs passed archive, byte-for-byte copy and version metadata checks.
+
+- `QCloudy_Addition-0.3.12+26.3-Release.jar` — SHA-256 `8aadfb85919e18e701457252296097301e0453df7418adc1555bb366f9e4048c`
+- `QCloudy_Addition-0.3.12+26.3-Release-sources.jar` — SHA-256 `eea7313d54e562288a8fa841d25fa9eee6dc5ec0367964635b15774b5e22f797`
+
+---
+
 # QCloudy_Addition 0.3.12 Release validation
 
 Date: 2026-11-16. Minecraft 26.1.2 and 26.2 were built separately with Java 25, Gradle 9.6.1, and their respective Fabric API dependencies.

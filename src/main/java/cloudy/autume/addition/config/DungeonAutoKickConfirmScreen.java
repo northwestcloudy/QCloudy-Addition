@@ -9,7 +9,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /** One-time explicit confirmation before the automatic party command master is enabled. */
 final class DungeonAutoKickConfirmScreen extends Screen {
@@ -62,7 +62,7 @@ final class DungeonAutoKickConfirmScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
-        if (click.button() != 0) return super.mouseClicked(click, doubled);
+        if (click.button() != InputConstants.MOUSE_BUTTON_LEFT) return super.mouseClicked(click, doubled);
         layout();
         int buttonWidth = Math.max(80, Math.min(150, (panelWidth - 42) / 2));
         int buttonY = panelY + panelHeight - 38;
@@ -84,7 +84,7 @@ final class DungeonAutoKickConfirmScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
+        if (event.key() == InputConstants.KEY_ESCAPE) {
             onClose();
             return true;
         }

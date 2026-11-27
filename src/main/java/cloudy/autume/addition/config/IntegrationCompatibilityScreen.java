@@ -1,5 +1,6 @@
 package cloudy.autume.addition.config;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import cloudy.autume.addition.compat.MinecraftClientCompat;
 import cloudy.autume.addition.i18n.ModText;
 import net.minecraft.ChatFormatting;
@@ -214,7 +215,7 @@ final class IntegrationCompatibilityScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
-        if ((click.button() == 0 || click.button() == 1)
+        if ((click.button() == InputConstants.MOUSE_BUTTON_LEFT || click.button() == InputConstants.MOUSE_BUTTON_RIGHT)
                 && AcaUiTheme.contains(click.x(), click.y(), windowX + 10, windowY + 8, 24, 18)) {
             onClose();
             return true;

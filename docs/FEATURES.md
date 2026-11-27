@@ -2,7 +2,7 @@
 
 ## Unified settings and HUD control — Release 0.3.12
 
-> **0.3.12 Release** targets Minecraft 26.1.2 and 26.2 with opt-in Terminal Middle Click and the scoreboard weather-icon repair.
+> **0.3.12 Release** targets Minecraft 26.1.2, 26.2 and 26.3 with opt-in Terminal Middle Click and the scoreboard weather-icon repair.
 
 > **Caution:** Unified Settings Editor and Unified HUD Editor are concept tests, remain disabled by default, and are not yet stable. Provider updates may invalidate recognised paths. Back up provider configuration, use these editors cautiously, and verify writes in the provider-native editor.
 

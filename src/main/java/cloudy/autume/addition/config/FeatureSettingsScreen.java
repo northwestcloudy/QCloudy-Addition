@@ -1,6 +1,7 @@
 package cloudy.autume.addition.config;
 
 import cloudy.autume.addition.compat.MinecraftClientCompat;
+import cloudy.autume.addition.compat.MinecraftInputCompat;
 import cloudy.autume.addition.QCloudyAdditionClient;
 import cloudy.autume.addition.i18n.ModText;
 import cloudy.autume.addition.inventory.CenturyCakeEffectsScreen;
@@ -14,7 +15,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -482,8 +483,8 @@ final class FeatureSettingsScreen extends Screen {
             }
             return true;
         }
-        boolean primary = click.button() == 0;
-        boolean secondary = click.button() == 1;
+        boolean primary = click.button() == InputConstants.MOUSE_BUTTON_LEFT;
+        boolean secondary = click.button() == InputConstants.MOUSE_BUTTON_RIGHT;
         if (!primary && !secondary) return super.mouseClicked(click, doubled);
         if (openDropdownId != null) {
             DropdownLayout dropdown = dropdownLayout();
@@ -552,21 +553,21 @@ final class FeatureSettingsScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (openDropdownId != null && event.key() == GLFW.GLFW_KEY_ESCAPE) {
+        if (openDropdownId != null && event.key() == InputConstants.KEY_ESCAPE) {
             openDropdownId = null;
             dropdownScroll = 0;
             return true;
         }
         if (listeningChord == null) return super.keyPressed(event);
-        if (event.key() == GLFW.GLFW_KEY_ESCAPE
-                || event.key() == GLFW.GLFW_KEY_BACKSPACE
-                || event.key() == GLFW.GLFW_KEY_DELETE) {
+        if (event.key() == InputConstants.KEY_ESCAPE
+                || event.key() == InputConstants.KEY_BACKSPACE
+                || event.key() == InputConstants.KEY_DELETE) {
             QCloudyAdditionClient.clearChord(listeningChord);
             saveVanillaOptions();
             listeningChord = null;
             return true;
         }
-        if (isModifier(event.key())) return true;
+        if (MinecraftInputCompat.isModifierKey(event.key())) return true;
         QCloudyAdditionClient.setKeyboardChord(listeningChord, event.key(), event.modifiers());
         saveVanillaOptions();
         listeningChord = null;
@@ -577,12 +578,7 @@ final class FeatureSettingsScreen extends Screen {
         if (minecraft != null) minecraft.options.save();
     }
 
-    private static boolean isModifier(int key) {
-        return key == GLFW.GLFW_KEY_LEFT_SHIFT || key == GLFW.GLFW_KEY_RIGHT_SHIFT
-                || key == GLFW.GLFW_KEY_LEFT_CONTROL || key == GLFW.GLFW_KEY_RIGHT_CONTROL
-                || key == GLFW.GLFW_KEY_LEFT_ALT || key == GLFW.GLFW_KEY_RIGHT_ALT
-                || key == GLFW.GLFW_KEY_LEFT_SUPER || key == GLFW.GLFW_KEY_RIGHT_SUPER;
-    }
+
 
     @Override
     public boolean mouseDragged(MouseButtonEvent click, double offsetX, double offsetY) {
@@ -592,7 +588,7 @@ final class FeatureSettingsScreen extends Screen {
             scroll = scrollbarDrag.scroll();
             return true;
         }
-        if (draggingSlider != null && click.button() == 0) {
+        if (draggingSlider != null && click.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             updateSlider(draggingSlider, click.x());
             return true;
         }
@@ -607,7 +603,7 @@ final class FeatureSettingsScreen extends Screen {
             scroll = scrollbarRelease.scroll();
             return true;
         }
-        if (draggingSlider != null && click.button() == 0) {
+        if (draggingSlider != null && click.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             updateSlider(draggingSlider, click.x());
             draggingSlider = null;
             ConfigManager.save();

@@ -4,7 +4,7 @@
 
 QCloudy_Addition combines readable maps, content-aware HUDs, fishing and hunting alerts, pet information, Century Cake timers, deployable expiry warnings, and a complete offline Attribute Shard guide and planner in one function-first interface.
 
-> **0.3.12 Release supports Minecraft 26.1.2 and 26.2.** Download the JAR that exactly matches your Minecraft version. Java 25, Fabric Loader 0.19.3+, and Fabric API are required.
+> **0.3.12 Release has a Minecraft 26.3 build.** Download the JAR that exactly matches your Minecraft version. Minecraft 26.3 requires Java 25, Fabric Loader 0.20.1+, and Fabric API 0.166.2+26.3 or newer compatible.
 
 ## Experimental unified editors
 
@@ -65,8 +65,9 @@ Release 0.3.12 consolidates the completed changes since Release 0.3.9, including
 |---|---|---|
 | 26.1.2 | 0.155.2+26.1.2 or newer compatible build | `QCloudy_Addition-0.3.12+26.1.2-Release.jar` |
 | 26.2 | 0.154.2+26.2 or newer compatible build | `QCloudy_Addition-0.3.12+26.2-Release.jar` |
+| 26.3 | 0.166.2+26.3 or newer compatible build | `QCloudy_Addition-0.3.12+26.3-Release.jar` |
 
-Also required: Fabric Loader 0.19.3 or newer and Java 25. Mod Menu is optional. Put exactly one playable JAR in the instance's `mods` folder; do not install a `-sources.jar` as the mod.
+Fabric Loader minimum: 0.20.1 on Minecraft 26.3 and 0.19.3 on older targets. Java 25 is required. Mod Menu is optional. Put exactly one playable JAR in the instance's `mods` folder; do not install a `-sources.jar` as the mod.
 
 Open QCA with `O`, Mod Menu, `/qca`, or `/qc`. `/qca`, `/qc`, `/qshard`, `/cake`, and `/centurycakeeffect` are local client commands.
 

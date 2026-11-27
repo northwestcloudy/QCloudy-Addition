@@ -1,6 +1,6 @@
 # QCloudy_Addition
 
-QCloudy_Addition is a client-only Fabric mod focused on readable SkyBlock maps, compact objective HUDs, client-side visual helpers, pet information, inventory quality-of-life tools, and opt-in party/chat utilities. The mod is bilingual, English-first, and keeps Hypixel-provided names in their original form. Release **0.3.12** targets Minecraft 26.1.2 and 26.2 and includes the scoreboard weather-icon repair and opt-in F7/M7 Terminal Middle Click.
+QCloudy_Addition is a client-only Fabric mod focused on readable SkyBlock maps, compact objective HUDs, client-side visual helpers, pet information, inventory quality-of-life tools, and opt-in party/chat utilities. The mod is bilingual, English-first, and keeps Hypixel-provided names in their original form. Release **0.3.12** supports Minecraft 26.1.2, 26.2 and 26.3 and includes the scoreboard weather-icon repair and opt-in F7/M7 Terminal Middle Click.
 
 ## Quick links
 
@@ -141,13 +141,13 @@ This is an active replacement container input sent to the server, not a display-
 
 ## Installation
 
-1. Install Java 25, Fabric Loader 0.19.3+, and the matching Fabric API for Minecraft 26.1.2 or 26.2 (0.155.2+26.1.2 and 0.154.2+26.2 respectively, or newer compatible builds).
-2. Put the matching `QCloudy_Addition-0.3.12+26.1.2-Release.jar` or `QCloudy_Addition-0.3.12+26.2-Release.jar` in the instance's `mods` folder, replacing the older QCA playable JAR. Install only one playable QCA JAR; `-sources.jar` is for source browsing. Mod Menu is optional.
+1. Minecraft 26.3 requires Java 25, Fabric Loader 0.20.1+ and Fabric API 0.166.2+26.3 or a newer compatible build. For 26.1.2 and 26.2, use Fabric Loader 0.19.3+ and their respective Fabric API versions (0.155.2+26.1.2 and 0.154.2+26.2).
+2. Replace the old QCA JAR in `mods` with the playable file for your exact game version. The Minecraft 26.3 file is `QCloudy_Addition-0.3.12+26.3-Release.jar`. The Sources JAR is for browsing source code. Mod Menu is optional.
 3. Start the game and press `O` or type one of the local settings commands to configure the mod.
 
 ## Building from source
 
-Install JDK 25 and run `bash tools/build_all_versions.sh`. The script builds the channel selected in `gradle.properties`: Alpha builds test and produce the Minecraft 26.1.2 playable and Sources JARs, while Beta and Release builds test and produce both the Minecraft 26.1.2 and 26.2 pairs in `release/`. The repository includes its own pinned Gradle 9.6.1 Wrapper and Fabric Loom 1.17.17 configuration. The five inspected feature-provider mods remain optional and are not build or runtime dependencies; QCA bundles the official Hypixel Mod API Fabric runtime for Hello/Location session authority and fresh PartyInfo membership/role checks. Pet profile metadata, Shard recipes, Wiki-derived summaries, icons, and rate baselines are generated offline and committed into QCA resources. Dungeon newcomer checks and explicit Shard Planner price loads use the bounded `https://api.qcloudy.net` routes disclosed above; the separate Release-only manifest check uses the fixed QCloudy website URL. QCA runs without Firmament.
+Install JDK 25 and run `bash tools/build_all_versions.sh`. The script builds the channel selected in `gradle.properties`: Alpha builds test and produce the Minecraft 26.1.2 playable and Sources JARs, while Beta and Release builds produce all supported Minecraft targets in `release/`. Pass `26.3` as the sole argument to build only that target. The repository includes its own pinned Gradle 9.6.1 Wrapper and Fabric Loom 1.17.17 configuration. The five inspected feature-provider mods remain optional and are not build or runtime dependencies; QCA bundles the official Hypixel Mod API Fabric runtime for Hello/Location session authority and fresh PartyInfo membership/role checks. Pet profile metadata, Shard recipes, Wiki-derived summaries, icons, and rate baselines are generated offline and committed into QCA resources. Dungeon newcomer checks and explicit Shard Planner price loads use the bounded `https://api.qcloudy.net` routes disclosed above; the separate Release-only manifest check uses the fixed QCloudy website URL. QCA runs without Firmament.
 
 ## Safety boundary
 

@@ -13,7 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FormattedCharSequence;
 import org.jspecify.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -930,7 +930,7 @@ public final class ShardFusionScreen extends Screen {
             releaseSearchFocus();
         }
         if (super.mouseClicked(click, doubled)) return true;
-        if (insideSearch && click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT && searchBox != null) {
+        if (insideSearch && click.button() == InputConstants.MOUSE_BUTTON_LEFT && searchBox != null) {
             setFocused(searchBox);
             return true;
         }
@@ -938,11 +938,11 @@ public final class ShardFusionScreen extends Screen {
             Hit hit = hits.get(index);
             if (!hit.contains(click.x(), click.y())) continue;
             if (hit.action == Action.SELECT_SHARD && hit.shard != null) {
-                mode = click.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT ? Mode.USES : Mode.INFO;
+                mode = click.button() == InputConstants.MOUSE_BUTTON_RIGHT ? Mode.USES : Mode.INFO;
                 select(hit.shard, true);
                 return true;
             }
-            if (click.button() != GLFW.GLFW_MOUSE_BUTTON_LEFT) return true;
+            if (click.button() != InputConstants.MOUSE_BUTTON_LEFT) return true;
             return activate(hit);
         }
         return false;
@@ -1015,29 +1015,29 @@ public final class ShardFusionScreen extends Screen {
             return true;
         }
         if (searchBox != null && !searchBox.isFocused()) {
-            if (event.key() == GLFW.GLFW_KEY_I) {
+            if (event.key() == InputConstants.KEY_I) {
                 mode = Mode.INFO;
                 pairPreview = null;
                 refreshRecipes();
                 return true;
             }
-            if (event.key() == GLFW.GLFW_KEY_R) {
+            if (event.key() == InputConstants.KEY_R) {
                 mode = Mode.RECIPES;
                 pairPreview = null;
                 refreshRecipes();
                 return true;
             }
-            if (event.key() == GLFW.GLFW_KEY_U) {
+            if (event.key() == InputConstants.KEY_U) {
                 mode = Mode.USES;
                 pairPreview = null;
                 refreshRecipes();
                 return true;
             }
-            if (event.key() == GLFW.GLFW_KEY_LEFT) {
+            if (event.key() == InputConstants.KEY_LEFT) {
                 navigateHistory(-1);
                 return true;
             }
-            if (event.key() == GLFW.GLFW_KEY_RIGHT) {
+            if (event.key() == InputConstants.KEY_RIGHT) {
                 navigateHistory(1);
                 return true;
             }
@@ -1046,7 +1046,7 @@ public final class ShardFusionScreen extends Screen {
     }
 
     static boolean isSearchFocusExitKey(int key) {
-        return key == GLFW.GLFW_KEY_ESCAPE || key == GLFW.GLFW_KEY_TAB;
+        return key == InputConstants.KEY_ESCAPE || key == InputConstants.KEY_TAB;
     }
 
     private void releaseSearchFocus() {

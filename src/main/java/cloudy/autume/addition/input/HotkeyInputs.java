@@ -1,12 +1,13 @@
 package cloudy.autume.addition.input;
 
-import org.lwjgl.glfw.GLFW;
+import cloudy.autume.addition.compat.MinecraftInputCompat;
+import com.mojang.blaze3d.platform.InputConstants;
 
 public final class HotkeyInputs {
     private HotkeyInputs() {
     }
 
     public static boolean supportedMouseButton(int button) {
-        return button >= GLFW.GLFW_MOUSE_BUTTON_1 && button <= GLFW.GLFW_MOUSE_BUTTON_LAST;
+        return button >= InputConstants.MOUSE_BUTTON_LEFT && button <= MinecraftInputCompat.LAST_MOUSE_BUTTON;
     }
 }

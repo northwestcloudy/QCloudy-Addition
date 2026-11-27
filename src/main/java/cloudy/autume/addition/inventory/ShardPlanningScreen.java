@@ -12,7 +12,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.time.Instant;
 import java.time.ZoneId;
@@ -922,7 +922,7 @@ public final class ShardPlanningScreen extends Screen {
                 ShardFusionCatalog.Shard shard = (ShardFusionCatalog.Shard) hit.value();
                 selectedLineId = shard.id();
                 lineQuery = shard.id();
-                if (click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+                if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) {
                     draggingNode = shard.id();
                     dragOffsetX = (int) click.x() - hit.x();
                     dragOffsetY = (int) click.y() - hit.y();
@@ -1011,11 +1011,11 @@ public final class ShardPlanningScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() == GLFW.GLFW_KEY_ENTER && page == Page.PLAN) {
+        if (event.key() == InputConstants.KEY_RETURN && page == Page.PLAN) {
             calculatePlan();
             return true;
         }
-        if (event.key() == GLFW.GLFW_KEY_ESCAPE && focusedField()) {
+        if (event.key() == InputConstants.KEY_ESCAPE && focusedField()) {
             setFocused(null);
             return true;
         }

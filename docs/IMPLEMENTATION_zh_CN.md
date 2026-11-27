@@ -1,6 +1,8 @@
 # QCloudy_Addition 功能实现与数据流细致说明
 
-本文记录适用于 Minecraft 26.1.2 与 26.2 的 Release `0.3.12` 的功能与数据流。
+本文记录适用于 Minecraft 26.1.2、26.2 和 26.3 的 Release `0.3.12` 的功能与数据流。
+
+Minecraft 26.3 的 SDL3 输入与旧版 GLFW 通过各目标的 `MinecraftInputCompat` 适配。配置仍使用相同的修饰键位标记；终端 Mixin 跟随各自的原版鼠标事件路径，保留一次输入与 Group Builder 观察。
 
 ## 1. 总体架构
 

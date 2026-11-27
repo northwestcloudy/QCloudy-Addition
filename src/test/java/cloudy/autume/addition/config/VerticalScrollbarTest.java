@@ -1,5 +1,6 @@
 package cloudy.autume.addition.config;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -36,9 +37,9 @@ final class VerticalScrollbarTest {
         scrollbar.update(10, 20, 200, 0, 0);
 
         assertFalse(scrollbar.contains(12, 40));
-        assertFalse(scrollbar.mouseClicked(0, 12, 40, 0).consumed());
-        assertFalse(scrollbar.mouseDragged(0, 100, 0).consumed());
-        assertFalse(scrollbar.mouseReleased(0, 100, 0).consumed());
+        assertFalse(scrollbar.mouseClicked(InputConstants.MOUSE_BUTTON_LEFT, 12, 40, 0).consumed());
+        assertFalse(scrollbar.mouseDragged(InputConstants.MOUSE_BUTTON_LEFT, 100, 0).consumed());
+        assertFalse(scrollbar.mouseReleased(InputConstants.MOUSE_BUTTON_LEFT, 100, 0).consumed());
         assertFalse(scrollbar.mouseScrolled(-1.0, 24, 0).consumed());
     }
 
@@ -47,17 +48,17 @@ final class VerticalScrollbarTest {
         VerticalScrollbar scrollbar = new VerticalScrollbar();
         scrollbar.update(10, 20, 200, 800, 400);
 
-        VerticalScrollbar.Interaction clicked = scrollbar.mouseClicked(0, 12, 120, 400);
+        VerticalScrollbar.Interaction clicked = scrollbar.mouseClicked(InputConstants.MOUSE_BUTTON_LEFT, 12, 120, 400);
         assertTrue(clicked.consumed());
         assertTrue(scrollbar.dragging());
         assertEquals(400, clicked.scroll());
 
-        VerticalScrollbar.Interaction stationary = scrollbar.mouseDragged(0, 120, 400);
+        VerticalScrollbar.Interaction stationary = scrollbar.mouseDragged(InputConstants.MOUSE_BUTTON_LEFT, 120, 400);
         assertEquals(400, stationary.scroll());
-        assertEquals(0, scrollbar.mouseDragged(0, -500, stationary.scroll()).scroll());
-        assertEquals(800, scrollbar.mouseDragged(0, 2_000, 0).scroll());
+        assertEquals(0, scrollbar.mouseDragged(InputConstants.MOUSE_BUTTON_LEFT, -500, stationary.scroll()).scroll());
+        assertEquals(800, scrollbar.mouseDragged(InputConstants.MOUSE_BUTTON_LEFT, 2_000, 0).scroll());
 
-        VerticalScrollbar.Interaction released = scrollbar.mouseReleased(0, 2_000, 800);
+        VerticalScrollbar.Interaction released = scrollbar.mouseReleased(InputConstants.MOUSE_BUTTON_LEFT, 2_000, 800);
         assertTrue(released.consumed());
         assertEquals(800, released.scroll());
         assertFalse(scrollbar.dragging());
@@ -69,13 +70,13 @@ final class VerticalScrollbarTest {
         scrollbar.update(10, 20, 200, 800, 400);
         int expectedPage = 200 - VerticalScrollbar.PAGE_OVERLAP;
 
-        VerticalScrollbar.Interaction above = scrollbar.mouseClicked(0, 12, 50, 400);
+        VerticalScrollbar.Interaction above = scrollbar.mouseClicked(InputConstants.MOUSE_BUTTON_LEFT, 12, 50, 400);
         assertTrue(above.consumed());
         assertEquals(400 - expectedPage, above.scroll());
         assertFalse(scrollbar.dragging());
 
         scrollbar.update(10, 20, 200, 800, 400);
-        VerticalScrollbar.Interaction below = scrollbar.mouseClicked(0, 12, 190, 400);
+        VerticalScrollbar.Interaction below = scrollbar.mouseClicked(InputConstants.MOUSE_BUTTON_LEFT, 12, 190, 400);
         assertEquals(400 + expectedPage, below.scroll());
         assertFalse(scrollbar.dragging());
     }
@@ -84,23 +85,23 @@ final class VerticalScrollbarTest {
     void nearEndTrackClicksClampToExactLimits() {
         VerticalScrollbar scrollbar = new VerticalScrollbar();
         scrollbar.update(10, 20, 200, 800, 790);
-        assertEquals(800, scrollbar.mouseClicked(0, 12, 219, 790).scroll());
+        assertEquals(800, scrollbar.mouseClicked(InputConstants.MOUSE_BUTTON_LEFT, 12, 219, 790).scroll());
 
         scrollbar.update(10, 20, 200, 800, 10);
-        assertEquals(0, scrollbar.mouseClicked(0, 12, 20, 10).scroll());
+        assertEquals(0, scrollbar.mouseClicked(InputConstants.MOUSE_BUTTON_LEFT, 12, 20, 10).scroll());
     }
 
     @Test
     void wheelIsIgnoredDuringGrabAndWorksAgainAfterRelease() {
         VerticalScrollbar scrollbar = new VerticalScrollbar();
         scrollbar.update(10, 20, 200, 800, 400);
-        assertTrue(scrollbar.mouseClicked(0, 12, 120, 400).consumed());
+        assertTrue(scrollbar.mouseClicked(InputConstants.MOUSE_BUTTON_LEFT, 12, 120, 400).consumed());
 
         VerticalScrollbar.Interaction heldWheel = scrollbar.mouseScrolled(1.0, 24, 400);
         assertTrue(heldWheel.consumed());
         assertEquals(400, heldWheel.scroll());
 
-        assertTrue(scrollbar.mouseReleased(0, 120, 400).consumed());
+        assertTrue(scrollbar.mouseReleased(InputConstants.MOUSE_BUTTON_LEFT, 120, 400).consumed());
         VerticalScrollbar.Interaction releasedWheel = scrollbar.mouseScrolled(1.0, 24, 400);
         assertTrue(releasedWheel.consumed());
         assertEquals(376, releasedWheel.scroll());
@@ -116,20 +117,20 @@ final class VerticalScrollbarTest {
         VerticalScrollbar scrollbar = new VerticalScrollbar();
         scrollbar.update(10, 20, 200, 800, 400);
 
-        assertFalse(scrollbar.mouseClicked(1, 12, 120, 400).consumed());
-        assertFalse(scrollbar.mouseClicked(0, 9, 120, 400).consumed());
-        assertFalse(scrollbar.mouseClicked(0, 12, 220, 400).consumed());
+        assertFalse(scrollbar.mouseClicked(InputConstants.MOUSE_BUTTON_RIGHT, 12, 120, 400).consumed());
+        assertFalse(scrollbar.mouseClicked(InputConstants.MOUSE_BUTTON_LEFT, 9, 120, 400).consumed());
+        assertFalse(scrollbar.mouseClicked(InputConstants.MOUSE_BUTTON_LEFT, 12, 220, 400).consumed());
     }
 
     @Test
     void contentOrViewportChangesCancelAnActiveGrab() {
         VerticalScrollbar scrollbar = new VerticalScrollbar();
         scrollbar.update(10, 20, 200, 800, 400);
-        assertTrue(scrollbar.mouseClicked(0, 12, 120, 400).consumed());
+        assertTrue(scrollbar.mouseClicked(InputConstants.MOUSE_BUTTON_LEFT, 12, 120, 400).consumed());
         assertTrue(scrollbar.dragging());
 
         scrollbar.update(10, 20, 180, 600, 400);
         assertFalse(scrollbar.dragging());
-        assertFalse(scrollbar.mouseDragged(0, 80, 400).consumed());
+        assertFalse(scrollbar.mouseDragged(InputConstants.MOUSE_BUTTON_LEFT, 80, 400).consumed());
     }
 }

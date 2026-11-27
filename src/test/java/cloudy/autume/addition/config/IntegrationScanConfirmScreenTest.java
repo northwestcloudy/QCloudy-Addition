@@ -1,7 +1,7 @@
 package cloudy.autume.addition.config;
 
 import org.junit.jupiter.api.Test;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -18,9 +18,9 @@ final class IntegrationScanConfirmScreenTest {
 
     @Test
     void onlyEnterKeysConfirmFromTheKeyboard() {
-        assertTrue(IntegrationScanConfirmScreen.confirmsWithKey(GLFW.GLFW_KEY_ENTER));
-        assertTrue(IntegrationScanConfirmScreen.confirmsWithKey(GLFW.GLFW_KEY_KP_ENTER));
-        assertFalse(IntegrationScanConfirmScreen.confirmsWithKey(GLFW.GLFW_KEY_ESCAPE));
-        assertFalse(IntegrationScanConfirmScreen.confirmsWithKey(GLFW.GLFW_KEY_SPACE));
+        assertTrue(IntegrationScanConfirmScreen.confirmsWithKey(InputConstants.KEY_RETURN));
+        assertTrue(IntegrationScanConfirmScreen.confirmsWithKey(InputConstants.KEY_NUMPADENTER));
+        assertFalse(IntegrationScanConfirmScreen.confirmsWithKey(InputConstants.KEY_ESCAPE));
+        assertFalse(IntegrationScanConfirmScreen.confirmsWithKey(InputConstants.KEY_SPACE));
     }
 }

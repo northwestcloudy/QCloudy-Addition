@@ -9,7 +9,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.util.List;
 
@@ -104,7 +104,7 @@ final class IntegrationScanConfirmScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
-        if (click.button() != 0) return super.mouseClicked(click, doubled);
+        if (click.button() != InputConstants.MOUSE_BUTTON_LEFT) return super.mouseClicked(click, doubled);
         if (AcaUiTheme.contains(click.x(), click.y(), confirmX, confirmY, buttonWidth, BUTTON_HEIGHT)) {
             confirm();
             return true;
@@ -146,6 +146,6 @@ final class IntegrationScanConfirmScreen extends Screen {
     }
 
     static boolean confirmsWithKey(int key) {
-        return key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER;
+        return key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER;
     }
 }

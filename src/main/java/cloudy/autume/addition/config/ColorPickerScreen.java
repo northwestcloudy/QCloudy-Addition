@@ -1,5 +1,6 @@
 package cloudy.autume.addition.config;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import cloudy.autume.addition.compat.MinecraftClientCompat;
 import cloudy.autume.addition.i18n.ModText;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -173,7 +174,7 @@ final class ColorPickerScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
-        if (click.button() != 0) return super.mouseClicked(click, doubled);
+        if (click.button() != InputConstants.MOUSE_BUTTON_LEFT) return super.mouseClicked(click, doubled);
         int doneWidth = Math.min(58, Math.max(1, windowWidth / 4));
         int doneX = windowX + windowWidth - doneWidth - 12;
         if (AcaUiTheme.contains(click.x(), click.y(), doneX, windowY + 8, doneWidth, 18)) {
@@ -208,7 +209,7 @@ final class ColorPickerScreen extends Screen {
 
     @Override
     public boolean mouseDragged(MouseButtonEvent click, double offsetX, double offsetY) {
-        if (drag != Drag.NONE && click.button() == 0) {
+        if (drag != Drag.NONE && click.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             updateDrag(click.x(), click.y());
             return true;
         }
@@ -217,7 +218,7 @@ final class ColorPickerScreen extends Screen {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent click) {
-        if (drag != Drag.NONE && click.button() == 0) {
+        if (drag != Drag.NONE && click.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             drag = Drag.NONE;
             apply();
             return true;

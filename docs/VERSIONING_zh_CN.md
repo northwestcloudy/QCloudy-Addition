@@ -10,7 +10,7 @@ QCloudy_Addition 将模组核心版本、Minecraft 目标版本、发布通道�
 - 每一次新的 Alpha 产物交付都必须在构建前把 `alpha_iteration` 精确递增一次。即使只是纠正后重新构建，也不得复用上一份交付的 Alpha 编号。
 - Beta 是公开测试通道，但不是稳定更新候选；Release 是游戏内更新检查追踪的稳定通道。
 
-本次交付 **0.3.12 Release**，支持 Minecraft 26.1.2 和 26.2，内置更新基线 2。正式发布后再部署同一序号的更新清单。
+本次交付 **0.3.12 Release** 的 Minecraft 26.3 安装版，内置更新基线 2。
 
 ## Alpha 序号重置
 
@@ -25,7 +25,7 @@ Alpha 序号只属于当前核心版本周期，不是跨版本永久累加的�
 
 - Alpha：`QCloudy_Addition-0.3.11-alpha3+26.1.2.jar`。
 - Beta：`QCloudy_Addition-0.3.11+26.1.2-Beta.jar` 或 `QCloudy_Addition-0.3.11+26.2-Beta.jar`。
-- Release：`QCloudy_Addition-0.3.12+26.1.2-Release.jar`。
+- Release：`QCloudy_Addition-0.3.12+26.3-Release.jar`。
 - Sources 使用相同版本，并在 `.jar` 前增加 `-sources`。
 
 ## 构建属性
@@ -33,7 +33,7 @@ Alpha 序号只属于当前核心版本周期，不是跨版本永久累加的�
 `gradle.properties` 是当前产出的唯一版本来源：
 
 ```properties
-minecraft_version=26.1.2
+minecraft_version=26.3
 release_channel=Release
 mod_version=0.3.12
 alpha_iteration=1
@@ -46,6 +46,6 @@ Fabric 内部元数据使用便于版本比较的格式：
 
 - Alpha：`0.3.11-alpha3+26.1.2`
 - Beta：`0.3.11-beta+26.1.2` 或 `0.3.11-beta+26.2`
-- Release：`0.3.12+26.1.2`
+- Release：`0.3.12+26.3`
 
 Gradle 会根据这些属性同时生成产物名称和内部元数据版本。不要再手动重命名已经构建的 JAR。

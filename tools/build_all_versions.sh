@@ -16,10 +16,24 @@ release_channel="$({ sed -n 's/^release_channel=//p' gradle.properties | head -n
     | tr -d '[:space:]' \
     | tr '[:upper:]' '[:lower:]')"
 
+if [[ $# -gt 0 ]]; then
+    for target in "$@"; do
+        case "$target" in
+            26.1.2|26.2|26.3) ;;
+            *) echo "Unsupported Minecraft target: $target" >&2; exit 2 ;;
+        esac
+    done
+    for target in "$@"; do
+        build_target "$target" "$target"
+    done
+    exit
+fi
+
 build_target "26.1.2" "26.1.2"
 if [[ "$release_channel" != "alpha" ]]; then
     build_target "26.2" "26.2"
-    echo "Built Minecraft 26.1.2 and 26.2 in release/."
+    build_target "26.3" "26.3"
+    echo "Built Minecraft 26.1.2, 26.2 and 26.3 in release/."
 else
     echo "Built Alpha for Minecraft 26.1.2 only in release/."
 fi

@@ -31,7 +31,7 @@ public abstract class AbstractContainerScreenMixin {
         doubleclick = false;
     }
 
-    @Inject(method = "slotClicked", at = @At("HEAD"))
+    @Inject(method = "slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V", at = @At("HEAD"))
     private void qca$captureGroupBuilderFloor(Slot slot, int slotId, int buttonNum,
                                                ContainerInput input, CallbackInfo callback) {
         DungeonQuickViewManager.onContainerSlotClick(

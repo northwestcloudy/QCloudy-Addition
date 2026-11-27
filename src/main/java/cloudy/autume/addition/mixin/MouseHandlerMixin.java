@@ -10,7 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -49,7 +49,7 @@ public abstract class MouseHandlerMixin {
     @Inject(method = "onButton", at = @At("HEAD"), cancellable = true)
     private void aca$handleMouseChords(long window, MouseButtonInfo button, int action, CallbackInfo ci) {
         MouseButtonEvent event = new MouseButtonEvent(xpos, ypos, button);
-        if (action != GLFW.GLFW_PRESS || MinecraftClientCompat.screen(minecraft) != null
+        if (action != InputConstants.PRESS || MinecraftClientCompat.screen(minecraft) != null
                 || MinecraftClientCompat.hasOverlay(minecraft)) return;
         if (QCloudyAdditionClient.matchesMouseChord(
                 QCloudyAdditionClient.ChordAction.OPEN_CONFIG, event)) {

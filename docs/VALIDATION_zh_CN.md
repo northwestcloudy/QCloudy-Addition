@@ -1,3 +1,17 @@
+# QCloudy_Addition 0.3.12 Release · Minecraft 26.3 验证
+
+2026-11-27。以 Java 25 构建 Minecraft 26.3 Release，Fabric Loader 0.20.1、Fabric API 0.166.2+26.3。
+
+- SDL3 快捷键、修饰键和鼠标输入测试通过。Fabric JUnit/Knot 验证键鼠注入、Group Builder 和终端转换注入。
+- 26.3、26.2 和 26.1.2 各通过 74 个套件、547 项测试，0 失败、错误或跳过。本次只重新交付 26.3 正式包。
+- 交付的 26.3 安装 JAR 在隔离实例成功初始化，资源重载和音频引擎启动。未登录 Hypixel 进行实服玩法验证。
+- 两个 26.3 JAR 均通过归档完整性、双份一致性和版本元数据检查。
+
+- `QCloudy_Addition-0.3.12+26.3-Release.jar` — SHA-256 `8aadfb85919e18e701457252296097301e0453df7418adc1555bb366f9e4048c`
+- `QCloudy_Addition-0.3.12+26.3-Release-sources.jar` — SHA-256 `eea7313d54e562288a8fa841d25fa9eee6dc5ec0367964635b15774b5e22f797`
+
+---
+
 # QCloudy_Addition 0.3.12 Release 验证
 
 日期：2026-11-16。Minecraft 26.1.2 和 26.2 分别使用 Java 25、Gradle 9.6.1 及各自的 Fabric API 构建。

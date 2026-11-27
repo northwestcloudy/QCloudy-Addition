@@ -1,5 +1,6 @@
 package cloudy.autume.addition.config;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -403,9 +404,9 @@ final class ConfigScreenFeatureTest {
 
     @Test
     void compatibilityReportIsNotAFeatureToggleAndAcceptsEitherMainMouseButton() {
-        assertTrue(ConfigScreen.opensCompatibilityReport(0));
-        assertTrue(ConfigScreen.opensCompatibilityReport(1));
-        assertFalse(ConfigScreen.opensCompatibilityReport(2));
+        assertTrue(ConfigScreen.opensCompatibilityReport(InputConstants.MOUSE_BUTTON_LEFT));
+        assertTrue(ConfigScreen.opensCompatibilityReport(InputConstants.MOUSE_BUTTON_RIGHT));
+        assertFalse(ConfigScreen.opensCompatibilityReport(InputConstants.MOUSE_BUTTON_MIDDLE));
         assertTrue(java.util.Arrays.stream(ConfigScreen.Feature.values())
                 .noneMatch(feature -> feature.name().contains("COMPATIBILITY_REPORT")));
     }

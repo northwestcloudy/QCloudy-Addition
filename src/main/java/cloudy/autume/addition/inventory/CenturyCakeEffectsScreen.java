@@ -1,5 +1,6 @@
 package cloudy.autume.addition.inventory;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import cloudy.autume.addition.compat.MinecraftClientCompat;
 import cloudy.autume.addition.config.AcaUiTheme;
 import cloudy.autume.addition.i18n.ModText;
@@ -92,7 +93,7 @@ public final class CenturyCakeEffectsScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
-        if (click.button() == 0 && AcaUiTheme.contains(click.x(), click.y(),
+        if (click.button() == InputConstants.MOUSE_BUTTON_LEFT && AcaUiTheme.contains(click.x(), click.y(),
                 panelX + panelWidth - 26, panelY + 6, 18, 18)) {
             onClose();
             return true;

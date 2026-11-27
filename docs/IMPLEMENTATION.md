@@ -1,6 +1,8 @@
 # QCloudy_Addition implementation and data-flow reference
 
-This document describes the feature and data-flow boundaries for Release `0.3.12` on Minecraft 26.1.2 and 26.2.
+This document describes the feature and data-flow boundaries for Release `0.3.12` on Minecraft 26.1.2, 26.2 and 26.3.
+
+Minecraft 26.3 uses SDL3 input through the target-specific `MinecraftInputCompat`. Saved QCA modifier bits are unchanged. The Terminal Mixin follows each target’s vanilla container-click path and keeps the Group Builder observer.
 
 ## 1. Runtime architecture
 

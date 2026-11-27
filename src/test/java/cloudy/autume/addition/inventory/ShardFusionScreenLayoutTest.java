@@ -1,7 +1,7 @@
 package cloudy.autume.addition.inventory;
 
 import org.junit.jupiter.api.Test;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.util.List;
 
@@ -59,10 +59,10 @@ final class ShardFusionScreenLayoutTest {
 
     @Test
     void escapeAndTabReleaseSearchWhileRecipeShortcutsDoNot() {
-        assertTrue(ShardFusionScreen.isSearchFocusExitKey(GLFW.GLFW_KEY_ESCAPE));
-        assertTrue(ShardFusionScreen.isSearchFocusExitKey(GLFW.GLFW_KEY_TAB));
-        assertFalse(ShardFusionScreen.isSearchFocusExitKey(GLFW.GLFW_KEY_R));
-        assertFalse(ShardFusionScreen.isSearchFocusExitKey(GLFW.GLFW_KEY_U));
+        assertTrue(ShardFusionScreen.isSearchFocusExitKey(InputConstants.KEY_ESCAPE));
+        assertTrue(ShardFusionScreen.isSearchFocusExitKey(InputConstants.KEY_TAB));
+        assertFalse(ShardFusionScreen.isSearchFocusExitKey(InputConstants.KEY_R));
+        assertFalse(ShardFusionScreen.isSearchFocusExitKey(InputConstants.KEY_U));
     }
 
     @Test

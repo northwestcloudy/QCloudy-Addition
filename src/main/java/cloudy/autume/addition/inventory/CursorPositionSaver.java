@@ -2,7 +2,7 @@ package cloudy.autume.addition.inventory;
 
 import cloudy.autume.addition.config.ConfigManager;
 import cloudy.autume.addition.config.ModConfig;
-import com.mojang.blaze3d.platform.InputConstants;
+import cloudy.autume.addition.compat.MinecraftInputCompat;
 import net.minecraft.client.Minecraft;
 
 /** Primitive-only cursor transition cache; no per-frame allocation or persistence is needed. */
@@ -45,7 +45,7 @@ public final class CursorPositionSaver {
         if (System.nanoTime() - savedAtNanos > tolerance) return null;
         if (Math.abs(savedCenterX - centerX) >= 1.0 || Math.abs(savedCenterY - centerY) >= 1.0) return null;
         Minecraft client = Minecraft.getInstance();
-        InputConstants.grabOrReleaseMouse(client.getWindow(), InputConstants.CURSOR_NORMAL, savedCursorX, savedCursorY);
+        MinecraftInputCompat.releaseMouse(client.getWindow(), savedCursorX, savedCursorY);
         return new RestoredPosition(savedCursorX, savedCursorY);
     }
 

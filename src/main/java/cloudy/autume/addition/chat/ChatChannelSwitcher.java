@@ -1,5 +1,6 @@
 package cloudy.autume.addition.chat;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import cloudy.autume.addition.QCloudyAdditionClient;
 import cloudy.autume.addition.config.ConfigManager;
 import cloudy.autume.addition.i18n.ModText;
@@ -58,7 +59,7 @@ public final class ChatChannelSwitcher {
     }
 
     public static boolean handleClick(ChatScreen screen, MouseButtonEvent click, boolean doubled) {
-        if (screen == null || click == null || click.button() != 0) return false;
+        if (screen == null || click == null || click.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
         Row row = ROWS.get(screen);
         if (row == null) return false;
         row.update();

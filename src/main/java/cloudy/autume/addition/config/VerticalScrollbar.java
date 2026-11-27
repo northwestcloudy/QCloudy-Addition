@@ -1,5 +1,6 @@
 package cloudy.autume.addition.config;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
@@ -38,7 +39,7 @@ public final class VerticalScrollbar {
     }
 
     public Interaction mouseClicked(int button, double mouseX, double mouseY, int currentScroll) {
-        if (button != 0 || !geometry.containsTrack(mouseX, mouseY)) {
+        if (button != InputConstants.MOUSE_BUTTON_LEFT || !geometry.containsTrack(mouseX, mouseY)) {
             return Interaction.notConsumed(currentScroll);
         }
         int clamped = geometry.clampScroll(currentScroll);
@@ -53,14 +54,14 @@ public final class VerticalScrollbar {
     }
 
     public Interaction mouseDragged(int button, double mouseY, int currentScroll) {
-        if (button != 0 || !dragging || !geometry.visible()) {
+        if (button != InputConstants.MOUSE_BUTTON_LEFT || !dragging || !geometry.visible()) {
             return Interaction.notConsumed(currentScroll);
         }
         return Interaction.consumed(geometry.scrollForThumbTop(mouseY - grabOffsetY));
     }
 
     public Interaction mouseReleased(int button, double mouseY, int currentScroll) {
-        if (button != 0 || !dragging || !geometry.visible()) {
+        if (button != InputConstants.MOUSE_BUTTON_LEFT || !dragging || !geometry.visible()) {
             return Interaction.notConsumed(currentScroll);
         }
         int target = geometry.scrollForThumbTop(mouseY - grabOffsetY);

@@ -8,6 +8,7 @@ import cloudy.autume.addition.config.ModConfig;
 import cloudy.autume.addition.combat.DeathSaveAlertManager;
 import cloudy.autume.addition.combat.DeployableExpiryAlert;
 import cloudy.autume.addition.compat.MinecraftClientCompat;
+import cloudy.autume.addition.compat.MinecraftInputCompat;
 import cloudy.autume.addition.fishing.FishingBiteAlert;
 import cloudy.autume.addition.dungeon.DungeonQuickViewManager;
 import cloudy.autume.addition.hud.HudRenderer;
@@ -67,7 +68,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import com.mojang.blaze3d.platform.MacosUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -90,12 +91,12 @@ public final class QCloudyAdditionClient implements ClientModInitializer {
     private static final KeyMapping.Category KEY_CATEGORY = KeyMapping.Category.register(
             Identifier.fromNamespaceAndPath(MOD_ID, "controls"));
     private static final KeyMapping OPEN_CONFIG = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-            "key.qcloudy_addition.open_config", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_O, KEY_CATEGORY));
+            "key.qcloudy_addition.open_config", MinecraftInputCompat.KEYBOARD, InputConstants.KEY_O, KEY_CATEGORY));
     private static final KeyMapping PEEK_CHAT = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-            "key.qcloudy_addition.peek_chat", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, KEY_CATEGORY));
+            "key.qcloudy_addition.peek_chat", MinecraftInputCompat.KEYBOARD, InputConstants.UNKNOWN.getValue(), KEY_CATEGORY));
     private static final KeyMapping OPEN_SHARD_FUSION = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-            "key.qcloudy_addition.open_shard_fusion", InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_UNKNOWN, KEY_CATEGORY));
+            "key.qcloudy_addition.open_shard_fusion", MinecraftInputCompat.KEYBOARD,
+            InputConstants.UNKNOWN.getValue(), KEY_CATEGORY));
     private static final String[] COMMAND_ALIASES = {"qca", "qc"};
     private int ticks;
 
@@ -250,7 +251,7 @@ public final class QCloudyAdditionClient implements ClientModInitializer {
 
     public static boolean matchesChord(ChordAction action, KeyEvent event) {
         return key(action).matches(event)
-                && modifierMask(event.modifiers()) == modifiers(action);
+                && MinecraftInputCompat.canonicalModifiers(event.modifiers()) == modifiers(action);
     }
 
     public static boolean matchesBaseKey(ChordAction action, KeyEvent event) {
@@ -259,7 +260,7 @@ public final class QCloudyAdditionClient implements ClientModInitializer {
 
     public static boolean matchesMouseChord(ChordAction action, MouseButtonEvent event) {
         return key(action).matchesMouse(event)
-                && modifierMask(event.modifiers()) == modifiers(action);
+                && MinecraftInputCompat.canonicalModifiers(event.modifiers()) == modifiers(action);
     }
 
     public static boolean matchesBaseMouse(ChordAction action, MouseButtonEvent event) {
@@ -268,24 +269,24 @@ public final class QCloudyAdditionClient implements ClientModInitializer {
 
     public static boolean isChordDown(ChordAction action) {
         KeyMapping mapping = key(action);
-        return !mapping.isUnbound() && mapping.isDown() && activeModifierMask() == modifiers(action);
+        return !mapping.isUnbound() && mapping.isDown() && MinecraftInputCompat.activeModifiers(Minecraft.getInstance().getWindow()) == modifiers(action);
     }
 
     public static String chordName(ChordAction action) {
         if (key(action).isUnbound()) return cloudy.autume.addition.i18n.ModText.get("config.key.unbound");
         int modifiers = modifiers(action);
         StringBuilder result = new StringBuilder();
-        appendModifier(result, modifiers, GLFW.GLFW_MOD_CONTROL, "Ctrl");
-        appendModifier(result, modifiers, GLFW.GLFW_MOD_SHIFT, "Shift");
-        appendModifier(result, modifiers, GLFW.GLFW_MOD_ALT, "Alt");
-        appendModifier(result, modifiers, GLFW.GLFW_MOD_SUPER, MacosUtil.IS_MACOS ? "Cmd" : "Super");
+        appendModifier(result, modifiers, MinecraftInputCompat.MOD_CONTROL, "Ctrl");
+        appendModifier(result, modifiers, MinecraftInputCompat.MOD_SHIFT, "Shift");
+        appendModifier(result, modifiers, MinecraftInputCompat.MOD_ALT, "Alt");
+        appendModifier(result, modifiers, MinecraftInputCompat.MOD_SUPER, MacosUtil.IS_MACOS ? "Cmd" : "Super");
         if (!result.isEmpty()) result.append('+');
         result.append(key(action).getTranslatedKeyMessage().getString());
         return result.toString();
     }
 
     public static void setKeyboardChord(ChordAction action, int keyCode, int modifiers) {
-        setChord(action, InputConstants.Type.KEYSYM.getOrCreate(keyCode), modifiers);
+        setChord(action, MinecraftInputCompat.KEYBOARD.getOrCreate(keyCode), modifiers);
     }
 
     public static void setMouseChord(ChordAction action, int button, int modifiers) {
@@ -294,7 +295,7 @@ public final class QCloudyAdditionClient implements ClientModInitializer {
     }
 
     public static void clearChord(ChordAction action) {
-        setChord(action, InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_UNKNOWN), 0);
+        setChord(action, InputConstants.UNKNOWN, 0);
     }
 
     public static boolean openShardFusionGuide(Minecraft client, Screen parent, String initialQuery) {
@@ -544,7 +545,7 @@ public final class QCloudyAdditionClient implements ClientModInitializer {
 
     private static void setChord(ChordAction action, InputConstants.Key input, int modifiers) {
         key(action).setKey(input);
-        setModifiers(action, modifierMask(modifiers));
+        setModifiers(action, MinecraftInputCompat.canonicalModifiers(modifiers));
         KeyMapping.resetMapping();
         ConfigManager.save();
     }
@@ -573,33 +574,6 @@ public final class QCloudyAdditionClient implements ClientModInitializer {
             case PEEK_CHAT -> keybinds.peekChatModifiers = modifiers;
             case OPEN_SHARD_FUSION -> keybinds.openShardFusionModifiers = modifiers;
         }
-    }
-
-    private static int modifierMask(int modifiers) {
-        return modifiers & (GLFW.GLFW_MOD_CONTROL | GLFW.GLFW_MOD_SHIFT
-                | GLFW.GLFW_MOD_ALT | GLFW.GLFW_MOD_SUPER);
-    }
-
-    private static int activeModifierMask() {
-        long window = net.minecraft.client.Minecraft.getInstance().getWindow().handle();
-        int result = 0;
-        if (pressed(window, GLFW.GLFW_KEY_LEFT_CONTROL) || pressed(window, GLFW.GLFW_KEY_RIGHT_CONTROL)) {
-            result |= GLFW.GLFW_MOD_CONTROL;
-        }
-        if (pressed(window, GLFW.GLFW_KEY_LEFT_SHIFT) || pressed(window, GLFW.GLFW_KEY_RIGHT_SHIFT)) {
-            result |= GLFW.GLFW_MOD_SHIFT;
-        }
-        if (pressed(window, GLFW.GLFW_KEY_LEFT_ALT) || pressed(window, GLFW.GLFW_KEY_RIGHT_ALT)) {
-            result |= GLFW.GLFW_MOD_ALT;
-        }
-        if (pressed(window, GLFW.GLFW_KEY_LEFT_SUPER) || pressed(window, GLFW.GLFW_KEY_RIGHT_SUPER)) {
-            result |= GLFW.GLFW_MOD_SUPER;
-        }
-        return result;
-    }
-
-    private static boolean pressed(long window, int key) {
-        return GLFW.glfwGetKey(window, key) == GLFW.GLFW_PRESS;
     }
 
     private static void appendModifier(StringBuilder result, int value, int flag, String label) {
