@@ -1,6 +1,8 @@
 package cloudy.autume.addition.hud;
 
 import com.google.gson.JsonParser;
+import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.metadata.ModDependency;
 import org.junit.jupiter.api.Test;
 
 import java.io.InputStreamReader;
@@ -54,11 +56,10 @@ final class PetDisplayResourcesTest {
     }
 
     @Test
-    void metadataHasNoFirmamentRuntimeDependency() throws Exception {
-        try (var stream = getClass().getResourceAsStream("/fabric.mod.json")) {
-            assertNotNull(stream);
-            var json = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
-            assertFalse(json.getAsJsonObject("depends").has("firmament"));
-        }
+    void metadataHasNoFirmamentRuntimeDependency() {
+        // More than one fabric.mod.json is on the test classpath.
+        var mod = FabricLoader.getInstance().getModContainer("qcloudy_addition").orElseThrow();
+        assertFalse(mod.getMetadata().getDependencies().stream()
+                .anyMatch(dep -> dep.getKind() == ModDependency.Kind.DEPENDS && dep.getModId().equals("firmament")));
     }
 }

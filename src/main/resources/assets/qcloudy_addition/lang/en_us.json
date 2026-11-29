@@ -539,6 +539,7 @@
   "hud.death_save.phoenix": "Phoenix Rekindle Cooldown",
   "hud.death_save.maximum": "Max",
   "hud.pet": "Pet",
+  "hud.pet.rejoin": "Pet (reconnect cache)",
   "hud.map": "Map",
   "hud.map.dwarven": "Dwarven Mines",
   "hud.map.glacite": "Glacite Tunnels",

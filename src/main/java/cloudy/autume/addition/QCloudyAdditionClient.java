@@ -138,7 +138,7 @@ public final class QCloudyAdditionClient implements ClientModInitializer {
                 LocationTracker.update(client);
                 DungeonQuickViewManager.updateContext(client, LocationTracker.scoreboardLines());
                 TabListTracker.update(client);
-                PetTracker.updateContext();
+                PetTracker.updateContext(client);
                 IslandWeatherTracker.onIslandChanged(LocationTracker.area());
                 IslandWeatherTracker.observe(LocationTracker.area(), WeatherSnapshot.EvidenceSource.TAB,
                         TabListTracker.lines());
@@ -186,6 +186,7 @@ public final class QCloudyAdditionClient implements ClientModInitializer {
             CenturyCakeManager.onMessage(message, overlay);
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            PetTracker.checkpointDungeonDisconnect();
             resetTrackers();
         });
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
@@ -621,6 +622,7 @@ public final class QCloudyAdditionClient implements ClientModInitializer {
         TabListTracker.clearReceivedState();
         // Active pets belong to the SkyBlock profile, not the old island.
         // They remain hidden until the destination is confirmed as SkyBlock.
+        PetTracker.onWorldChange();
         HuntingTracker.reset();
         SafariEagleTracker.reset();
         IslandWeatherTracker.reset();

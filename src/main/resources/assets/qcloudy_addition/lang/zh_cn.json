@@ -539,6 +539,7 @@
   "hud.death_save.phoenix": "Phoenix Rekindle 冷却",
   "hud.death_save.maximum": "最长",
   "hud.pet": "宠物",
+  "hud.pet.rejoin": "宠物（重连缓存）",
   "hud.map": "地图",
   "hud.map.dwarven": "矮人矿洞",
   "hud.map.glacite": "冰川隧道",

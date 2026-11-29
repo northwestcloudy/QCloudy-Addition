@@ -359,7 +359,7 @@ public final class HudRenderer {
         int width = currentPetWidth();
         int height = currentPetHeight();
         HudPanel.background(graphics, 0, 0, width, height, style);
-        HudPanel.title(graphics, ModText.get("hud.pet"), 6, 5, style);
+        HudPanel.title(graphics, petTitle(), 6, 5, style);
         ItemStack petHead = config.pets.showPetIcon
                 ? PetHeadResources.stack(pet, skinKey, details.totalExperience()) : ItemStack.EMPTY;
         boolean hasIcon = !petHead.isEmpty();
@@ -397,6 +397,10 @@ public final class HudRenderer {
                         accessoryTextX, y, 0xFFB9E7C6, style);
             }
         }
+    }
+
+    private static String petTitle() {
+        return ModText.get(PetTracker.recoveredFromRejoin() ? "hud.pet.rejoin" : "hud.pet");
     }
 
     private static String levelProgress(PetTracker.PetSnapshot pet) {
@@ -451,7 +455,7 @@ public final class HudRenderer {
         boolean hasIcon = hasPetIcon(config, pet);
         int textX = hasIcon ? 40 : 8;
         String visibleLevel = displayedLevel(config.pets.showOverflowLevel, pet, skinKey, details.totalExperience());
-        int width = Math.max(PET_WIDTH, measuredWidth(ModText.get("hud.pet"), style) + 12);
+        int width = Math.max(PET_WIDTH, measuredWidth(petTitle(), style) + 12);
         width = Math.max(width, textX + measuredWidth("[Lvl " + visibleLevel + "] " + pet.name(), style) + 8);
         if (config.pets.showLevelProgress) {
             width = Math.max(width, textX + measuredWidth(levelProgress(pet), style) + 8);

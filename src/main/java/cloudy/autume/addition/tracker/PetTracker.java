@@ -1,11 +1,14 @@
 package cloudy.autume.addition.tracker;
 
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -20,12 +23,19 @@ public final class PetTracker {
 
     private static final long TRANSFER_MESSAGE_TTL = TimeUnit.SECONDS.toNanos(15);
     private static final long TAB_SETTLE_TIME = TimeUnit.SECONDS.toNanos(4);
+    private static final PetDungeonRejoinCache REJOIN_CACHE = new PetDungeonRejoinCache(
+            FabricLoader.getInstance().getConfigDir().resolve("qcloudy-pet-rejoin.json"));
     private static PetSnapshot current;
+    private static Selection selection = Selection.NONE;
+    private static RejoinScope rejoinScope;
     private static boolean confirmedSkyBlockSession;
     private static Boolean riftContext;
     private static String profile = "";
     private static TimedChange pending;
     private static TimedChange lastChat;
+
+    private enum Selection { NONE, LIVE, REJOIN }
+    private record RejoinScope(PetDungeonRejoinCache cache, PetDungeonRejoinCache.Dungeon dungeon) {}
 
     private record PetChange(String name, String level, boolean skin) {
         boolean despawn() { return name.isEmpty(); }
@@ -58,8 +68,72 @@ public final class PetTracker {
         }
     }
 
-    public static void updateContext() {
+    public static void updateContext(Minecraft client) {
         updateContext(LocationTracker.isSkyBlock(), authoritativeOtherMode(), LocationTracker.isRift(), System.nanoTime());
+        reconcileDungeonRejoin(REJOIN_CACHE, confirmedDungeon(client), System.currentTimeMillis());
+    }
+
+    private static PetDungeonRejoinCache.Dungeon confirmedDungeon(Minecraft client) {
+        if (client.player == null || client.level == null) return null;
+        var server = client.getCurrentServer();
+        boolean alpha = server != null && (server.ip.equalsIgnoreCase("alpha.hypixel.net")
+                || server.ip.equalsIgnoreCase("alpha.hypixel.net:25565"));
+        return dungeonKey(client.getUser().getProfileId(), HypixelSessionTracker.isSkyBlockConfirmed(),
+                HypixelSessionTracker.mode(), HypixelSessionTracker.serverName(), alpha);
+    }
+
+    static PetDungeonRejoinCache.Dungeon dungeonKey(UUID account, boolean confirmedSkyBlock,
+                                                    String mode, String instance, boolean alpha) {
+        // The Mod API mode "dungeon_hub" must not shadow the actual run's cache.
+        if (!confirmedSkyBlock || !"dungeon".equalsIgnoreCase(mode) || account == null
+                || instance == null || !instance.matches("[a-zA-Z0-9_-]{1,64}")) return null;
+        return new PetDungeonRejoinCache.Dungeon(account, instance, alpha);
+    }
+
+    static void reconcileDungeonRejoin(PetDungeonRejoinCache cache, PetDungeonRejoinCache.Dungeon dungeon, long now) {
+        if (dungeon == null) {
+            onWorldChange();
+            return;
+        }
+        RejoinScope previous = rejoinScope;
+        rejoinScope = new RejoinScope(cache, dungeon);
+        if (!rejoinScope.equals(previous)) clearRecovery();
+        if (selection == Selection.LIVE) {
+            cache.checkpoint(dungeon, profile, current, now, false);
+            return;
+        }
+        current = cache.restore(dungeon, profile, now);
+        selection = current == null ? Selection.NONE : Selection.REJOIN;
+    }
+
+    public static void onWorldChange() {
+        rejoinScope = null;
+        clearRecovery();
+    }
+
+    public static void checkpointDungeonDisconnect() {
+        checkpointLive(System.currentTimeMillis(), true);
+    }
+
+    private static void clearRecovery() {
+        if (selection != Selection.REJOIN) return;
+        current = null;
+        selection = Selection.NONE;
+    }
+
+    public static boolean recoveredFromRejoin() {
+        return selection == Selection.REJOIN;
+    }
+
+    private static void noteLiveSelection() {
+        selection = Selection.LIVE;
+        checkpointLive(System.currentTimeMillis(), false);
+    }
+
+    private static void checkpointLive(long now, boolean flush) {
+        if (rejoinScope != null && selection == Selection.LIVE) {
+            rejoinScope.cache().checkpoint(rejoinScope.dungeon(), profile, current, now, flush);
+        }
     }
 
     private static boolean authoritativeOtherMode() {
@@ -82,6 +156,8 @@ public final class PetTracker {
         confirmedSkyBlockSession = true;
         if (riftContext != null && riftContext != rift) {
             current = null;
+            selection = Selection.NONE;
+            rejoinScope = null;
             lastChat = null;
             PetSkinTracker.reset();
         }
@@ -95,7 +171,9 @@ public final class PetTracker {
     static void observeProfile(String observed) {
         if (observed == null || observed.isBlank()) return;
         if (!profile.isEmpty() && !observed.equalsIgnoreCase(profile)) {
+            if (rejoinScope != null) rejoinScope.cache().discard(rejoinScope.dungeon());
             current = null;
+            selection = Selection.NONE;
             pending = null;
             lastChat = null;
             PetSkinTracker.reset();
@@ -122,6 +200,7 @@ public final class PetTracker {
         lastChat = new TimedChange(change, now);
         if (change.despawn()) {
             current = null;
+            noteLiveSelection();
             return;
         }
         String name = change.name();
@@ -131,6 +210,7 @@ public final class PetTracker {
         current = snapshot(name, level, "", "", "", false, "",
                 rememberedColor(name), rememberedTier(name), rememberedInstanceId(name));
         PetSkinTracker.noteSkinMarker(name, change.skin());
+        noteLiveSelection();
     }
 
     private static boolean fresh(TimedChange change, long now, long maxAge) {
@@ -157,7 +237,10 @@ public final class PetTracker {
             if (index + 1 >= lines.size()) return;
             String petLine = lines.get(index + 1).trim();
             if (petLine.equalsIgnoreCase("No pet selected")) {
-                if (acceptsTabName("", now)) current = null;
+                if (acceptsTabName("", now)) {
+                    current = null;
+                    noteLiveSelection();
+                }
                 return;
             }
             Matcher name = TAB_NAME.matcher(petLine);
@@ -192,6 +275,7 @@ public final class PetTracker {
                 current = snapshot(petName, name.group(1), "", "", "", false, "",
                         colorEvidence.color(), tier, instanceId);
             }
+            noteLiveSelection();
             return;
         }
     }
@@ -202,6 +286,8 @@ public final class PetTracker {
 
     public static void reset() {
         current = null;
+        selection = Selection.NONE;
+        rejoinScope = null;
         confirmedSkyBlockSession = false;
         riftContext = null;
         profile = "";
@@ -221,9 +307,10 @@ public final class PetTracker {
                 && !old.instanceId().equals(info.instanceId());
         Matcher label = TAB_NAME.matcher(itemTitle.getString().strip());
         boolean knownLabel = label.matches() && normalize(label.group(2)).equals(type);
-        if (sameType && !differentInstance && (!knownLabel || old.level().equals(label.group(1)))
+        if (selection != Selection.REJOIN && sameType && !differentInstance && (!knownLabel || old.level().equals(label.group(1)))
                 && (old.maxLevel() || !old.currentXp().isBlank())) {
             noteMetadata(info.type(), info.tier(), info.instanceId());
+            noteLiveSelection();
             return true;
         }
 
@@ -233,6 +320,7 @@ public final class PetTracker {
         double exp = info.experience();
         String xp = Double.isFinite(exp) && exp > 0 ? BigDecimal.valueOf(exp).toPlainString() : "";
         current = snapshot(name, level, xp, "", "", false, "", color, info.tier(), info.instanceId());
+        noteLiveSelection();
         return true;
     }
 
