@@ -1,8 +1,12 @@
 package cloudy.autume.addition.tracker;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -14,35 +18,129 @@ public final class PetTracker {
     private static final Pattern SUMMON = Pattern.compile("^You summoned your (.+?)(?: ✦)?!$");
     private static final Pattern DESPAWN = Pattern.compile("^You despawned your (?:.+?|pet)!$", Pattern.CASE_INSENSITIVE);
 
+    private static final long TRANSFER_MESSAGE_TTL = TimeUnit.SECONDS.toNanos(15);
+    private static final long TAB_SETTLE_TIME = TimeUnit.SECONDS.toNanos(4);
     private static PetSnapshot current;
+    private static boolean confirmedSkyBlockSession;
+    private static Boolean riftContext;
+    private static String profile = "";
+    private static TimedChange pending;
+    private static TimedChange lastChat;
+
+    private record PetChange(String name, String level, boolean skin) {
+        boolean despawn() { return name.isEmpty(); }
+    }
+
+    private record TimedChange(PetChange change, long at) {}
 
     private PetTracker() {
     }
 
     public static void onChat(String raw, boolean overlay) {
-        if (overlay || !LocationTracker.isSkyBlock()) return;
-        updateFromChat(raw.trim());
+        if (overlay) return;
+        acceptSystemMessage(raw, LocationTracker.isSkyBlock(), HypixelSessionTracker.isHypixelConfirmed(),
+                authoritativeOtherMode(), System.nanoTime());
+    }
+
+    static void acceptSystemMessage(String raw, boolean skyBlock, boolean confirmedHypixel,
+                                    boolean otherMode, long now) {
+        if (otherMode) return;
+        PetChange change = parseChat(raw);
+        if (change == null) return;
+        if (skyBlock) {
+            confirmedSkyBlockSession = true;
+            pending = null;
+            applyChat(change, now);
+        } else if (confirmedHypixel || confirmedSkyBlockSession) {
+            // Autopet can be sent before the new world's sidebar/location is ready.
+            // Keep only the latest explicit system change, never the whole message.
+            pending = new TimedChange(change, now);
+        }
+    }
+
+    public static void updateContext() {
+        updateContext(LocationTracker.isSkyBlock(), authoritativeOtherMode(), LocationTracker.isRift(), System.nanoTime());
+    }
+
+    private static boolean authoritativeOtherMode() {
+        String type = HypixelSessionTracker.serverType();
+        return HypixelSessionTracker.hasAuthoritativeLocation() && !type.isBlank()
+                && !type.equalsIgnoreCase("SKYBLOCK");
+    }
+
+    static void updateContext(boolean skyBlock, boolean otherMode, boolean rift, long now) {
+        if (otherMode) {
+            if (confirmedSkyBlockSession || pending != null || current != null) {
+                reset();
+                PetSkinTracker.reset();
+            }
+            return;
+        }
+        if (pending != null && !fresh(pending, now, TRANSFER_MESSAGE_TTL)) pending = null;
+        if (!skyBlock) return;
+
+        confirmedSkyBlockSession = true;
+        if (riftContext != null && riftContext != rift) {
+            current = null;
+            lastChat = null;
+            PetSkinTracker.reset();
+        }
+        riftContext = rift;
+        if (pending == null) return;
+        PetChange change = pending.change();
+        pending = null;
+        applyChat(change, now);
+    }
+
+    static void observeProfile(String observed) {
+        if (observed == null || observed.isBlank()) return;
+        if (!profile.isEmpty() && !observed.equalsIgnoreCase(profile)) {
+            current = null;
+            pending = null;
+            lastChat = null;
+            PetSkinTracker.reset();
+        }
+        profile = observed;
     }
 
     static void updateFromChat(String message) {
+        PetChange change = parseChat(message);
+        if (change != null) applyChat(change, System.nanoTime());
+    }
+
+    private static PetChange parseChat(String raw) {
+        if (raw == null || raw.length() > 225) return null;
+        String message = ChatFormatting.stripFormatting(raw).replace(' ', ' ').strip();
         Matcher autoPet = AUTOPET.matcher(message);
-        if (autoPet.matches()) {
-            String name = autoPet.group(2);
-            current = snapshot(name, autoPet.group(1), "", "", "", false, "",
-                    rememberedColor(name), rememberedTier(name), rememberedInstanceId(name));
-            PetSkinTracker.noteSkinMarker(name, message.contains("✦"));
-            return;
-        }
+        if (autoPet.matches()) return new PetChange(autoPet.group(2), autoPet.group(1), message.contains("✦"));
         Matcher summon = SUMMON.matcher(message);
-        if (summon.matches()) {
-            String name = summon.group(1);
-            String level = current != null && current.name().equals(name) ? current.level() : "?";
-            current = snapshot(name, level, "", "", "", false, "",
-                    rememberedColor(name), rememberedTier(name), rememberedInstanceId(name));
-            PetSkinTracker.noteSkinMarker(name, message.contains("✦"));
+        if (summon.matches()) return new PetChange(summon.group(1), "", message.contains("✦"));
+        return DESPAWN.matcher(message).matches() ? new PetChange("", "", false) : null;
+    }
+
+    private static void applyChat(PetChange change, long now) {
+        lastChat = new TimedChange(change, now);
+        if (change.despawn()) {
+            current = null;
             return;
         }
-        if (DESPAWN.matcher(message).matches()) current = null;
+        String name = change.name();
+        String level = change.level().isEmpty()
+                ? current != null && current.name().equalsIgnoreCase(name) ? current.level() : "?"
+                : change.level();
+        current = snapshot(name, level, "", "", "", false, "",
+                rememberedColor(name), rememberedTier(name), rememberedInstanceId(name));
+        PetSkinTracker.noteSkinMarker(name, change.skin());
+    }
+
+    private static boolean fresh(TimedChange change, long now, long maxAge) {
+        long delta = now - change.at();
+        return delta >= 0 && delta < maxAge;
+    }
+
+    private static boolean acceptsTabName(String observed, long now) {
+        return lastChat == null || !fresh(lastChat, now, TAB_SETTLE_TIME)
+                || normalize(lastChat.change().name()).equals(normalize(observed));
     }
 
     public static void updateFromTab(List<String> lines) {
@@ -50,18 +148,23 @@ public final class PetTracker {
     }
 
     public static void updateFromTab(List<String> lines, List<Component> components) {
+        updateFromTab(lines, components, System.nanoTime());
+    }
+
+    static void updateFromTab(List<String> lines, List<Component> components, long now) {
         for (int index = 0; index < lines.size(); index++) {
             if (!lines.get(index).trim().equalsIgnoreCase("Pet:")) continue;
             if (index + 1 >= lines.size()) return;
             String petLine = lines.get(index + 1).trim();
             if (petLine.equalsIgnoreCase("No pet selected")) {
-                current = null;
+                if (acceptsTabName("", now)) current = null;
                 return;
             }
             Matcher name = TAB_NAME.matcher(petLine);
             if (!name.matches()) return;
 
             String petName = name.group(2);
+            if (!acceptsTabName(petName, now)) return;
             PetSkinTracker.noteSkinMarker(petName, petLine.contains("✦"));
             int rememberedColor = rememberedColor(petName);
             ColorEvidence colorEvidence = index + 1 < components.size()
@@ -99,6 +202,47 @@ public final class PetTracker {
 
     public static void reset() {
         current = null;
+        confirmedSkyBlockSession = false;
+        riftContext = null;
+        profile = "";
+        pending = null;
+        lastChat = null;
+    }
+
+    /** Restores identity only from the already-open Pets menu's confirmed active entry. */
+    static boolean observeActiveMenu(Component itemTitle, PetSkinTracker.PetInfo info) {
+        if (info == null || info.type() == null || info.type().isBlank()) return false;
+        String type = normalize(info.type());
+        if (!type.matches("[a-z0-9]+(?:_[a-z0-9]+)*")) return false;
+        if (!acceptsTabName(type, System.nanoTime())) return false;
+        PetSnapshot old = current;
+        boolean sameType = old != null && normalize(old.name()).equals(type);
+        boolean differentInstance = sameType && !old.instanceId().isBlank() && !info.instanceId().isBlank()
+                && !old.instanceId().equals(info.instanceId());
+        Matcher label = TAB_NAME.matcher(itemTitle.getString().strip());
+        boolean knownLabel = label.matches() && normalize(label.group(2)).equals(type);
+        if (sameType && !differentInstance && (!knownLabel || old.level().equals(label.group(1)))
+                && (old.maxLevel() || !old.currentXp().isBlank())) {
+            noteMetadata(info.type(), info.tier(), info.instanceId());
+            return true;
+        }
+
+        String name = knownLabel ? label.group(2) : sameType ? old.name() : displayName(type);
+        String level = knownLabel ? label.group(1) : sameType && !differentInstance ? old.level() : "?";
+        int color = findNameColor(itemTitle, name, rememberedColor(name)).color();
+        double exp = info.experience();
+        String xp = Double.isFinite(exp) && exp > 0 ? BigDecimal.valueOf(exp).toPlainString() : "";
+        current = snapshot(name, level, xp, "", "", false, "", color, info.tier(), info.instanceId());
+        return true;
+    }
+
+    private static String displayName(String type) {
+        StringBuilder label = new StringBuilder();
+        for (String word : type.split("_")) {
+            if (!label.isEmpty()) label.append(' ');
+            label.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
+        }
+        return label.toString();
     }
 
     /** Applies metadata received from the active pet's petInfo payload. */
@@ -114,7 +258,7 @@ public final class PetTracker {
     }
 
     private static String normalize(String name) {
-        return name == null ? "" : name.trim().toLowerCase(java.util.Locale.ROOT)
+        return name == null ? "" : name.trim().toLowerCase(Locale.ROOT)
                 .replace('-', '_').replace(' ', '_');
     }
 

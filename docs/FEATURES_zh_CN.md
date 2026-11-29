@@ -156,6 +156,8 @@ Tree Gift 不再错误限制于 Torrhus，同时监听正常显示的游戏聊�
 **目的：**不打开 Pets 菜单即可看到当前宠物和服务器已经展示的升级进度。
 
 **功能：**严格匹配召唤、收回和 Autopet 提示，并每秒解析 `Pet:` Tab Widget。QCA 只用已验证 Profile 构造普通 player head，不复用完整 Pets-menu ItemStack。收到的 `petInfo` 提供权威品质与具体 UUID：SPECIAL/VERY_SPECIAL Phoenix 保持区分但不虚构经验曲线，Precursor Drone 配件按 UUID 隔离，UUID 未知时只保留本次会话。模组内置 88 个基础 Profile、352 个皮肤 Profile、5,422 条仅限宠物的当前/动态纹理映射和 90 个配件定义，其中包括三种 Drone Mod；动态变体按最长真实皮肤家族前缀归属。运行时不下载纹理，也不要求安装 Firmament。宠物文本完整测量，不使用省略号；到满级进度在满级或没有受支持品质曲线时隐藏，不影响配件行。配件默认“图标＋名称”，也可只显示图标或名称。
+同一 SkyBlock 档案进地牢时保留当前宠物，即使地牢的 Tab 没有宠物栏。转场期间收到的近期 Autopet 提示在确认进入 SkyBlock 后生效。没有已有记录时，已打开的 Pets 菜单可从唯一确认的出战宠物恢复识别。断线、离开 SkyBlock 或换档案会清除当前宠物。
+
 
 ## 8. 物品与菜单
 

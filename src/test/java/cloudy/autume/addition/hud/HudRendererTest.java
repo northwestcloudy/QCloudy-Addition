@@ -1,13 +1,27 @@
 package cloudy.autume.addition.hud;
 
+import cloudy.autume.addition.tracker.IslandArea;
 import cloudy.autume.addition.tracker.PetTracker;
 import cloudy.autume.addition.tracker.PetLeveling;
 import cloudy.autume.addition.tracker.TabListTracker;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 final class HudRendererTest {
+    @Test
+    void savedPetIsVisibleInConfirmedSkyBlockButNotDuringAnUnverifiedTransfer() {
+        var pet = new PetTracker.PetSnapshot("Baby Yeti", "100", "", "", "", true, 0xFFAA00);
+        // Dungeons do not need a specific enum island or a visible Pet Tab widget.
+        assertTrue(HudRenderer.hasPetHudContent(true, IslandArea.NONE, true, pet));
+        assertFalse(HudRenderer.hasPetHudContent(false, IslandArea.NONE, true, pet));
+        assertFalse(HudRenderer.hasPetHudContent(true, IslandArea.CRITTER_SAFARI, true, pet));
+        assertFalse(HudRenderer.hasPetHudContent(true, IslandArea.NONE, false, pet));
+        assertFalse(HudRenderer.hasPetHudContent(true, IslandArea.NONE, true, null));
+    }
+
     @Test
     void preservesRightMarginAcrossScaleChanges() {
         assertEquals(1724, HudRenderer.resolveX(-196, 188, 1920, 1.0f));

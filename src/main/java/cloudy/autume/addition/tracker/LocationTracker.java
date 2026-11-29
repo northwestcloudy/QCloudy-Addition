@@ -145,7 +145,10 @@ public final class LocationTracker {
             var matcher = PROFILE_LINE.matcher(strip(raw).trim());
             if (!matcher.matches()) continue;
             String observed = matcher.group(1).trim();
-            if (!observed.isEmpty()) profileName = observed;
+            if (!observed.isEmpty()) {
+                PetTracker.observeProfile(observed);
+                profileName = observed;
+            }
             return;
         }
     }

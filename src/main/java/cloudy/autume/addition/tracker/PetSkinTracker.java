@@ -10,6 +10,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.component.ResolvableProfile;
@@ -37,16 +38,20 @@ public final class PetSkinTracker {
     private static boolean memorySavesEnabled = true;
     private static final Pattern HELD_ITEM_MESSAGE = Pattern.compile("^Your pet is now holding (.+?)\\.$");
     private static final Pattern REMOVED_ITEM_MESSAGE = Pattern.compile("^You removed .+? from your pet!$");
+    private static final Pattern PETS_MENU = Pattern.compile(
+            "(?:\\(\\d+/\\d+\\) )?Pets(?:: \"[^\"]*\")?(?: \\(\\d+/\\d+\\))?");
     private static final Pattern HELD_ITEM_LORE = Pattern.compile("^Held Item:\\s*(.+)$");
 
     private PetSkinTracker() {
     }
 
     public static void update(Minecraft client) {
-        PetTracker.PetSnapshot pet = PetTracker.current();
-        if (pet == null) return;
+        if (!LocationTracker.isSkyBlock()) return;
         updateFromOpenMenu(client);
-        updateFromRenderedEntities(client, pet);
+        PetTracker.PetSnapshot pet = PetTracker.current();
+        // The owner's pet may not be rendered in Dungeons. Do not borrow a
+        // nearby teammate's same-type pet profile to fill this gap.
+        if (pet != null && !LocationTracker.isDungeon()) updateFromRenderedEntities(client, pet);
     }
 
     public static void onChat(String raw) {
@@ -109,21 +114,30 @@ public final class PetSkinTracker {
 
     private static void updateFromOpenMenu(Minecraft client) {
         if (!(MinecraftClientCompat.screen(client) instanceof AbstractContainerScreen<?> screen)) return;
-        if (!screen.getTitle().getString().matches("(?:\\(\\d+/\\d+\\) )?Pets(?:.*)?")) return;
+        if (!isPetsMenu(screen.getTitle().getString())) return;
+        ItemStack active = ItemStack.EMPTY;
+        PetInfo info = null;
         for (var slot : screen.getMenu().slots) {
+            if (slot.container instanceof Inventory) continue;
             ItemStack stack = slot.getItem();
-            PetInfo info = petInfo(stack);
-            if (info == null || !info.active && !isActivePet(stack)) continue;
-            String pet = normalize(info.type);
-            if (info.skin == null || info.skin.isBlank()) LAST_SKIN_BY_PET.remove(pet);
-            else LAST_SKIN_BY_PET.put(pet, normalizeSkin(info.skin));
-            ResolvableProfile profile = stack.get(DataComponents.PROFILE);
-            if (profile == null) LAST_PROFILE_BY_PET.remove(pet);
-            else LAST_PROFILE_BY_PET.put(pet, profile);
-            String heldItem = info.heldItem == null || info.heldItem.isBlank() ? heldItemFromLore(stack) : info.heldItem;
-            rememberReceivedPetInfo(info, heldItem);
-            return;
+            PetInfo candidate = petInfo(stack);
+            if (candidate == null || !candidate.active() && !isActivePet(stack)) continue;
+            if (info != null) return;
+            active = stack;
+            info = candidate;
         }
+        if (info == null || !PetTracker.observeActiveMenu(active.getHoverName(), info)) return;
+        String pet = normalize(info.type());
+        if (info.skin() == null || info.skin().isBlank()) LAST_SKIN_BY_PET.remove(pet);
+        else LAST_SKIN_BY_PET.put(pet, normalizeSkin(info.skin()));
+        ResolvableProfile profile = active.get(DataComponents.PROFILE);
+        if (profile == null) LAST_PROFILE_BY_PET.remove(pet);
+        else LAST_PROFILE_BY_PET.put(pet, profile);
+        rememberReceivedPetInfo(info, heldItemFromLore(active));
+    }
+
+    static boolean isPetsMenu(String title) {
+        return PETS_MENU.matcher(title.strip()).matches();
     }
 
     static void rememberReceivedPetInfo(PetInfo info, String fallbackHeldItem) {
@@ -137,7 +151,7 @@ public final class PetSkinTracker {
 
     private static boolean isActivePet(ItemStack stack) {
         ItemLore lore = stack.getOrDefault(DataComponents.LORE, ItemLore.EMPTY);
-        return lore.lines().stream().anyMatch(line -> line.getString().contains("Click to despawn!"));
+        return lore.lines().stream().anyMatch(line -> line.getString().strip().equals("Click to despawn!"));
     }
 
     private static String heldItemFromLore(ItemStack stack) {

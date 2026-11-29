@@ -566,9 +566,12 @@ public final class HudRenderer {
     }
 
     public static boolean isPetLoaded() {
-        return LocationTracker.area() != IslandArea.CRITTER_SAFARI
-                && ConfigManager.get().pets.equippedPetHud
-                && PetTracker.current() != null;
+        return hasPetHudContent(LocationTracker.isSkyBlock(), LocationTracker.area(),
+                ConfigManager.get().pets.equippedPetHud, PetTracker.current());
+    }
+
+    static boolean hasPetHudContent(boolean skyBlock, IslandArea area, boolean enabled, PetTracker.PetSnapshot pet) {
+        return skyBlock && area != IslandArea.CRITTER_SAFARI && enabled && pet != null;
     }
 
     public static boolean isHuntingLoaded() {

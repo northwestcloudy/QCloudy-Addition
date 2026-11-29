@@ -138,6 +138,7 @@ public final class QCloudyAdditionClient implements ClientModInitializer {
                 LocationTracker.update(client);
                 DungeonQuickViewManager.updateContext(client, LocationTracker.scoreboardLines());
                 TabListTracker.update(client);
+                PetTracker.updateContext();
                 IslandWeatherTracker.onIslandChanged(LocationTracker.area());
                 IslandWeatherTracker.observe(LocationTracker.area(), WeatherSnapshot.EvidenceSource.TAB,
                         TabListTracker.lines());
@@ -162,18 +163,18 @@ public final class QCloudyAdditionClient implements ClientModInitializer {
             ChatChannelSwitcher.observe(message, overlay);
             onPartyMessage(message, overlay);
             onDeathSaveMessage(message, overlay);
-            PetTracker.onChat(message.getString(), overlay);
+            onPetGameMessage(message, overlay);
             HuntingTracker.onMessage(message, overlay);
             IslandWeatherTracker.observe(LocationTracker.area(), overlay
                             ? WeatherSnapshot.EvidenceSource.ACTION_BAR : WeatherSnapshot.EvidenceSource.CHAT,
                     List.of(message.getString()));
             DeployableExpiryAlert.onMessage(message, overlay);
             CenturyCakeManager.onMessage(message, overlay);
-            if (!overlay) PetSkinTracker.onChat(message.getString());
         });
         // Compatibility path for chat compactors (for example SkyHanni): GAME
         // and GAME_CANCELED are mutually exclusive for one received message.
         ClientReceiveMessageEvents.GAME_CANCELED.register((message, overlay) -> {
+            onPetGameMessage(message, overlay);
             ChatChannelSwitcher.observe(message, overlay);
             onPartyMessage(message, overlay);
             onDeathSaveMessage(message, overlay);
@@ -189,6 +190,8 @@ public final class QCloudyAdditionClient implements ClientModInitializer {
         });
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
             HypixelSessionTracker.beginConnection();
+            PetTracker.reset();
+            PetSkinTracker.reset();
             ChatChannelSwitcher.reset();
             LocationTracker.clearWorldContext();
             RELEASE_UPDATES.onJoin(client);
@@ -616,14 +619,21 @@ public final class QCloudyAdditionClient implements ClientModInitializer {
     private static void clearWorldRuntime() {
         LocationTracker.clearWorldContext();
         TabListTracker.clearReceivedState();
-        PetTracker.reset();
-        PetSkinTracker.reset();
+        // Active pets belong to the SkyBlock profile, not the old island.
+        // They remain hidden until the destination is confirmed as SkyBlock.
         HuntingTracker.reset();
         SafariEagleTracker.reset();
         IslandWeatherTracker.reset();
         FishingBiteAlert.reset();
         DeployableExpiryAlert.reset();
         DungeonQuickViewManager.onWorldChange();
+    }
+
+    private static void onPetGameMessage(Component message, boolean overlay) {
+        if (overlay || message == null) return;
+        String text = message.getString();
+        PetTracker.onChat(text, false);
+        if (LocationTracker.isSkyBlock()) PetSkinTracker.onChat(text);
     }
 
     private static void onPartyMessage(Component message, boolean overlay) {
