@@ -6,11 +6,11 @@ QCloudy_Addition separates the core mod version, Minecraft target, release chann
 
 - Use Beta or Release only when the user explicitly requests that channel for the current output.
 - If neither Beta nor Release is explicitly requested, the output is Alpha. Do not inherit the previous task's channel.
-- Alpha is an unpublished development output and defaults to Minecraft 26.1.2 only. Do not build, test, package, or deliver a 26.2 Alpha unless it is explicitly requested.
+- Alpha is unpublished and delivers Minecraft 26.3 only by default. Only an explicitly requested Beta or Release is delivered for both Minecraft 26.2 and 26.3.
 - Every new Alpha artifact handoff increments `alpha_iteration` exactly once before building. Never reuse the previous handoff's Alpha number, even when the new output is only a corrected rebuild.
 - Beta is a public test channel but is not a stable-update candidate. Release is the stable channel tracked by the in-game updater.
 
-This delivery is the Minecraft 26.3 build of **0.3.12 Release**, with embedded baseline sequence 2.
+This delivery is **0.3.13-alpha10+26.3**, with embedded stable baseline sequence 2.
 
 ## Alpha iteration reset
 
@@ -23,8 +23,8 @@ Project numbering examples supplied by the project owner:
 
 ## Artifact format
 
-- Alpha: `QCloudy_Addition-0.3.11-alpha3+26.1.2.jar`.
-- Beta: `QCloudy_Addition-0.3.11+26.1.2-Beta.jar` or `QCloudy_Addition-0.3.11+26.2-Beta.jar`.
+- Alpha: `QCloudy_Addition-0.3.13-alpha10+26.3.jar`.
+- Beta: `QCloudy_Addition-0.3.11+26.3-Beta.jar` or `QCloudy_Addition-0.3.11+26.2-Beta.jar`.
 - Release: `QCloudy_Addition-0.3.12+26.3-Release.jar`.
 - Sources use the same version with `-sources` immediately before `.jar`.
 
@@ -34,9 +34,9 @@ Project numbering examples supplied by the project owner:
 
 ```properties
 minecraft_version=26.3
-release_channel=Release
-mod_version=0.3.12
-alpha_iteration=1
+release_channel=Alpha
+mod_version=0.3.13
+alpha_iteration=10
 release_baseline_sequence=2
 ```
 
@@ -44,8 +44,8 @@ release_baseline_sequence=2
 
 Fabric metadata uses version-comparison-friendly forms:
 
-- Alpha: `0.3.11-alpha3+26.1.2`
-- Beta: `0.3.11-beta+26.1.2` or `0.3.11-beta+26.2`
+- Alpha: `0.3.13-alpha10+26.3`
+- Beta: `0.3.11-beta+26.3` or `0.3.11-beta+26.2`
 - Release: `0.3.12+26.3`
 
 The Gradle build constructs both the artifact name and metadata version from these properties. Do not rename a built JAR manually.

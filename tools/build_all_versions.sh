@@ -29,11 +29,11 @@ if [[ $# -gt 0 ]]; then
     exit
 fi
 
-build_target "26.1.2" "26.1.2"
-if [[ "$release_channel" != "alpha" ]]; then
+if [[ "$release_channel" == "beta" || "$release_channel" == "release" ]]; then
     build_target "26.2" "26.2"
     build_target "26.3" "26.3"
-    echo "Built Minecraft 26.1.2, 26.2 and 26.3 in release/."
+    echo "Built Minecraft 26.2 and 26.3 in release/."
 else
-    echo "Built Alpha for Minecraft 26.1.2 only in release/."
+    build_target "26.3" "26.3"
+    echo "Built Alpha for Minecraft 26.3 only in release/."
 fi

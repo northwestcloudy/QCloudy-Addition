@@ -685,5 +685,17 @@
   "update.release.download": "[Download latest Release]",
   "update.release.download.hover": "Open the official QCloudy download page",
   "update.release.changelog": "[View changelog]",
-  "update.release.changelog.hover": "Open the QCloudy changelog"
+  "update.release.changelog.hover": "Open the QCloudy changelog",
+  "config.group.wolf_slayer": "Wolf Slayer",
+  "config.wolf.highlight": "Cyan boss highlight",
+  "config.desc.wolf.highlight": "Tint your visible boss cyan. Possessed wolves have a separate toggle.",
+  "config.wolf.sven_p2": "Sven T5 P2 Solver",
+  "config.desc.wolf.sven_p2": "Immediately highlight the possessed wolf in Sven T5 phase 2.\nGrouping wolves with Gyro (Gyrokinetic Wand) can cause incorrect predictions.",
+  "wolf.status": "QCA %s Wolf Slayer | %s · %s · %s | cyan=%s P2=%s",
+  "wolf.debug.started": "Wolf Slayer diagnostics started locally for up to 20 minutes.",
+  "wolf.debug.stopped": "Wolf Slayer diagnostics stopped.",
+  "wolf.debug.cleared": "Wolf Slayer diagnostics cleared. Previously exported files were not changed.",
+  "wolf.debug.saved": "Saved config/qca-wolf-diagnostics/%s",
+  "wolf.debug.error": "Could not export Wolf Slayer diagnostics.",
+  "wolf.reset": "Restored Wolf Slayer defaults."
 }

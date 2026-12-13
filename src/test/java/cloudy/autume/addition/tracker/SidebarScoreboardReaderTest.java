@@ -34,6 +34,30 @@ final class SidebarScoreboardReaderTest {
     }
 
     @Test
+    void questRowsJoinSplitTeamTextWithoutChangingWeatherOrExplicitDisplays() {
+        Scoreboard board = new Scoreboard();
+        Objective objective = objective(board, "sidebar", "SKYBLOCK");
+        board.setDisplayObjective(DisplaySlot.SIDEBAR, objective);
+        List<String> rows = List.of("Slayer Quest", "Sven Packmaster V", "11/45 Kills");
+        for (int i = 0; i < rows.size(); i++) {
+            String key = "internal" + i;
+            score(board, objective, key, 5 - i);
+            PlayerTeam team = board.addPlayerTeam("team" + i);
+            team.setPlayerPrefix(Component.literal(rows.get(i).substring(0, 6)));
+            team.setPlayerSuffix(Component.literal(rows.get(i).substring(6)));
+            board.addPlayerToTeam(key, team);
+        }
+        score(board, objective, "icon", 2).display(Component.literal("☽"));
+        PlayerTeam time = board.addPlayerTeam("time");
+        time.setPlayerPrefix(Component.literal("7:50pm "));
+        board.addPlayerToTeam("icon", time);
+        score(board, objective, "www.hypixel.net", 1);
+        assertEquals(List.of("SKYBLOCK", "Slayer Quest", "Sven Packmaster V", "11/45 Kills",
+                "7:50pm ☽", "www.hypixel.net"), SidebarScoreboardReader.questRows(board, "local"));
+        assertEquals("Slayerinternal0 Quest", SidebarScoreboardReader.read(board, "local").get(1));
+    }
+
+    @Test
     void usesModernDisplayNameWithoutLeakingItsHiddenOwnerIdentifier() {
         Scoreboard scoreboard = new Scoreboard();
         Objective objective = objective(scoreboard, "sidebar", "SKYBLOCK");

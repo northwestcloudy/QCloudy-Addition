@@ -234,10 +234,21 @@ public final class ConfigScreen extends Screen {
         int featureWidth = Math.max(1, contentWidth - CONTENT_SCROLLBAR_GUTTER);
         int columns = contentWidth >= 360 ? 2 : 1;
         int cardWidth = Math.max(1, (featureWidth - CARD_GAP * (columns - 1)) / columns);
+        // Measure the full warning at the actual font width. Its row, hit box and
+        // scroll extent must all grow together, including in filtered results.
+        int solverHeight = CARD_HEIGHT;
         int totalHeight = 0;
         for (GroupBlock block : blocks) {
             int itemCount = block.features().size() + (block.compatibilityReport() ? 1 : 0);
             totalHeight += featureGroupBlockHeight(block.expanded(), itemCount, columns);
+            if (block.expanded()) {
+                for (var feature : block.features()) {
+                    if (feature.qcloudyFeature != Feature.WOLF_SVEN_P2) continue;
+                    solverHeight = solverCardHeight(font.split(Component.literal(feature.description),
+                            Math.max(1, cardWidth - 20)).size());
+                    totalHeight += solverHeight - CARD_HEIGHT;
+                }
+            }
         }
         maximumScroll = Math.max(0, totalHeight - CARD_GAP - contentHeight);
         scroll = Math.clamp(scroll, 0, maximumScroll);
@@ -251,11 +262,15 @@ public final class ConfigScreen extends Screen {
             y += GROUP_HEADER_HEIGHT + 5;
             if (block.expanded()) {
                 int itemCount = block.features().size() + (block.compatibilityReport() ? 1 : 0);
+                int rowHeight = CARD_HEIGHT;
                 for (int index = 0; index < itemCount; index++) {
                     int column = index % columns;
-                    int row = index / columns;
+                    if (column == 0 && index > 0) {
+                        y += rowHeight + CARD_GAP;
+                        rowHeight = CARD_HEIGHT;
+                    }
                     int x = contentX + column * (cardWidth + CARD_GAP);
-                    int cardY = y + row * (CARD_HEIGHT + CARD_GAP);
+                    int cardY = y;
                     if (block.compatibilityReport() && index == 0) {
                         drawCompatibilityReportCard(graphics, x, cardY, cardWidth, mouseX, mouseY);
                         if (intersectsContent(cardY, CARD_HEIGHT)) {
@@ -265,13 +280,14 @@ public final class ConfigScreen extends Screen {
                     }
                     int featureIndex = index - (block.compatibilityReport() ? 1 : 0);
                     UnifiedModIntegration.UnifiedFeature feature = block.features().get(featureIndex);
-                    drawFeatureCard(graphics, feature, x, cardY, cardWidth, mouseX, mouseY);
-                    if (intersectsContent(cardY, CARD_HEIGHT)) {
-                        featureHits.add(new Hit<>(feature, x, cardY, cardWidth, CARD_HEIGHT));
+                    int height = feature.qcloudyFeature == Feature.WOLF_SVEN_P2 ? solverHeight : CARD_HEIGHT;
+                    rowHeight = Math.max(rowHeight, height);
+                    drawFeatureCard(graphics, feature, x, cardY, cardWidth, height, mouseX, mouseY);
+                    if (intersectsContent(cardY, height)) {
+                        featureHits.add(new Hit<>(feature, x, cardY, cardWidth, height));
                     }
                 }
-                int rows = (itemCount + columns - 1) / columns;
-                y += rows * (CARD_HEIGHT + CARD_GAP) - CARD_GAP;
+                y += rowHeight;
             }
             y += CARD_GAP;
         }
@@ -333,24 +349,29 @@ public final class ConfigScreen extends Screen {
         graphics.text(font, count, x + width - font.width(count) - 10, y + 7, AcaUiTheme.TEXT_DIM, false);
     }
 
+    static int solverCardHeight(int lines) {
+        return CARD_HEIGHT + Math.max(0, lines - 3) * 10;
+    }
+
     private void drawFeatureCard(GuiGraphicsExtractor graphics, UnifiedModIntegration.UnifiedFeature feature,
-                                 int x, int y, int cardWidth,
+                                 int x, int y, int cardWidth, int cardHeight,
                                  int mouseX, int mouseY) {
-        boolean hovered = AcaUiTheme.contains(mouseX, mouseY, x, y, cardWidth, CARD_HEIGHT);
+        boolean hovered = AcaUiTheme.contains(mouseX, mouseY, x, y, cardWidth, cardHeight);
         boolean enabled = feature.enabled();
-        graphics.fill(x, y, x + cardWidth, y + CARD_HEIGHT, hovered ? AcaUiTheme.CARD_HOVER : AcaUiTheme.CARD);
-        graphics.outline(x, y, cardWidth, CARD_HEIGHT, hovered ? AcaUiTheme.ACCENT_DARK : AcaUiTheme.BORDER_SOFT);
-        graphics.fill(x, y, x + 3, y + CARD_HEIGHT, enabled ? AcaUiTheme.ACCENT : AcaUiTheme.BORDER);
+        graphics.fill(x, y, x + cardWidth, y + cardHeight, hovered ? AcaUiTheme.CARD_HOVER : AcaUiTheme.CARD);
+        graphics.outline(x, y, cardWidth, cardHeight, hovered ? AcaUiTheme.ACCENT_DARK : AcaUiTheme.BORDER_SOFT);
+        graphics.fill(x, y, x + 3, y + cardHeight, enabled ? AcaUiTheme.ACCENT : AcaUiTheme.BORDER);
         Component title = Component.literal(feature.title).withStyle(ChatFormatting.BOLD);
         drawFittedText(graphics, title, x + 10, y + 8, Math.max(1, cardWidth - 20), AcaUiTheme.TEXT);
         List<FormattedCharSequence> lines = font.split(Component.literal(feature.description),
                 Math.max(1, cardWidth - 20));
-        for (int i = 0; i < Math.min(2, lines.size()); i++) {
+        int shown = feature.qcloudyFeature == Feature.WOLF_SVEN_P2 ? lines.size() : Math.min(2, lines.size());
+        for (int i = 0; i < shown; i++) {
             graphics.text(font, lines.get(i), x + 10, y + 24 + i * 10, AcaUiTheme.TEXT_MUTED, false);
         }
         String provider = feature.selectedProvider().displayName;
         String footer = feature.group + " · " + provider;
-        drawFittedText(graphics, Component.literal(footer), x + 10, y + 57,
+        drawFittedText(graphics, Component.literal(footer), x + 10, y + cardHeight - 15,
                 Math.max(1, cardWidth - 20), AcaUiTheme.TEXT_DIM);
     }
 
@@ -671,6 +692,7 @@ public final class ConfigScreen extends Screen {
         CRIMSON_OBJECTIVES(Category.COMBAT, "config.group.crimson_objectives"),
         COMBAT_DEATH_SAVES(Category.COMBAT, "config.group.death_saves"),
         COMBAT_DEPLOYABLES(Category.COMBAT, "config.group.deployables"),
+        WOLF_SLAYER(Category.COMBAT, "config.group.wolf_slayer"),
         COMBAT_VISIBILITY(Category.COMBAT, "config.group.combat_visibility"),
         DUNGEON_PARTY(Category.DUNGEONS, "config.group.dungeon_party"),
         DUNGEON_TERMINALS(Category.DUNGEONS, "config.group.dungeon_terminals"),
@@ -713,6 +735,8 @@ public final class ConfigScreen extends Screen {
                 "config.desc.dungeon.quick_view"),
         TERMINAL_MIDDLE_CLICK(FeatureGroup.DUNGEON_TERMINALS, "config.dungeon.terminal_middle_click",
                 "config.desc.dungeon.terminal_middle_click"),
+        WOLF_HIGHLIGHT(FeatureGroup.WOLF_SLAYER, "config.wolf.highlight", "config.desc.wolf.highlight"),
+        WOLF_SVEN_P2(FeatureGroup.WOLF_SLAYER, "config.wolf.sven_p2", "config.desc.wolf.sven_p2"),
         WEATHER_HUD(FeatureGroup.WEATHER_EVENTS, "config.weather.hud", "config.desc.weather.hud"),
         FISHING_BITE_ALERT(FeatureGroup.FISHING, "config.fishing.bite_alert", "config.desc.fishing.bite_alert"),
         DWARVEN_MAP(FeatureGroup.MAPS, "config.dwarven_map", "config.desc.dwarven_map"),
@@ -785,6 +809,8 @@ public final class ConfigScreen extends Screen {
                 case PARTY_COMMANDS -> config.chat.partyCommands;
                 case DUNGEON_QUICK_VIEW -> config.dungeons.playerQuickView;
                 case TERMINAL_MIDDLE_CLICK -> config.dungeons.terminalMiddleClick;
+                case WOLF_HIGHLIGHT -> config.wolfSlayer.bossHighlight;
+                case WOLF_SVEN_P2 -> config.wolfSlayer.svenP2Solver;
                 case WEATHER_HUD -> config.weather.hud;
                 case FISHING_BITE_ALERT -> config.fishing.biteAlert;
                 case DWARVEN_MAP -> config.maps.dwarvenMines;
@@ -852,6 +878,8 @@ public final class ConfigScreen extends Screen {
                 }
                 case TERMINAL_MIDDLE_CLICK -> config.dungeons.terminalMiddleClick =
                         !config.dungeons.terminalMiddleClick;
+                case WOLF_HIGHLIGHT -> config.wolfSlayer.bossHighlight = !config.wolfSlayer.bossHighlight;
+                case WOLF_SVEN_P2 -> config.wolfSlayer.svenP2Solver = !config.wolfSlayer.svenP2Solver;
                 case WEATHER_HUD -> config.weather.hud = !config.weather.hud;
                 case FISHING_BITE_ALERT -> config.fishing.biteAlert = !config.fishing.biteAlert;
                 case DWARVEN_MAP -> config.maps.dwarvenMines = !config.maps.dwarvenMines;
@@ -921,6 +949,7 @@ public final class ConfigScreen extends Screen {
                         FLOOR_QUEST_ASSISTANT, WUMPA_HUD -> ModConfig.HudType.HUNTING;
                 case PET_HUD -> ModConfig.HudType.PET;
                 case WEATHER_HUD -> ModConfig.HudType.WEATHER;
+                case WOLF_HIGHLIGHT, WOLF_SVEN_P2 -> null;
                 case SPIRIT_MASK_COOLDOWN_HUD -> ModConfig.HudType.SPIRIT_MASK_COOLDOWN;
                 case BONZO_MASK_COOLDOWN_HUD -> ModConfig.HudType.BONZO_MASK_COOLDOWN;
                 case PHOENIX_COOLDOWN_HUD -> ModConfig.HudType.PHOENIX_COOLDOWN;
@@ -956,6 +985,7 @@ public final class ConfigScreen extends Screen {
             if (this == HUD_ANIMATIONS || this == HUNTING_ALERT_SOUND
                     || this == MANUAL_RECONNECT || this == DEATH_SAVE_ALERTS
                     || this == TERMINAL_MIDDLE_CLICK
+                    || this == WOLF_HIGHLIGHT || this == WOLF_SVEN_P2
                     || this == DIRECT_MESSAGE_PARTY_REQUEST
                     || this == QUICK_PRIVATE_PARTY_REQUEST) return false;
             if (this == FAIRY_SOUL_WAYPOINTS) return false;

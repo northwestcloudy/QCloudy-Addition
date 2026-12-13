@@ -23,6 +23,14 @@ final class SidebarScoreboardReader {
     }
 
     static List<String> read(Scoreboard scoreboard, String localScoreboardName) {
+        return read(scoreboard, localScoreboardName, false);
+    }
+
+    static List<String> questRows(Scoreboard scoreboard, String localScoreboardName) {
+        return read(scoreboard, localScoreboardName, true);
+    }
+
+    private static List<String> read(Scoreboard scoreboard, String localScoreboardName, boolean quest) {
         Objective objective = displayedObjective(scoreboard, localScoreboardName);
         if (objective == null) return List.of();
 
@@ -32,14 +40,21 @@ final class SidebarScoreboardReader {
                 .filter(entry -> !entry.isHidden())
                 .sorted(DISPLAY_ORDER)
                 .limit(MAX_VISIBLE_ENTRIES)
-                // Match Gui's displayed name: a score display-name override
-                // replaces its owner, then the player's team decorates it.
-                .map(entry -> PlayerTeam.formatNameForTeam(
-                        scoreboard.getPlayersTeam(entry.owner()), entry.ownerName()).getString())
+                .map(entry -> row(scoreboard.getPlayersTeam(entry.owner()), entry, quest))
                 .map(SidebarScoreboardReader::plain)
                 .filter(line -> !line.isEmpty())
                 .forEach(lines::add);
         return List.copyOf(lines);
+    }
+
+    private static String row(PlayerTeam team, PlayerScoreEntry entry, boolean quest) {
+        // Hypixel splits text across the prefix and suffix of a synthetic score holder.
+        // Keep the normal projection for weather icons, explicit displays and teamless scores.
+        if (quest && team != null && entry.display() == null) {
+            String joined = team.getPlayerPrefix().getString() + team.getPlayerSuffix().getString();
+            if (!plain(joined).isEmpty()) return joined;
+        }
+        return PlayerTeam.formatNameForTeam(team, entry.ownerName()).getString();
     }
 
     private static Objective displayedObjective(Scoreboard scoreboard, String localScoreboardName) {

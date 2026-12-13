@@ -1,6 +1,7 @@
 package cloudy.autume.addition.mixin;
 
 import cloudy.autume.addition.fishing.FishingBiteAlert;
+import cloudy.autume.addition.slayer.WolfSlayerClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
@@ -21,6 +22,7 @@ public abstract class ClientPacketListenerMixin {
         Entity entity = client.level.getEntity(packet.id());
         if (entity instanceof ArmorStand armorStand) {
             FishingBiteAlert.onArmorStandMetadata(client, armorStand);
+            WolfSlayerClient.onStandChanged(armorStand);
         }
     }
 }

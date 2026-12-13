@@ -41,9 +41,7 @@ public final class TabListTracker {
 
         List<String> current = new ArrayList<>();
         List<Component> currentComponents = new ArrayList<>();
-        var overlay = MinecraftClientCompat.tabList(client);
-        List<PlayerInfo> playerInfos = ((PlayerTabOverlayAccessor) overlay).autumeCloudyAddition$getPlayerInfos();
-        for (PlayerInfo playerInfo : playerInfos) {
+        for (PlayerInfo playerInfo : visiblePlayerInfos(client)) {
             Component display = playerInfo.getTabListDisplayName();
             if (display == null) continue;
             String line = strip(display.getString());
@@ -63,6 +61,22 @@ public final class TabListTracker {
         petWidget = extractWidget(current, "Pet:", 6);
         updatePowders(current);
         PetTracker.updateFromTab(current, currentComponents);
+    }
+
+    /** Public vanilla Tab display data only, without updating the other tracked widgets. */
+    public static List<String> liveDisplayLines(Minecraft client) {
+        if (client.getConnection() == null) return List.of();
+        List<String> current = new ArrayList<>();
+        for (PlayerInfo playerInfo : visiblePlayerInfos(client)) {
+            Component display = playerInfo.getTabListDisplayName();
+            current.add(display == null ? "" : strip(display.getString()));
+        }
+        return List.copyOf(current);
+    }
+
+    private static List<PlayerInfo> visiblePlayerInfos(Minecraft client) {
+        var overlay = MinecraftClientCompat.tabList(client);
+        return ((PlayerTabOverlayAccessor) overlay).autumeCloudyAddition$getPlayerInfos();
     }
 
     public static List<String> lines() {

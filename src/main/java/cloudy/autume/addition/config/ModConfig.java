@@ -18,6 +18,7 @@ public final class ModConfig {
     public Mining mining = new Mining();
     public Fishing fishing = new Fishing();
     public Weather weather = new Weather();
+    public WolfSlayer wolfSlayer = new WolfSlayer();
     public Hunting hunting = new Hunting();
     public CrimsonIsle crimsonIsle = new CrimsonIsle();
     public Combat combat = new Combat();
@@ -36,6 +37,8 @@ public final class ModConfig {
         if (mining == null) mining = new Mining();
         if (fishing == null) fishing = new Fishing();
         if (weather == null) weather = new Weather();
+        if (wolfSlayer == null) wolfSlayer = new WolfSlayer();
+        wolfSlayer.migrateLegacySwitch();
         if (hunting == null) hunting = new Hunting();
         if (crimsonIsle == null) crimsonIsle = new CrimsonIsle();
         if (combat == null) combat = new Combat();
@@ -484,6 +487,27 @@ public final class ModConfig {
 
     public static final class CrimsonIsle {
         public boolean taskTracker = true;
+    }
+
+    public static final class WolfSlayer {
+        public boolean bossHighlight;
+        public boolean svenP2Solver;
+
+        // Only read the pre-alpha7 master flag once. Gson omits null fields on save.
+        @com.google.gson.annotations.SerializedName("enabled")
+        private Boolean legacyEnabled;
+
+        private void migrateLegacySwitch() {
+            if (Boolean.FALSE.equals(legacyEnabled)) {
+                bossHighlight = false;
+                svenP2Solver = false;
+            }
+            legacyEnabled = null;
+        }
+
+        public boolean anyHighlight() {
+            return bossHighlight || svenP2Solver;
+        }
     }
 
     public static final class Weather {

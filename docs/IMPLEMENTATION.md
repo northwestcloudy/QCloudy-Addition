@@ -1,5 +1,11 @@
 # QCloudy_Addition implementation and data-flow reference
 
+## Wolf Slayer development slice
+
+Wolf Slayer pairs a local owner tag and a boss nameplate every five ticks. The solver checks visible targets every tick. In a confirmed P2 encounter it retains the last public health and bound entities across nameplate gaps. Only previously owner-confirmed Chiefs can be highlighted during a gap. Encounter end, lost quest, conflicting ownership, disabling the solver or changing worlds clears tracking. See the [verification guide](WOLF_SLAYER_OVERHAUL_zh_CN.md).
+
+Alpha 10 retains the visible Chiefs’ last positions across the transition. Each confirmed Chief has its own movement and particle history. Motion and nearby angry particles can arrive one tick apart. Older evidence, knockback and another wolf’s cues cannot be combined. Stronger signals take priority. A blocked or unlabelled Chief stops drawing immediately and may resume within three ticks if the same binding becomes valid again. Only the P2 render state receives full light and a lighter equivalent of dark vanilla fur. The renderer keeps normal depth testing.
+
 This document describes the feature and data-flow boundaries for Release `0.3.12` on Minecraft 26.1.2, 26.2 and 26.3.
 
 Minecraft 26.3 uses SDL3 input through the target-specific `MinecraftInputCompat`. Saved QCA modifier bits are unchanged. The Terminal Mixin follows each target’s vanilla container-click path and keeps the Group Builder observer.

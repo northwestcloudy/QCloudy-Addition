@@ -1,5 +1,15 @@
 # QCloudy_Addition feature specification
 
+## Wolf Slayer · 26.3 Alpha
+
+**Combat → Wolf Slayer** contains two independent options, both off by default for new configurations. The Wolf Slayer master switch, HUD and layout entries have been removed. Use `/qcawolf status` to check the quest stage and highlight status. See the [verification guide](WOLF_SLAYER_OVERHAUL_zh_CN.md).
+
+**Cyan boss highlight** tints the visible original body when its nameplate and your ownership tag form a unique pair. Repeated tags on Chiefs cannot establish ownership on their own. A counter such as `11/45 Kills` indicates the summoning stage, so nearby wolves remain untinted.
+
+**Sven T5 P2 Solver** is off by default. Enable it before the fight. After confirming ownership and 20M < HP ≤ 40M, the solver can follow a uniquely identified visible Chief using the previously bound owner tag, visible SOUL particles, movement or local skill sounds when the Packmaster Soul nameplate disappears. Gyrokinetic Wand grouping can cause incorrect predictions. Tested in simulated encounters only.
+
+Only the selected visible Chief receives a bright cyan model tint. After the fight, `/qcawolf status` keeps the fight summary and details of the latest four hidden intervals, including the first pick, time held, lost targets and actual model tint calls. The next confirmed fight or world change clears the previous report.
+
 ## Unified settings and HUD control — Release 0.3.12
 
 > **0.3.12 Release** targets Minecraft 26.1.2, 26.2 and 26.3 with opt-in Terminal Middle Click and the scoreboard weather-icon repair.

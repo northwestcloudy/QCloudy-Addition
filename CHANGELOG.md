@@ -1,5 +1,56 @@
 # Changelog
 
+## [0.3.13-alpha10] - 2026-12-13
+
+- Preserve tracked Chief positions across Sven T5 P2 transitions. Match nearby particles to movement even when the client interpolates a step or cues arrive a tick apart.
+- Reject knockback as landing evidence, prefer stronger cues and resume the same validated target after brief label or sight interruptions.
+- Brighten the selected Chief while keeping normal depth testing. Show selection timing, interruptions, render state extractions and model tint calls in `/qcawolf status`.
+
+## [0.3.13-alpha9] - 2026-12-13
+
+- Keep public P2 cues active if a boss label stalls, a bound Chief loses its name, or a SOUL pair spans two adjacent updates. Check movement alongside angry particles.
+- Retain a local selection and render-state summary in `/qcawolf status` after combat. Changing worlds clears it.
+
+## [0.3.13-alpha8] - 2026-12-13
+
+- Keep a confirmed Sven P2 encounter through missing or replaced boss nameplates. Visible SOUL particles, movement of the bound owner tag and local skill cues can identify an owned Chief.
+- Show the evidence type and count of owner-confirmed Chiefs in `/qcawolf status` and local diagnostic logs.
+
+## [0.3.13-alpha7] - 2026-12-13
+
+- Keep Cyan boss highlight and Sven T5 P2 Solver as independent options. Remove the Wolf Slayer master switch, HUD and layout controls.
+- Read split sidebar rows, kill counters and multi-icon nametags. Match the local ownership tag to the boss nameplate and ignore repeated tags on other Chiefs. Ambiguous ownership suppresses the tint.
+
+## [0.3.13-alpha6] - 2026-12-13
+
+- Add the opt-in Sven T5 P2 Solver. A unique visible landing highlights the Alpha Chief in cyan on the same client tick. The card warns that Gyro grouping may cause incorrect predictions.
+
+## [0.3.13-alpha5] - 2026-11-29
+
+- Restore the last confirmed active pet automatically when the same account rejoins the same Dungeon, including after restarting Minecraft. Label cached data and prefer fresh server evidence.
+
+## [0.3.13-alpha4] - 2026-11-29
+
+- Fix the equipped pet HUD disappearing on Dungeon transfers. Keep the same-profile active pet, handle queued Autopet events and recover from one confirmed active Pets-menu entry.
+
+## [0.3.13-alpha3] - 2026-11-27
+
+- Recover Wolf quest input from the visible Tab Slayer widget when the sidebar does not provide the quest or phase. Recognize both Tier V names.
+- Add a read-only official Alpha-host fallback requiring visible SkyBlock evidence. Move only the Wolf HUD to its own validated context gate.
+- Add `/qcawolf status` and record failed gates in opt-in diagnostics. Minecraft 26.3 Alpha only.
+
+## [0.3.13-alpha2] - 2026-11-27
+
+- Add opt-in cyan body tint for an unambiguous, visible owned Wolf Slayer boss. It works without the HUD and retains normal depth and server glow.
+- Do not guess which wolf is possessed or transfer the tint to a different wolf during one fight.
+- Minecraft 26.3 Alpha only. No Hypixel gameplay verification.
+
+## [0.3.13-alpha1] - 2026-11-27
+
+- Minecraft 26.3 Alpha development build only.
+- Add opt-in Wolf Slayer spawning progress and a visible, explicitly owned boss HUD with per-display controls and an isolated preview.
+- Add bounded, manually exported diagnostics. Live Alpha and official-server Wolf mechanics remain unverified. [Evidence and manual testing](docs/WOLF_SLAYER_OVERHAUL_zh_CN.md).
+
 ## [0.3.12] - 2026-11-16
 
 - Add a Minecraft 26.3 build with SDL3 keyboard and mouse compatibility and the updated container click hook. Keep saved shortcut modifiers, Weather HUD and F7/M7 terminal conversion.

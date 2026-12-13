@@ -28,6 +28,7 @@ import cloudy.autume.addition.party.GuildRosterStore;
 import cloudy.autume.addition.party.PartyAutoAcceptManager;
 import cloudy.autume.addition.party.PartyCommandEngine;
 import cloudy.autume.addition.party.PrivatePartyRequestCommands;
+import cloudy.autume.addition.slayer.WolfSlayerClient;
 import cloudy.autume.addition.tracker.HypixelSessionTracker;
 import cloudy.autume.addition.tracker.LocationTracker;
 import cloudy.autume.addition.tracker.HotmSlotTracker;
@@ -152,6 +153,7 @@ public final class QCloudyAdditionClient implements ClientModInitializer {
                 CenturyCakeManager.tick(client);
             }
             HuntingTracker.tick(client);
+            WolfSlayerClient.tick(client);
             FishingBiteAlert.tick(client);
             DeployableExpiryAlert.tick(client);
             DungeonQuickViewManager.tick(client);
@@ -160,6 +162,7 @@ public final class QCloudyAdditionClient implements ClientModInitializer {
         ClientSendMessageEvents.COMMAND.register(DungeonQuickViewManager::onOutgoingCommand);
 
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
+            WolfSlayerClient.onGameMessage(message, overlay);
             ChatChannelSwitcher.observe(message, overlay);
             onPartyMessage(message, overlay);
             onDeathSaveMessage(message, overlay);
@@ -175,6 +178,7 @@ public final class QCloudyAdditionClient implements ClientModInitializer {
         // and GAME_CANCELED are mutually exclusive for one received message.
         ClientReceiveMessageEvents.GAME_CANCELED.register((message, overlay) -> {
             onPetGameMessage(message, overlay);
+            WolfSlayerClient.onGameMessage(message, overlay);
             ChatChannelSwitcher.observe(message, overlay);
             onPartyMessage(message, overlay);
             onDeathSaveMessage(message, overlay);
@@ -245,6 +249,7 @@ public final class QCloudyAdditionClient implements ClientModInitializer {
             } else {
                 LOGGER.warn("Skipping client command /qshard because another mod already registered it");
             }
+            WolfSlayerClient.register(dispatcher);
             registerCenturyCakeCommand(dispatcher, "cake");
             registerCenturyCakeCommand(dispatcher, "centurycakeeffect");
             registerPartyClientCommands(dispatcher);
@@ -593,6 +598,7 @@ public final class QCloudyAdditionClient implements ClientModInitializer {
     }
 
     private static void resetTrackers() {
+        WolfSlayerClient.onDisconnect();
         HypixelSessionTracker.reset();
         ChatChannelSwitcher.reset();
         LocationTracker.reset();
@@ -618,6 +624,7 @@ public final class QCloudyAdditionClient implements ClientModInitializer {
      * explicit Hypixel confirmation.
      */
     private static void clearWorldRuntime() {
+        WolfSlayerClient.onWorldChange();
         LocationTracker.clearWorldContext();
         TabListTracker.clearReceivedState();
         // Active pets belong to the SkyBlock profile, not the old island.
