@@ -2,7 +2,7 @@
 
 QCloudy_Addition is a client-only Fabric mod focused on readable SkyBlock maps, compact objective HUDs, client-side visual helpers, pet information, inventory quality-of-life tools, and opt-in party/chat utilities. The mod is bilingual, English-first, and keeps Hypixel-provided names in their original form. Release **0.3.12** supports Minecraft 26.1.2, 26.2 and 26.3 and includes the scoreboard weather-icon repair and opt-in F7/M7 Terminal Middle Click.
 
-**Development Alpha `0.3.13-alpha12+26.3`** uses Minecraft’s bright cyan outline for your boss and the selected Sven T5 host, preserving their coats. The solver checks visible SOUL events and ignores anger alone. Tested in offline simulations only. See the [verification guide](docs/WOLF_SLAYER_OVERHAUL_zh_CN.md).
+**Development Alpha `0.3.13-alpha13+26.3`** combines cyan coats and vanilla outlines. The optional Sven T5 solver checks the invisible boss’s position to identify a visible host. This may violate server rules. Tested offline only. See the [verification guide](docs/WOLF_SLAYER_OVERHAUL_zh_CN.md).
 
 ## Quick links
 

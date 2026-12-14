@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.3.13-alpha13] - 2026-12-14
+
+- Compare your bound invisible Sven T5 boss and eligible visible Chiefs on every P2 tick. A unique landing takes priority immediately. No invisible model or coordinates are shown. Using hidden position data may violate server rules.
+- Restore the cyan tint alongside the vanilla bright cyan outline. Keep the two independent switches and withhold the outline when cover is detected.
+- Add `OVERLAP` and `NO_OVERLAP` to local diagnostics. The position thresholds have only been tested offline.
+
 ## [0.3.13-alpha12] - 2026-12-14
 
 - Keep the original coat of your own boss and the possessed wolf. Use the vanilla bright cyan outline and suppress it when sight checks detect cover.

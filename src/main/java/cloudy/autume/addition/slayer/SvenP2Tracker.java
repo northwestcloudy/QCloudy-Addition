@@ -35,6 +35,7 @@ final class SvenP2Tracker {
     private Wolf original;
     private BossLabel lastHealth;
     private Vec3 ownerStart;
+    private Vec3 beforePossession;
     private boolean hidden;
     private String status = "UNBOUND";
 
@@ -84,6 +85,7 @@ final class SvenP2Tracker {
             if (original == null || !original.isAlive()) {
                 lastHealth = null;
                 ownerStart = null;
+                beforePossession = null;
                 hidden = false;
                 solver.clear();
                 original = uniqueVisibleBody(client, name, null);
@@ -100,6 +102,7 @@ final class SvenP2Tracker {
             if (hasBody() && !original.isInvisible() && readable(client, name)) {
                 remember(bossLabel(text(name)));
                 ownerStart = owner.position();
+                beforePossession = original.getClientPosition();
             }
         } else if (!canContinue(player, marks)) {
             reset();
@@ -263,7 +266,8 @@ final class SvenP2Tracker {
         if (type != null) sounds.add(new Cue(type, new Vec3(sound.getX(), sound.getY(), sound.getZ())));
     }
 
-    // Fast path. Never read the invisible body's position or a hidden nameplate's location.
+    // The position check is only for an already bound personal encounter. Neither
+    // a nearby invisible wolf nor a Chief can establish ownership here.
     void tick(Minecraft client) {
         if (bossName == null) return;
         visible.clear();
@@ -272,6 +276,7 @@ final class SvenP2Tracker {
             String player = client.getUser().getName();
             if (original == null || !original.isAlive() || foreign(ownerName, player)) {
                 solver.clear();
+                beforePossession = null;
                 status = "UNBOUND";
                 return;
             }
@@ -286,6 +291,7 @@ final class SvenP2Tracker {
             remember(label);
             boolean named = label != null && ownerVisible;
             if (!invisible) {
+                beforePossession = original.getClientPosition();
                 ownerStart = named && Math.abs(ownerName.getY() - bossName.getY()) <= 1.25
                         && Math.hypot(ownerName.getX() - bossName.getX(), ownerName.getZ() - bossName.getZ()) <= .25
                         ? ownerName.position() : null;
@@ -298,7 +304,10 @@ final class SvenP2Tracker {
             }
             boolean open = (readable(client, bossName) && vulnerable(text(bossName)))
                     || (readable(client, vulnerable) && vulnerable(text(vulnerable)) && nearEncounter(client, vulnerable));
-            if (open && invisible) ownerStart = null;
+            if (open && invisible) {
+                ownerStart = null;
+                beforePossession = original.getClientPosition();
+            }
             Candidate lock = solver.lock();
             String absence = lock == null ? "WAITING" : "REPLACED";
             for (var entry : chiefs.entrySet()) {
@@ -334,9 +343,14 @@ final class SvenP2Tracker {
                 Vec3 labelPoint = under(wolf.position(), anchor.position(), 1.0) ? anchor.position()
                         : anchor.getClientPosition().add(wolf.position().subtract(wolf.getClientPosition()));
                 Candidate candidate = new Candidate(entry.getKey(), wolf.getUUID(), wolf.position(), labelPoint,
-                        wolf.hurtTime > 0);
+                        wolf.hurtTime > 0, wolf.getClientPosition());
                 visible.add(candidate);
                 if (binding.owner() != null) confirmed.add(candidate);
+            }
+            if (p2 && invisible && !open && solver.trackOverlap(beforePossession, original.getClientPosition(),
+                    confirmed, absence)) {
+                status = solver.target() == null ? "WAITING_OVERLAP" : solver.target().type().name();
+                return;
             }
             // A name that still exists but is parked away from every Chief supplies no landing.
             // Keep independent cues active in that case. An actual overlap still uses the
@@ -417,6 +431,7 @@ final class SvenP2Tracker {
         vulnerable = null;
         lastHealth = null;
         ownerStart = null;
+        beforePossession = null;
         hidden = false;
         status = "UNBOUND";
     }

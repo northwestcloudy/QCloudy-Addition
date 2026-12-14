@@ -6,9 +6,11 @@ Wolf Slayer pairs a local owner tag and a boss nameplate every five ticks. The s
 
 The client also checks public label updates between scans. Each owner and boss pair is checked at its current location and at interpolation destinations. Foreign ownership vetoes a match. A verified T5 boss can override stale Tab progress only for the same T5 sidebar quest with an unreadable phase.
 
-Alpha 12 checks the center of a two-SOUL event only after vanilla creates a visible particle from that event and the center passes a separate sight check. It rejects shared points and cross-UUID matches. With all four Chiefs visible, one SOUL and one angry effect on the same wolf may coincide or arrive one tick apart. Two single SOULs separated by one quiet tick can also support a selection. Anger alone is insufficient. In the absence of a nameplate, a different wolf needs stronger evidence to replace a valid target.
+Alpha 13 compares the 3D interpolation destinations from `getClientPosition()` for the invisible bound boss and eligible visible Chiefs. A stationary departure point or correction below 1/16 block leaves the earlier public cues available unless the move enters the contact radius. After movement, only positional matches count until the round resets. Acquire one unique Chief within 1 block and keep that UUID while eligible within 2 blocks. A missing, hidden or stunned host gets no grace. These thresholds are heuristic. Using the invisible position may violate server rules. No coordinates are displayed or logged.
 
-Only the selected wolf’s vanilla `outlineColor` changes. The coat, light, wet shading, hurt overlay and team are untouched. Because the vanilla outline ignores terrain depth, an obstructed eye or corner sample suppresses the whole outline. These sight checks approximate visibility and cannot guarantee pixel-level clipping.
+Before that movement, a visible two-SOUL event requires a visible particle and a separate sight check to the center. Shared points and mixed UUIDs are rejected. Anger alone is insufficient. A confirmed landing overrides provisional cues immediately.
+
+The visible boss model receives a multiplicative cyan tint. The selected Chief uses a full-bright cyan tint and a lighter vanilla coat for known dark variants. Only render state changes. The vanilla outline uses `outlineColor`. Obstruction at an eye or corner sample suppresses the whole outline. The tinted model retains terrain depth testing. The outline checks approximate visibility and cannot guarantee pixel-level clipping.
 
 This document describes the feature and data-flow boundaries for Release `0.3.12` on Minecraft 26.1.2, 26.2 and 26.3.
 

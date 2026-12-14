@@ -4,11 +4,11 @@
 
 **Combat → Wolf Slayer** contains two independent options, both off by default for new configurations. The Wolf Slayer master switch, HUD and layout entries have been removed. Use `/qcawolf status` to check the quest stage and highlight status. See the [verification guide](WOLF_SLAYER_OVERHAUL_zh_CN.md).
 
-**Cyan boss highlight** outlines the visible original body only when its nameplate and your ownership tag form a unique pair. Repeated tags on Chiefs cannot establish ownership on their own. A counter such as `11/45 Kills` indicates the summoning stage, so nearby wolves stay unmarked.
+**Cyan boss highlight** tints and outlines your visible boss after its nameplate and your owner tag form a unique pair. Repeated tags on Chiefs cannot establish ownership alone. During kill progress such as `11/45 Kills`, nearby wolves stay unmarked.
 
-**Sven T5 P2 Solver** checks the visible Chiefs every tick after confirming ownership and 20M < HP ≤ 40M. It uses visible label positions, SOUL emissions, movement and local skill sounds. Angry particles need corroboration. A stronger cue can correct a selection immediately. Gyrokinetic Wand grouping can cause incorrect predictions. Tested in simulated encounters only.
+**Sven T5 P2 Solver** compares the bound invisible boss’s position with visible, owner-confirmed Chiefs every tick at 20M < HP ≤ 40M. It marks the uniquely matching wolf without displaying the hidden boss or coordinates. Visible cues remain available until the boss moves. Using hidden position data may violate server rules. Gyrokinetic Wand grouping may cause incorrect predictions. Tested offline only.
 
-Both features preserve the coat and use the vanilla bright cyan outline. If a visibility check detects even partial cover, the entire outline is withheld. Use `/qcawolf status` to check the last four possession intervals, their evidence, missed selections and outline draws. A new confirmed fight or world change clears the report.
+Both options combine cyan tint with a vanilla bright cyan outline. When partial cover is detected the outline pauses and exposed fur can remain tinted. Use `/qcawolf status` in the same world after the fight to inspect the last four rounds. Confirming another fight or changing worlds clears the report.
 
 ## Unified settings and HUD control — Release 0.3.12
 

@@ -12,10 +12,13 @@ import java.util.regex.Pattern;
 
 import static cloudy.autume.addition.slayer.WolfSlayerEvidence.*;
 
-/** One sample per client tick. The only boss position accepted here is the visible nameplate. */
+/** One sample per client tick, using only the encounter bound by SvenP2Tracker. */
 final class SvenP2Solver {
     enum Chief { WARRIOR, RANGER, HOWLING, EXPLOSIVE }
-    record Candidate(Chief type, UUID id, Vec3 feet, Vec3 name, boolean hurt) {
+    record Candidate(Chief type, UUID id, Vec3 feet, Vec3 name, boolean hurt, Vec3 endpoint) {
+        Candidate(Chief type, UUID id, Vec3 feet, Vec3 name, boolean hurt) {
+            this(type, id, feet, name, hurt, feet);
+        }
         Candidate(Chief type, UUID id, Vec3 feet, Vec3 name) { this(type, id, feet, name, false); }
     }
     private static final Pattern CHIEF = Pattern.compile(
@@ -23,7 +26,7 @@ final class SvenP2Solver {
     private static final Pattern DISABLED = Pattern.compile("(?i)\\b(?:stunned|dead)\\b|^0(?:\\.0+)? *(?:/|[❤♥\uE010])");
     private static final Pattern VULNERABLE = Pattern.compile("(?i)\\bVulnerable\\b");
 
-    enum Evidence { NONE, NAME, OWNER, SOUL, MOTION_SOUL, MOTION_ANGRY, SOUND, SOUL_ASSIST, SOUL_BURST }
+    enum Evidence { NONE, NAME, OWNER, SOUL, MOTION_SOUL, MOTION_ANGRY, SOUND, SOUL_ASSIST, SOUL_BURST, OVERLAP }
     record Cue(Chief type, Vec3 point) {}
 
     // Position continuity and live cues have different lifetimes. Only a position baseline
@@ -41,6 +44,10 @@ final class SvenP2Solver {
     private String reason = "WAITING";
     private static final int MAX_GAP = 3;
     private Vec3 parkedName;
+    private static final double ACQUIRE_SQ = 1.0;
+    private static final double RETAIN_SQ = 2.0 * 2.0;
+    private static final double JITTER_SQ = 1.0 / (16 * 16);
+    private boolean trackingEndpoint;
 
     static Chief chief(String text) {
         var match = CHIEF.matcher(mobText(text));
@@ -65,9 +72,51 @@ final class SvenP2Solver {
         return dy >= .35 && dy <= 3.5 && dx * dx + dz * dz <= radius * radius;
     }
 
+    /**
+     * While the client still has the pre-hide position, leave public cues available.
+     * Once the bound body moves, its latest destination takes precedence for the
+     * rest of this possession, including travel, occlusion and conflicting cues.
+     * Never compare an interpolated body in flight to an already updated Chief.
+     */
+    boolean trackOverlap(Vec3 beforeHide, Vec3 destination, List<Candidate> confirmed, String absence) {
+        if (!trackingEndpoint) {
+            if (beforeHide == null || beforeHide.equals(destination)) return false;
+            // Tiny corrections at the departure point are not a landing. A real
+            // crossing into contact still counts on its first sample.
+            if (beforeHide.distanceToSqr(destination) < JITTER_SQ && confirmed.stream().noneMatch(w ->
+                    beforeHide.distanceToSqr(w.endpoint()) > ACQUIRE_SQ
+                            && destination.distanceToSqr(w.endpoint()) <= ACQUIRE_SQ)) return false;
+            clear();
+            trackingEndpoint = true;
+        }
+        Candidate match = null;
+        boolean ambiguous = false;
+        for (Candidate wolf : confirmed) {
+            double distance = destination.distanceToSqr(wolf.endpoint());
+            if (target != null && target.id().equals(wolf.id()) && distance <= RETAIN_SQ) {
+                select(wolf, Evidence.OVERLAP);
+                return true;
+            }
+            if (distance <= ACQUIRE_SQ) {
+                ambiguous |= match != null;
+                match = wolf;
+            }
+        }
+        if (match != null && !ambiguous) {
+            select(match, Evidence.OVERLAP);
+        } else {
+            boolean missing = target != null && confirmed.stream().noneMatch(w -> target.id().equals(w.id()));
+            clearSelection();
+            reason = ambiguous ? "CONFLICT" : missing ? absence
+                    : confirmed.isEmpty() ? "NO_CANDIDATE" : "NO_OVERLAP";
+        }
+        return true;
+    }
+
     void update(BossLabel boss, Vec3 name, boolean bodyVisible, boolean vulnerable,
                 List<Candidate> visible, List<Vec3> souls) {
         if (bodyVisible || vulnerable) {
+            trackingEndpoint = false;
             clearSelection();
             spits.clear();
             sample = 0;
@@ -321,6 +370,7 @@ final class SvenP2Solver {
             case SOUND, MOTION_SOUL -> 3;
             case OWNER, SOUL -> 4;
             case NAME, SOUL_BURST -> 5;
+            case OVERLAP -> 6;
         };
     }
 
@@ -344,6 +394,7 @@ final class SvenP2Solver {
     Candidate target() { return missingTicks == 0 ? target : null; }
 
     void clear() {
+        trackingEndpoint = false;
         clearSelection();
         previous.clear();
         spits.clear();

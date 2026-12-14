@@ -77,7 +77,7 @@ final class SvenP2Report {
                 case "NONE", "WAITING", "NO_CANDIDATE", "HURT", "CONFLICT", "LABEL_GAP",
                         "OCCLUDED", "VULNERABLE", "STUNNED", "UNBOUND", "OUTSIDE_P2",
                         "VISIBLE", "REPLACED", "HIDDEN", "RANGE", "RESET",
-                        "PARTIAL", "SINGLE_SOUL", "ANGER_ONLY" -> why;
+                        "PARTIAL", "SINGLE_SOUL", "ANGER_ONLY", "NO_OVERLAP" -> why;
                 default -> "OTHER";
             };
         }
