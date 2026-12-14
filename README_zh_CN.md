@@ -2,7 +2,7 @@
 
 QCloudy_Addition 是纯客户端 Fabric 模组，专注于更清晰的 SkyBlock 地图、简洁的目标 HUD、被动视觉辅助、宠物信息、背包质量优化和可选组队/聊天工具。模组以英文为默认界面，并保留 Hypixel 发来的原始名称。**0.3.12 Release** 支持 Minecraft 26.1.2、26.2 和 26.3，包含计分板天气图标修复和可选 F7/M7 终端中键点击。
 
-**开发版 `0.3.13-alpha10+26.3`** 修复 Sven T5 P2 转场时漏判的问题。附身的深色狼会显示为亮青色。在同一世界使用 `/qcawolf status` 可以查看每段的选中时长和着色情况。已通过离线模拟，仍需实服验证。见[狼 Slayer 验证记录](docs/WOLF_SLAYER_OVERHAUL_zh_CN.md)。
+**开发版 `0.3.13-alpha11+26.3`** 改进 Sven T5 本人名牌的首次绑定。四只狼都可见且归属已确认时，静止狼独有的连续愤怒粒子也能触发 P2 高亮。仅通过离线模拟，仍需实服验证。见[狼 Slayer 验证记录](docs/WOLF_SLAYER_OVERHAUL_zh_CN.md)。
 
 ## 快速入口
 

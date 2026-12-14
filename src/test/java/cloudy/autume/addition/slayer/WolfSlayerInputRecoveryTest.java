@@ -1,6 +1,7 @@
 package cloudy.autume.addition.slayer;
 
 import org.junit.jupiter.api.Test;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 import java.util.UUID;
@@ -66,6 +67,37 @@ class WolfSlayerInputRecoveryTest {
         var lines = List.of("§aSlay\u200Ber Quest", "☠ Sven Pa\uE201ckmaster\u00a0V", "11/45 Ki\u200Dlls");
         assertEquals(Phase.SPAWNING, sidebar(lines).phase());
         assertEquals(Phase.SPAWNING, selectQuest(ALPHA, () -> lines).wolf().phase());
+    }
+
+    @Test
+    void projectedNameAndOwnerRemainPairedWithoutMixingDifferentMoments() {
+        Quest quest = sidebar(List.of("Slayer Quest", "Sven Packmaster V", "??")).quest();
+        var label = new Mark(UUID.randomUUID(), 0, 2, 0, null, bossLabel("Packmaster Soul 37M❤"),
+                true, new Vec3(5, 2, 0));
+        var player = new Mark(UUID.randomUUID(), 1, 2.4, 0, "Test", null, true, new Vec3(5, 2.4, 0));
+        var foreign = new Mark(UUID.randomUUID(), 0, 2.4, 0, "Other", null, true, new Vec3(9, 2.4, 0));
+        assertNotNull(resolveBoss(quest, "Test", List.of(label, player)));
+        assertNull(resolveBoss(quest, "Test", List.of(label, player, foreign)));
+        var current = new Mark(UUID.randomUUID(), 0, 2.4, 0, "Test", null, true, new Vec3(8, 2.4, 0));
+        assertNotNull(resolveBoss(quest, "Test", List.of(label, current)));
+        var crossing = new Mark(UUID.randomUUID(), 5, 2.4, 0, "Test", null, true, new Vec3(0, 2.4, 0));
+        assertNull(resolveBoss(quest, "Test", List.of(label, crossing)));
+    }
+
+    @Test
+    void acceptsDecoratedPairAndTimerButNeverAnOwnerSubstringOrWrongTier() {
+        var q = sidebar(List.of("Slayer Quest", "Sven Packmaster V", "☠ Slay the boss! (03:28)"));
+        assertEquals(Phase.BOSS_DETECTED, q.phase());
+        assertEquals(Phase.QUEST_ACTIVE, sidebar(List.of("Slayer Quest", "Sven Packmaster V",
+                "Slay the boss! 00:88")).phase());
+        assertEquals("TestPlayer", owner("☠ TestPlayer’s SLAYER BOSS ✦"));
+        assertNull(owner("Other TestPlayer's SLAYER BOSS"));
+        assertEquals("OtherTestPlayer", owner("OtherTestPlayer's SLAYER BOSS"));
+        assertTrue(SvenP2Solver.inPhase(bossLabel("[Lv. 487] ☠ Packmaster\u200b Soul ⚔ 35M/60M❤\ufe0f ✦")));
+        assertFalse(SvenP2Solver.inPhase(bossLabel("Packmaster Soul IV 35M/60M❤")));
+        assertFalse(SvenP2Solver.inPhase(bossLabel("Packmaster Soul 35M/60M❤ extra text")));
+        assertEquals(SvenP2Solver.Chief.HOWLING, SvenP2Solver.chief("[Lv. 356] ☠ Howling Wolf 8M/8M❤"));
+        assertNull(SvenP2Solver.chief("[Lv. 356] ☠ Howling Wolf 0/8M❤"));
     }
 
     @Test

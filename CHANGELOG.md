@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.3.13-alpha11] - 2026-12-14
+
+- Check new local owner and Packmaster Soul metadata before the next scheduled scan. Handle decorated labels, countdowns and asynchronous nameplate movement.
+- Prevent stale Tab progress from blocking an owned T5 encounter when the sidebar phase is unreadable. Explicit sidebar kill progress still stops both highlights.
+- Use repeated angry particles on separate ticks at one stationary Chief when all four owned Chiefs are visible. Add a `bind` field to `/qcawolf status`.
+
 ## [0.3.13-alpha10] - 2026-12-13
 
 - Preserve tracked Chief positions across Sven T5 P2 transitions. Match nearby particles to movement even when the client interpolates a step or cues arrive a tick apart.

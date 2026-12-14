@@ -1,6 +1,7 @@
 package cloudy.autume.addition.slayer;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.world.phys.Vec3;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -20,7 +21,12 @@ final class WolfSlayerEvidence {
                     + "Inferno Demonlord|Riftstalker Bloodfiend|Bloodfiend)(?: +" + TIER_TEXT + ")?",
             Pattern.CASE_INSENSITIVE);
     private static final Pattern BOSS_TIER = Pattern.compile("^" + TIER_TEXT + "(?: +|$)", Pattern.CASE_INSENSITIVE);
-    private static final Pattern LEVEL = Pattern.compile("^\\[Lv[0-9]{1,4}\\] +");
+    private static final Pattern LEVEL = Pattern.compile("^\\[Lv\\.? *[0-9]{1,4}\\] *", Pattern.CASE_INSENSITIVE);
+    private static final Pattern FORMAT_MARKS = Pattern.compile("[\\p{Cf}\\uFE0E\\uFE0F]");
+    private static final Pattern OWNER_SUFFIX = Pattern.compile("[\\p{So}\\p{Co} ]+$");
+    private static final Pattern FIGHT = Pattern.compile(
+            "^Slay the boss!? *(?:\\([0-9]{1,2}:[0-5][0-9]\\)|[0-9]{1,2}:[0-5][0-9])?$",
+            Pattern.CASE_INSENSITIVE);
     private static final String PAIR = "(" + NUMBER + ")\\s*/\\s*(" + NUMBER + ")";
     private static final Pattern XP = Pattern.compile("(?:\\(" + PAIR + "\\)|" + PAIR + ") Combat XP");
     private static final Pattern KILLS = Pattern.compile("([0-9]{1,9}) */ *([0-9]{1,9}) Kills?", Pattern.CASE_INSENSITIVE);
@@ -29,7 +35,7 @@ final class WolfSlayerEvidence {
     private static final Pattern MOB_ICONS = Pattern.compile("^[\\p{So}\\p{Co}\\p{Cf}\\p{Mn}\\p{Sk}\\p{Sm} ]+");
     private static final Pattern PERCENT = Pattern.compile("([0-9]{1,3}(?:\\.[0-9]{1,3})?)%");
     private static final Pattern OWNER = Pattern.compile("([a-zA-Z0-9_]{1,16})['’]s? SLAYER BOSS");
-    private static final Pattern HEALTH = Pattern.compile("(" + NUMBER + ")(?:\\s*/\\s*(" + NUMBER + "))?\\s*[❤♥\uE010]");
+    private static final Pattern HEALTH = Pattern.compile("(" + NUMBER + ")(?:\\s*/\\s*(" + NUMBER + "))?\\s*[❤♥\uE010][\\p{So}\\p{Co} ]*");
 
     enum Phase { QUEST_ACTIVE, SPAWNING, BOSS_DETECTED, BOSS_ACTIVE, COMPLETED, FAILED, UNKNOWN }
     enum Variant { SVEN_RULES_UNKNOWN, PACKMASTER_SOUL, UNKNOWN }
@@ -40,7 +46,12 @@ final class WolfSlayerEvidence {
     record Progress(double current, double goal, double ratio, Confidence confidence) {}
     record Sidebar(Quest quest, Phase phase, Progress progress) {}
     record BossLabel(String name, String tier, String health, String max) {}
-    record Mark(UUID identity, double x, double y, double z, String owner, BossLabel label, boolean visible) {}
+    record Mark(UUID identity, double x, double y, double z, String owner, BossLabel label, boolean visible,
+                Vec3 destination) {
+        Mark(UUID identity, double x, double y, double z, String owner, BossLabel label, boolean visible) {
+            this(identity, x, y, z, owner, label, visible, new Vec3(x, y, z));
+        }
+    }
     record Boss(UUID labelId, UUID ownerId) {}
     record Reading(Sidebar wolf, Source source) {}
     private record Section(Sidebar wolf, boolean explicitOther) {}
@@ -88,7 +99,7 @@ final class WolfSlayerEvidence {
         int statusIndex = nextNonEmpty(lines, nameIndex + 1);
         String status = statusIndex < 0 ? "" : questText(lines.get(statusIndex));
         if (status.equalsIgnoreCase("Boss slain!")) return new Section(new Sidebar(quest, Phase.COMPLETED, null), false);
-        if (status.equalsIgnoreCase("Slay the boss!")) return new Section(new Sidebar(quest, Phase.BOSS_DETECTED, null), false);
+        if (FIGHT.matcher(status).matches()) return new Section(new Sidebar(quest, Phase.BOSS_DETECTED, null), false);
         Progress p = progress(status);
         return new Section(new Sidebar(quest, p == null ? Phase.QUEST_ACTIVE : Phase.SPAWNING, p), false);
     }
@@ -150,13 +161,19 @@ final class WolfSlayerEvidence {
     }
 
     static String owner(String text) {
-        var m = OWNER.matcher(SPACES.matcher(clean(text)).replaceAll(" ").strip());
+        // Keep the complete player token. Decorations may surround the line, never match substrings.
+        String line = MOB_ICONS.matcher(plainLabel(text)).replaceFirst("");
+        var m = OWNER.matcher(OWNER_SUFFIX.matcher(line).replaceFirst(""));
         return m.matches() ? m.group(1) : null;
+    }
+
+    private static String plainLabel(String text) {
+        return SPACES.matcher(FORMAT_MARKS.matcher(clean(text)).replaceAll("")).replaceAll(" ").strip();
     }
 
     /** Discard only leading level/type icons. The trailing public heart is part of the HP grammar. */
     static String mobText(String text) {
-        String line = SPACES.matcher(clean(text)).replaceAll(" ").strip();
+        String line = plainLabel(text);
         line = MOB_ICONS.matcher(line).replaceFirst("");
         line = LEVEL.matcher(line).replaceFirst("");
         return MOB_ICONS.matcher(line).replaceFirst("");
@@ -175,6 +192,7 @@ final class WolfSlayerEvidence {
             }
             String identity = boss.equals("Sven Packmaster") && tier.equals("V") ? "Packmaster Soul" : boss;
             if (suffix.isEmpty()) return new BossLabel(identity, tier, null, null);
+            suffix = MOB_ICONS.matcher(suffix).replaceFirst("");
             var hp = HEALTH.matcher(suffix);
             if (!hp.matches() || number(hp.group(1)) <= 0) return null;
             if (hp.group(2) != null && (number(hp.group(2)) <= 0 || number(hp.group(1)) > number(hp.group(2)))) {
@@ -213,9 +231,14 @@ final class WolfSlayerEvidence {
     /** Reject foreign or ambiguous Chief stacks, even if another boss is out of view. */
     static boolean eligibleChief(String localName, List<Mark> marks, double x, double y, double z,
                                  boolean requireLocal) {
+        return eligibleChief(localName, marks, x, y, z, new Vec3(x, y, z), requireLocal);
+    }
+
+    static boolean eligibleChief(String localName, List<Mark> marks, double x, double y, double z,
+                                 Vec3 destination, boolean requireLocal) {
         boolean own = false;
         for (Mark mark : marks) {
-            if (mark.owner() == null || !sameStack(mark, x, y, z)) continue;
+            if (mark.owner() == null || !sameStack(mark, x, y, z, destination)) continue;
             if (!localName.equalsIgnoreCase(mark.owner())) return false;
             own |= mark.visible();
         }
@@ -223,11 +246,15 @@ final class WolfSlayerEvidence {
     }
 
     static boolean sameStack(Mark a, Mark b) {
-        return sameStack(a, b.x(), b.y(), b.z());
+        return sameStack(a, b.x(), b.y(), b.z(), b.destination());
     }
 
-    static boolean sameStack(Mark a, double x, double y, double z) {
-        return Math.abs(a.y() - y) <= 1.25 && Math.hypot(a.x() - x, a.z() - z) <= .25;
+    static boolean sameStack(Mark a, double x, double y, double z, Vec3 destination) {
+        // Never compare one stand's current position with the other stand's destination.
+        // Foreign owners at either alignment must still veto a match.
+        Vec3 to = a.destination();
+        return Math.abs(a.y() - y) <= 1.25 && Math.hypot(a.x() - x, a.z() - z) <= .25
+                || Math.abs(to.y - destination.y) <= 1.25 && Math.hypot(to.x - destination.x, to.z - destination.z) <= .25;
     }
 
     static String clean(String value) {

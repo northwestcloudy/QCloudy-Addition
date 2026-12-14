@@ -41,6 +41,56 @@ class SvenP2TimingTest {
     }
 
     @Test
+    void stationaryPackRequiresAnExclusiveRepeatAcrossSeparateUpdates() {
+        for (Candidate wolf : wolves) {
+            open();
+            var point = anger(wolf).getFirst();
+            solver.withoutName(hp, null, null, wolves, List.of(), List.of(point, point, point), List.of());
+            assertNull(solver.target());
+            solver.withoutName(hp, null, null, wolves, List.of(), List.of(), List.of());
+            solver.withoutName(hp, null, null, wolves, List.of(), anger(wolf), List.of());
+            assertEquals(wolf, solver.target());
+            assertEquals(Evidence.ANGRY_TRAIL, solver.evidence());
+            var other = wolves.get((wolf.type().ordinal() + 1) % 4);
+            solver.withoutName(hp, null, null, wolves, List.of(), List.of(point, other.feet()), List.of());
+            assertNull(solver.target());
+            assertNull(solver.lock());
+        }
+    }
+
+    @Test
+    void repeatedAngerCannotBridgeAWorldPhaseOrCandidateGap() {
+        Candidate a = wolves.getFirst();
+        open();
+        solver.withoutName(hp, null, null, wolves, List.of(), anger(a), List.of());
+        solver.withoutName(hp, null, null, wolves.subList(0, 3), List.of(), anger(a), List.of());
+        assertNull(solver.target());
+        solver.withoutName(hp, null, null, wolves, List.of(), anger(a), List.of());
+        assertNull(solver.target());
+        for (int n = 0; n < 8; n++) solver.withoutName(hp, null, null, wolves, List.of(), List.of(), List.of());
+        solver.withoutName(hp, null, null, wolves, List.of(), anger(a), List.of());
+        assertNull(solver.target());
+        solver.update(hp, null, false, true, wolves, List.of());
+        solver.withoutName(hp, null, null, wolves, List.of(), anger(a), List.of());
+        assertNull(solver.target());
+        solver.clear();
+        solver.withoutName(hp, null, null, wolves, List.of(), anger(a), List.of());
+        assertNull(solver.target());
+    }
+
+    @Test
+    void aStrongerIndependentSignalCorrectsTentativeStationaryTarget() {
+        open();
+        var a = wolves.getFirst();
+        var b = wolves.getLast();
+        for (int n = 0; n < 2; n++) solver.withoutName(hp, null, null, wolves, List.of(), anger(a), List.of());
+        assertEquals(a, solver.target());
+        solver.withoutName(hp, null, null, wolves, List.of(b.feet(), b.feet()), List.of(), List.of());
+        assertEquals(b, solver.target());
+        assertEquals(Evidence.SOUL, solver.evidence());
+    }
+
+    @Test
     void allFourCanLandOnFirstHiddenSampleEvenAtHealthTransition() {
         for (var wolf : wolves) {
             for (var previous : List.of(hp, bossLabel("Packmaster Soul 43M/60M❤"))) {

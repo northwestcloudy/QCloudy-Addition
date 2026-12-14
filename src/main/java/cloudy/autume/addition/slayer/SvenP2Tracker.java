@@ -41,6 +41,24 @@ final class SvenP2Tracker {
         this.report = report;
     }
 
+    boolean hasBody() {
+        return original != null && original.isAlive();
+    }
+
+    boolean needsBinding(ArmorStand stand, String title, String player) {
+        if (stand == bossName || stand == ownerName) return !hasBody();
+        if (player.equalsIgnoreCase(owner(title))) {
+            if (!hasBody() || ownedCount() < 4) return true;
+            return chiefs.values().stream().anyMatch(b -> b.owner() == null || !b.owner().isAlive());
+        }
+        Chief type = chief(title);
+        if (type != null) {
+            Binding known = chiefs.get(type);
+            return hasBody() && (known == null || !known.name().isAlive() || !known.wolf().isAlive());
+        }
+        return (!hasBody() || bossName == null || !bossName.isAlive()) && bossLabel(title) != null;
+    }
+
     // Slow path. Never acquire a new encounter from an unpaired Chief or a particle.
     void scan(Minecraft client, Boss pair, List<Mark> marks, List<ArmorStand> adds, UUID cyanBody) {
         String player = client.getUser().getName();
@@ -61,7 +79,7 @@ final class SvenP2Tracker {
             // In that case a second, wider proximity search must not discard it.
             if (cyanBody != null && client.level.getEntity(cyanBody) instanceof Wolf body
                     && body.isAlive() && !body.isInvisible() && client.player.hasLineOfSight(body)
-                    && under(body.position(), name.position(), .60)) original = body;
+                    && aligned(body, name, .60)) original = body;
             if (original == null || !original.isAlive()) {
                 lastHealth = null;
                 ownerStart = null;
@@ -70,12 +88,17 @@ final class SvenP2Tracker {
                 original = uniqueVisibleBody(client, name, null);
                 if (original != null) {
                     for (ArmorStand add : adds) {
-                        if (under(original.position(), add.position(), 1)) {
+                        if (aligned(original, add, 1)) {
                             original = null;
                             break;
                         }
                     }
                 }
+            }
+            // A confirmed pair can exist for less than one client tick.
+            if (hasBody() && !original.isInvisible() && readable(client, name)) {
+                remember(bossLabel(text(name)));
+                ownerStart = owner.position();
             }
         } else if (!canContinue(player, marks)) {
             reset();
@@ -93,7 +116,8 @@ final class SvenP2Tracker {
             if (type == null) continue;
             Binding known = chiefs.get(type);
             boolean same = known != null && known.name() == add;
-            if (!eligibleChief(player, marks, add.getX(), add.getY(), add.getZ(), false)) {
+            Vec3 pos = readable(client, add) ? add.getClientPosition() : add.position();
+            if (!eligibleChief(player, marks, add.getX(), add.getY(), add.getZ(), pos, false)) {
                 if (same) chiefs.remove(type);
                 continue;
             }
@@ -101,7 +125,7 @@ final class SvenP2Tracker {
             for (Mark mark : marks) {
                 if (mark.visible() && player.equalsIgnoreCase(mark.owner())
                         && !mark.identity().equals(ownerName.getUUID())
-                        && sameStack(mark, add.getX(), add.getY(), add.getZ())
+                        && sameStack(mark, add.getX(), add.getY(), add.getZ(), pos)
                         && client.level.getEntity(mark.identity()) instanceof ArmorStand tag) {
                     chiefOwner = tag;
                     break;
@@ -149,12 +173,17 @@ final class SvenP2Tracker {
         return name != null && !player.equalsIgnoreCase(name);
     }
 
+    private static boolean aligned(Wolf wolf, ArmorStand stand, double radius) {
+        return under(wolf.position(), stand.position(), radius)
+                || under(wolf.getClientPosition(), stand.getClientPosition(), radius);
+    }
+
     private static Wolf uniqueVisibleBody(Minecraft client, ArmorStand name, Wolf exclude) {
         Wolf found = null;
-        var box = name.getBoundingBox().inflate(1, 3.5, 1);
+        var box = name.getBoundingBox().inflate(3, 3.5, 3);
         for (Wolf wolf : client.level.getEntitiesOfClass(Wolf.class, box)) {
             if (wolf == exclude || !wolf.isAlive() || wolf.isInvisible()
-                    || !under(wolf.position(), name.position(), 1.0) || !client.player.hasLineOfSight(wolf)) continue;
+                    || !aligned(wolf, name, 1.0) || !client.player.hasLineOfSight(wolf)) continue;
             if (found != null) return null;
             found = wolf;
         }
@@ -281,16 +310,18 @@ final class SvenP2Tracker {
                     if (tracked) absence = "STUNNED";
                     continue;
                 }
-                Vec3 anchor = title.isBlank() ? null : binding.name().position();
-                if (anchor == null || !under(wolf.position(), anchor, 1.0)) {
+                ArmorStand anchor = title.isBlank() ? null : binding.name();
+                if (anchor == null || !aligned(wolf, anchor, 1.0)) {
                     if (!readable(client, binding.owner()) || !player.equalsIgnoreCase(owner(text(binding.owner())))
-                            || !under(wolf.position(), binding.owner().position(), 1.0)) {
+                            || !aligned(wolf, binding.owner(), 1.0)) {
                         if (tracked) absence = "LABEL_GAP";
                         continue;
                     }
-                    anchor = binding.owner().position();
+                    anchor = binding.owner();
                 }
-                Candidate candidate = new Candidate(entry.getKey(), wolf.getUUID(), wolf.position(), anchor,
+                Vec3 labelPoint = under(wolf.position(), anchor.position(), 1.0) ? anchor.position()
+                        : anchor.getClientPosition().add(wolf.position().subtract(wolf.getClientPosition()));
+                Candidate candidate = new Candidate(entry.getKey(), wolf.getUUID(), wolf.position(), labelPoint,
                         wolf.hurtTime > 0);
                 visible.add(candidate);
                 if (binding.owner() != null) confirmed.add(candidate);

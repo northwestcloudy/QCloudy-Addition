@@ -41,6 +41,11 @@ public final class WolfSlayerClient {
     private static Object currentLevel;
     private static String server = "";
     private static boolean active;
+    private static boolean refreshPair;
+    private static boolean watchingT5;
+    private static boolean checkedNamePacket;
+    private static boolean checkedOwnerPacket;
+    private static String binding = "WAIT_QUEST";
 
     enum Stage {
         NO_WORLD, ALL_HIGHLIGHTS_OFF, EXCLUDED_MODE, SKYBLOCK_NOT_CONFIRMED,
@@ -100,8 +105,10 @@ public final class WolfSlayerClient {
         }
         // A completed sidebar can arrive before the entity removal or game message.
         // On a live possession, consume that boundary before another selection or draw.
-        // Full ownership / entity discovery remains on its normal five-tick schedule.
-        if (++interval >= 5 || P2.trackingPossession() && sidebarEnded(client)) scanQuest(client, config, now);
+        // New public name metadata can also request early acquisition.
+        if (++interval >= 5 || refreshPair || P2.trackingPossession() && sidebarEnded(client)) scanQuest(client, config, now);
+        checkedNamePacket = false;
+        checkedOwnerPacket = false;
         if (config.svenP2Solver && active) {
             P2.tick(client);
             if (DEBUG.active(now)) DEBUG.possession(P2.details(), now);
@@ -115,6 +122,7 @@ public final class WolfSlayerClient {
 
     private static void scanQuest(Minecraft client, ModConfig.WolfSlayer config, long now) {
         interval = 0;
+        refreshPair = false;
         List<String> rows = LocationTracker.liveSlayerRows(client);
         var info = client.getCurrentServer();
         boolean alphaHost = info != null && (info.ip.equalsIgnoreCase("alpha.hypixel.net")
@@ -128,11 +136,27 @@ public final class WolfSlayerClient {
         }
         active = true;
         Reading reading = selectQuest(rows, () -> TabListTracker.liveDisplayLines(client));
+        // A Tab progress widget can lag behind the sidebar during a spawn. Do not let an
+        // old kill count erase a confirmed local pair when only the phase line changed.
+        BossScan preliminary = null;
+        if (reading.source() == Source.TAB && reading.wolf().phase() == Phase.SPAWNING && config.svenP2Solver) {
+            Sidebar current = sidebar(rows);
+            if (current != null && current.phase() == Phase.QUEST_ACTIVE
+                    && current.quest().variant() == Variant.PACKMASTER_SOUL
+                    && current.quest().equals(reading.wolf().quest())) {
+                preliminary = observeBoss(client, current.quest(), true);
+                if (preliminary.boss() != null || P2.hasBody()) reading = new Reading(current, Source.SIDEBAR);
+            }
+        }
         Sidebar sidebar = reading.wolf();
         boolean solve = config.svenP2Solver && sidebar != null && sidebar.quest().variant() == Variant.PACKMASTER_SOUL;
-        BossScan scan = sidebar != null && (sidebar.phase() == Phase.BOSS_DETECTED || sidebar.phase() == Phase.QUEST_ACTIVE)
-                && (config.bossHighlight || solve || DEBUG.active(now))
-                ? observeBoss(client, sidebar.quest(), solve) : null;
+        watchingT5 = solve && sidebar.phase() != Phase.COMPLETED;
+        BossScan scan = null;
+        if (sidebar != null && (sidebar.phase() == Phase.BOSS_DETECTED || sidebar.phase() == Phase.QUEST_ACTIVE)
+                && (config.bossHighlight || solve || DEBUG.active(now))) {
+            scan = preliminary != null ? preliminary : observeBoss(client, sidebar.quest(), solve);
+        }
+        binding = scan == null ? "WAIT_QUEST" : scan.binding();
         var state = STATE.observe(sidebar, scan == null ? null : scan.boss(), now);
         if (!config.bossHighlight || state.phase() == Phase.COMPLETED || state.phase() == Phase.FAILED
                 || state.phase() == Phase.SPAWNING) {
@@ -166,7 +190,7 @@ public final class WolfSlayerClient {
     }
 
     private record BossScan(Boss boss, Mark label, List<ArmorStand> addStands,
-                            List<Mark> marks, List<ArmorStand> statuses) {}
+                            List<Mark> marks, List<ArmorStand> statuses, String binding) {}
 
     private static BossScan observeBoss(Minecraft client, Quest quest, boolean solve) {
         List<Mark> marks = new ArrayList<>();
@@ -174,6 +198,7 @@ public final class WolfSlayerClient {
         List<ArmorStand> adds = new ArrayList<>();
         List<ArmorStand> statuses = solve ? new ArrayList<>() : List.of();
         String player = client.getUser().getName();
+        boolean sawTitle = false, sawName = false, sawOwner = false;
         for (ArmorStand stand : client.level.getEntitiesOfClass(ArmorStand.class, box)) {
             if (!stand.isAlive() || !stand.hasCustomName() || client.player.distanceToSqr(stand) > RADIUS * RADIUS) continue;
             var component = stand.getCustomName();
@@ -181,6 +206,7 @@ public final class WolfSlayerClient {
             String text = component.getString();
             String owner = owner(text);
             BossLabel label = owner == null ? bossLabel(text) : null;
+            if (solve && mobText(text).startsWith("Packmaster Soul")) sawTitle = true;
             if (owner == null && label == null) {
                 if ((solve || ConfigManager.get().wolfSlayer.bossHighlight) && isAddName(text)) {
                     adds.add(stand);
@@ -190,18 +216,24 @@ public final class WolfSlayerClient {
             }
             // Invisible stand bodies can carry a visible nametag. Never depend on glowing.
             boolean visible = stand.isCustomNameVisible() && client.player.hasLineOfSight(stand);
-            marks.add(new Mark(stand.getUUID(), stand.getX(), stand.getY(), stand.getZ(), owner, label, visible));
+            if (visible && label != null && label.name().equals(quest.name())) sawName = true;
+            if (visible && player.equalsIgnoreCase(owner)) sawOwner = true;
+            // Two visible stands may still be at different points along their client interpolation.
+            var point = solve && visible ? stand.getClientPosition() : stand.position();
+            marks.add(new Mark(stand.getUUID(), stand.getX(), stand.getY(), stand.getZ(), owner, label, visible, point));
         }
         Boss boss = resolveBoss(quest, player, marks);
         // A missing public nameplate is normal during a possession. Keep the observations
         // separate from a positive ownership match. Only a match may start an encounter.
         Mark label = boss == null ? null : marks.stream()
                 .filter(mark -> mark.identity().equals(boss.labelId())).findFirst().orElseThrow();
-        return new BossScan(boss, label, adds, marks, statuses);
+        String reason = boss != null ? "PAIR" : !sawName ? sawTitle ? "NAME_UNREADABLE" : "NO_NAME"
+                : !sawOwner ? "NO_OWNER" : "NO_UNIQUE_PAIR";
+        return new BossScan(boss, label, adds, marks, statuses, reason);
     }
 
     private static boolean isAddName(String text) {
-        return ADD_NAME.matcher(clean(text)).find();
+        return ADD_NAME.matcher(mobText(text)).find();
     }
 
     private static void observeBossBody(Minecraft client, BossScan scan, long now) {
@@ -247,7 +279,24 @@ public final class WolfSlayerClient {
     }
 
     public static void onStandChanged(ArmorStand stand) {
-        if (active && stand.level() == currentLevel) P2.observeStatus(stand);
+        if (!active || stand.level() != currentLevel || !ConfigManager.get().wolfSlayer.svenP2Solver) return;
+        P2.observeStatus(stand);
+        if (!watchingT5 || !stand.isCustomNameVisible() || !stand.hasCustomName()) return;
+        Minecraft client = Minecraft.getInstance();
+        if (client.player == null || !client.player.isAlive() || client.player.distanceToSqr(stand) > RADIUS * RADIUS) return;
+        String title = stand.getCustomName().getString();
+        BossLabel label = !P2.hasBody() && !checkedNamePacket ? bossLabel(title) : null;
+        boolean own = !P2.hasBody() && !checkedOwnerPacket && client.getUser().getName().equalsIgnoreCase(owner(title));
+        if (own || label != null && label.name().equals("Packmaster Soul")) {
+            // The public HP text can be replaced or removed before END_CLIENT_TICK.
+            // Either stand may arrive last. Limit to one check per kind of metadata per tick.
+            if (own) checkedOwnerPacket = true;
+            else checkedNamePacket = true;
+            scanQuest(client, ConfigManager.get().wolfSlayer, System.nanoTime());
+        }
+        if (P2.needsBinding(stand, title, client.getUser().getName())) {
+            refreshPair = true;
+        }
     }
 
     public static void onSound(SoundInstance sound) {
@@ -299,6 +348,11 @@ public final class WolfSlayerClient {
         currentLevel = null;
         server = "";
         active = false;
+        refreshPair = false;
+        watchingT5 = false;
+        checkedNamePacket = false;
+        checkedOwnerPacket = false;
+        binding = "WAIT_QUEST";
         interval = 4;
     }
 
@@ -312,7 +366,8 @@ public final class WolfSlayerClient {
                     ctx.getSource().sendFeedback(ModText.component("wolf.status",
                             version, health.stage(), health.context(), health.source(),
                             config.bossHighlight,
-                            config.svenP2Solver ? REPORT.status(P2.details()) : "OFF"));
+                            config.svenP2Solver ? REPORT.status(P2.details()) + " bind="
+                                    + (P2.hasBody() ? "BOUND" : binding) : "OFF"));
                     return 1;
                 }))
                 .then(ClientCommands.literal("debug")

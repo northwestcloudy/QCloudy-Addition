@@ -2,7 +2,7 @@
 
 QCloudy_Addition is a client-only Fabric mod focused on readable SkyBlock maps, compact objective HUDs, client-side visual helpers, pet information, inventory quality-of-life tools, and opt-in party/chat utilities. The mod is bilingual, English-first, and keeps Hypixel-provided names in their original form. Release **0.3.12** supports Minecraft 26.1.2, 26.2 and 26.3 and includes the scoreboard weather-icon repair and opt-in F7/M7 Terminal Middle Click.
 
-**Development Alpha `0.3.13-alpha10+26.3`** handles Sven T5 P2 transition cues and brightens the selected Chief. Use `/qcawolf status` in the same world after a fight for selection duration and model tint counts. Tested in simulated encounters only. See the [verification guide](docs/WOLF_SLAYER_OVERHAUL_zh_CN.md).
+**Development Alpha `0.3.13-alpha11+26.3`** catches short-lived Sven T5 nameplates. When all four owned Chiefs are visible, repeated angry particles unique to a stationary Chief can also trigger its P2 highlight. Tested in offline simulations only. See the [verification guide](docs/WOLF_SLAYER_OVERHAUL_zh_CN.md).
 
 ## Quick links
 

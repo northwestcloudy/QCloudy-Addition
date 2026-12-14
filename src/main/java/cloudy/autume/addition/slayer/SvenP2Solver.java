@@ -23,7 +23,7 @@ final class SvenP2Solver {
     private static final Pattern DISABLED = Pattern.compile("(?i)\\b(?:stunned|dead)\\b|^0(?:\\.0+)? *(?:/|[❤♥\uE010])");
     private static final Pattern VULNERABLE = Pattern.compile("(?i)\\bVulnerable\\b");
 
-    enum Evidence { NONE, NAME, OWNER, SOUL, MOTION_SOUL, MOTION_ANGRY, SOUND }
+    enum Evidence { NONE, NAME, OWNER, SOUL, MOTION_SOUL, MOTION_ANGRY, SOUND, ANGRY_TRAIL }
     record Cue(Chief type, Vec3 point) {}
 
     // Position continuity and live cues have different lifetimes. Only a position baseline
@@ -32,6 +32,11 @@ final class SvenP2Solver {
     private record Frame(Candidate wolf, Motion motion, boolean angry, boolean singleSoul, boolean teleport) {}
     private final EnumMap<Chief, Frame> previous = new EnumMap<>(Chief.class);
     private final ArrayDeque<Long> spits = new ArrayDeque<>();
+    // A packet can create many particles. Count distinct updates, never particle count.
+    private static final int TRAIL_WINDOW = 6;
+    private static final int PACK_SIZE = Chief.values().length;
+    private UUID trailWolf;
+    private long lastTrail;
     private long sample;
     private Evidence evidence = Evidence.NONE;
     private Candidate target;
@@ -68,6 +73,7 @@ final class SvenP2Solver {
         if (bodyVisible || vulnerable) {
             clearSelection();
             spits.clear();
+            trailWolf = null;
             sample = 0;
             reason = "WAITING";
             // The 40M HP update and disappearance can be delivered in the same tick.
@@ -146,12 +152,18 @@ final class SvenP2Solver {
         Candidate selected = null;
         Evidence best = Evidence.NONE;
         boolean conflict = false;
+        Candidate emitter = null;
+        boolean multipleEmitters = false;
         var seen = EnumSet.noneOf(Chief.class);
         for (Candidate wolf : visible) {
             if (!under(wolf.feet(), wolf.name(), 1.0)) continue;
             seen.add(wolf.type());
             if (target != null && target.id().equals(wolf.id())) held = wolf;
             Evidence signal = observe(wolf, ownerStart, ownerNow, visible, souls, angry, sounds);
+            if (previous.get(wolf.type()).angry()) {
+                multipleEmitters |= emitter != null;
+                emitter = wolf;
+            }
             if (signal == Evidence.NONE || strength(signal) < strength(best)) continue;
             conflict = strength(signal) == strength(best);
             selected = wolf;
@@ -159,6 +171,29 @@ final class SvenP2Solver {
         }
         previous.keySet().retainAll(seen);
         if (!seen.contains(Chief.RANGER)) spits.clear();
+        // With no movement, require the whole owned pack in view, repeated local emissions
+        // on just one UUID, and no positive cue for a competing Chief.
+        if (seen.size() != PACK_SIZE || multipleEmitters || sample - lastTrail > TRAIL_WINDOW
+                || trailWolf != null && previous.values().stream().noneMatch(f -> trailWolf.equals(f.wolf().id())
+                && !f.wolf().hurt() && f.motion().delta().lengthSqr() <= .01)) {
+            trailWolf = null;
+        }
+        if (evidence == Evidence.ANGRY_TRAIL && (multipleEmitters
+                || emitter != null && !emitter.id().equals(target.id()))) {
+            clearSelection();
+            held = null;
+            reason = "CONFLICT";
+        }
+        if (seen.size() == PACK_SIZE && !multipleEmitters && emitter != null
+                && previous.get(emitter.type()).motion().delta().lengthSqr() <= .01) {
+            boolean repeated = emitter.id().equals(trailWolf);
+            trailWolf = emitter.id();
+            lastTrail = sample;
+            if (repeated && best == Evidence.NONE && target == null) {
+                best = Evidence.ANGRY_TRAIL;
+                selected = emitter;
+            }
+        }
 
         if (target != null && held == null) {
             // Never render through a wall. Only a short gap with the SAME still-bound
@@ -260,9 +295,10 @@ final class SvenP2Solver {
     private static int strength(Evidence type) {
         return switch (type) {
             case NONE -> 0;
-            case MOTION_ANGRY -> 1;
-            case SOUND, MOTION_SOUL -> 2;
-            case NAME, OWNER, SOUL -> 3;
+            case ANGRY_TRAIL -> 1;
+            case MOTION_ANGRY -> 2;
+            case SOUND, MOTION_SOUL -> 3;
+            case NAME, OWNER, SOUL -> 4;
         };
     }
 
@@ -288,6 +324,7 @@ final class SvenP2Solver {
     void clear() {
         clearSelection();
         previous.clear();
+        trailWolf = null;
         spits.clear();
         sample = 0;
         reason = "WAITING";
