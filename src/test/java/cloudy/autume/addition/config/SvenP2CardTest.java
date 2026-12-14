@@ -63,6 +63,7 @@ final class SvenP2CardTest {
                 String[] lines = card.description.split("\n");
                 assertEquals(2, lines.length);
                 assertTrue(lines[0].contains(locale.equals("en_us") ? "possessed wolf" : "立即高亮被附身的狼"));
+                assertTrue(lines[0].contains(locale.equals("en_us") ? "bright cyan outline" : "亮青色轮廓"));
                 assertTrue(lines[1].contains("Gyrokinetic Wand"));
                 assertTrue(lines[1].contains(locale.equals("en_us") ? "incorrect predictions" : "预判不准确"));
             }

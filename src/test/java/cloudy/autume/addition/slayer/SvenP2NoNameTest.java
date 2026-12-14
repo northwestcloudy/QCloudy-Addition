@@ -131,7 +131,7 @@ final class SvenP2NoNameTest {
     }
 
     @Test
-    void splitSoulPairOnlyJoinsAdjacentSamplesOnTheSameVisibleWolf() {
+    void splitSoulPairIsStrongOnlyOnAdjacentSamplesAndCannotBridgeRivalsOrAChangedWolf() {
         var wolf = wolves.getFirst();
         var single = List.of(wolf.feet());
         sample(wolves, single);
@@ -143,10 +143,17 @@ final class SvenP2NoNameTest {
         sample(wolves, single);
         sample(wolves, List.of());
         sample(wolves, single);
+        assertEquals(Evidence.SOUL_ASSIST, solver.evidence());
+        solver.clear();
+        sample(wolves, single);
+        sample(wolves, List.of());
+        sample(wolves, List.of());
+        sample(wolves, single);
         assertNull(solver.target());
         sample(wolves, List.of(wolves.getLast().feet()));
         assertNull(solver.target());
         sample(wolves, single);
+        assertNull(solver.target());
         var other = new Candidate(wolf.type(), UUID.randomUUID(), wolf.feet(), wolf.name());
         sample(List.of(other), single);
         assertNull(solver.target());

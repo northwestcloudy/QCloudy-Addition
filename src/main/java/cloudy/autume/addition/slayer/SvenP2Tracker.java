@@ -23,6 +23,7 @@ final class SvenP2Tracker {
     private final EnumMap<Chief, Binding> chiefs = new EnumMap<>(Chief.class);
     private final List<Candidate> visible = new ArrayList<>(4);
     private final List<Vec3> souls = new ArrayList<>(8);
+    private final List<Vec3> soulBursts = new ArrayList<>(4);
     private final List<Vec3> angry = new ArrayList<>(4);
     private final List<Candidate> confirmed = new ArrayList<>(4);
     private final SvenP2Report report;
@@ -229,7 +230,18 @@ final class SvenP2Tracker {
 
     // Only particles actually created by the client and in clear line of sight enter a sample.
     void observeParticle(Minecraft client, boolean soul, double x, double y, double z) {
-        List<Vec3> points = soul ? souls : angry;
+        recordVisiblePoint(client, soul ? souls : angry, x, y, z);
+    }
+
+    int visibleSoulCount() {
+        return bossName == null ? -1 : souls.size();
+    }
+
+    void observeSoulBurst(Minecraft client, double x, double y, double z) {
+        recordVisiblePoint(client, soulBursts, x, y, z);
+    }
+
+    private void recordVisiblePoint(Minecraft client, List<Vec3> points, double x, double y, double z) {
         if (bossName == null || client.level == null || client.player == null || points.size() >= 24
                 || client.player.distanceToSqr(x, y, z) > 26 * 26) return;
         Vec3 point = new Vec3(x, y, z);
@@ -346,7 +358,7 @@ final class SvenP2Tracker {
                 if (named && solver.evidence() == Evidence.NAME && !"LABEL_GAP".equals(absence)
                         && !"OCCLUDED".equals(absence)) solver.clear();
                 solver.withoutName(lastHealth, ownerStart, ownerVisible ? ownerName.position() : null,
-                        confirmed, souls, angry, sounds, absence);
+                        confirmed, souls, angry, sounds, absence, soulBursts);
             }
             status = !p2 ? "OUTSIDE_P2" : open ? "VULNERABLE" : !invisible ? "VISIBLE"
                     : solver.target() != null ? solver.target().type().name()
@@ -363,6 +375,7 @@ final class SvenP2Tracker {
                     confirmed.size(), souls.size(), angry.size(), sounds.size(), solver.evidence(),
                     selected == null ? null : selected.type(), reason);
             souls.clear();
+            soulBursts.clear();
             angry.clear();
             sounds.clear();
         }
@@ -396,6 +409,7 @@ final class SvenP2Tracker {
         confirmed.clear();
         angry.clear();
         souls.clear();
+        soulBursts.clear();
         sounds.clear();
         bossName = null;
         ownerName = null;

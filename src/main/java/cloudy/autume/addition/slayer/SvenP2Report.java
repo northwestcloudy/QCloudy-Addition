@@ -32,8 +32,9 @@ final class SvenP2Report {
     private static final class Segment {
         final int number;
         int ticks, firstTick, pickedTicks, consecutive, longest;
-        int switches, losses, extracts, tints;
+        int switches, losses, extracts, tints, conflicts, masked;
         Chief first, last;
+        Evidence firstSignal, lastSignal;
         String reason;
         long firstToken;
 
@@ -41,18 +42,22 @@ final class SvenP2Report {
             this.number = number;
         }
 
-        void observe(boolean picked, Chief target, String why) {
+        void observe(Evidence evidence, Chief target, String why) {
             ticks++;
-            if (!picked) {
+            if (evidence == Evidence.NONE) {
+                if ("CONFLICT".equals(why)) conflicts++;
                 if (consecutive > 0) losses++;
                 // Keep the actual dropout cause through subsequent WAITING samples.
-                if (consecutive > 0 || firstTick == 0) reason = safeReason(why);
+                if (consecutive > 0 || firstTick == 0 && (reason == null || !"WAITING".equals(why))) {
+                    reason = safeReason(why);
+                }
                 consecutive = 0;
                 return;
             }
             if (firstTick == 0) {
                 firstTick = ticks;
                 first = target;
+                firstSignal = evidence;
                 reason = null;
             }
             if (last != null && last != target) {
@@ -60,6 +65,7 @@ final class SvenP2Report {
                 consecutive = 0;
             }
             last = target;
+            lastSignal = evidence;
             pickedTicks++;
             consecutive++;
             longest = Math.max(longest, consecutive);
@@ -70,12 +76,13 @@ final class SvenP2Report {
             return switch (why) {
                 case "NONE", "WAITING", "NO_CANDIDATE", "HURT", "CONFLICT", "LABEL_GAP",
                         "OCCLUDED", "VULNERABLE", "STUNNED", "UNBOUND", "OUTSIDE_P2",
-                        "VISIBLE", "REPLACED", "HIDDEN", "RANGE", "RESET" -> why;
+                        "VISIBLE", "REPLACED", "HIDDEN", "RANGE", "RESET",
+                        "PARTIAL", "SINGLE_SOUL", "ANGER_ONLY" -> why;
                 default -> "OTHER";
             };
         }
 
-        void appendTo(StringBuilder out) {
+        void appendTo(StringBuilder out, boolean active) {
             out.append(" | #").append(number).append(' ');
             if (firstTick == 0) out.append("-@-");
             else out.append(first == null ? "?" : first.name()).append('@').append(firstTick);
@@ -85,6 +92,15 @@ final class SvenP2Report {
                     .append(" lost=").append(losses);
             if (reason != null) out.append(':').append(reason);
             out.append(" ext=").append(extracts).append(" tint=").append(tints);
+            if (firstTick == 0) {
+                out.append(active ? " WAIT" : " MISS");
+            } else {
+                out.append(" via=").append(firstSignal);
+                if (firstSignal != lastSignal) out.append('>').append(lastSignal);
+                if (tints == 0) out.append(" NO_DRAW");
+            }
+            if (conflicts > 0) out.append(" conflict=").append(conflicts);
+            if (masked > 0) out.append(" masked=").append(masked);
         }
     }
 
@@ -123,25 +139,35 @@ final class SvenP2Report {
             signal = evidence;
             if (current.firstTick == 0) selected++;
         }
-        current.observe(picked, target, reason);
+        current.observe(evidence, target, reason);
     }
 
     void capture() {
         captureP2();
     }
 
-    /** One token per successful P2 state extraction. Zero is reserved for ordinary wolves. */
     long captureP2() {
+        return captureP2(true);
+    }
+
+    /** Only a visible outline can contribute a draw to this segment. */
+    long captureP2(boolean outlined) {
         if (current == null || current.consecutive == 0) return 0;
+        if (!outlined) {
+            current.extracts++;
+            current.masked++;
+            return 0;
+        }
         long token = ++lastToken;
-        if (current.extracts++ == 0) {
+        current.extracts++;
+        if (current.firstToken == 0) {
             captured++;
             current.firstToken = token;
         }
         return token;
     }
 
-    /** Count model tint calls for this segment, including multiple draws from one extracted state. */
+    /** Count model draws carrying our vanilla outline color, including multiple draws per state. */
     void tint(long token) {
         if (current != null && current.firstToken != 0 && token >= current.firstToken && token <= lastToken) {
             current.tints++;
@@ -174,7 +200,7 @@ final class SvenP2Report {
                 + " soul=" + souls + " angry=" + angry + " sound=" + sounds
                 + " pick=" + selected + "/" + attempts + " render=" + captured
                 + (end == null ? "" : " end=" + end));
-        for (Segment segment : recent) segment.appendTo(out);
+        for (Segment segment : recent) segment.appendTo(out, segment == current);
         return out.toString();
     }
 

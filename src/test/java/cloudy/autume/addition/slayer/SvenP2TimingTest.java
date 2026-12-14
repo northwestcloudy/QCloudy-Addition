@@ -40,17 +40,109 @@ class SvenP2TimingTest {
                 particle ? anger(wolf) : List.of(), List.of());
     }
 
+    private void effects(List<Vec3> souls, List<Vec3> anger) {
+        solver.withoutName(hp, null, null, wolves, souls, anger, List.of());
+    }
+
     @Test
-    void stationaryPackRequiresAnExclusiveRepeatAcrossSeparateUpdates() {
+    void stationaryChiefCanUseOneSoulWithItsOwnAngerOnTheFirstSufficientTick() {
+        for (var wolf : wolves) {
+            for (int offset : List.of(-1, 0, 1)) {
+                open();
+                if (offset == -1) effects(List.of(), anger(wolf));
+                if (offset == 1) effects(anger(wolf), List.of());
+                assertNull(solver.target());
+                effects(offset == 1 ? List.of() : anger(wolf), offset == -1 ? List.of() : anger(wolf));
+                assertEquals(wolf, solver.target());
+                assertEquals(Evidence.SOUL_ASSIST, solver.evidence());
+            }
+            open();
+            effects(anger(wolf), List.of());
+            effects(List.of(), List.of());
+            assertNull(solver.target());
+            effects(anger(wolf), List.of());
+            assertEquals(wolf, solver.target());
+        }
+    }
+
+    @Test
+    void alternatingOrRepeatedAngerCannotChooseAHostOrBlockOtherChiefs() {
+        for (var a : wolves) {
+            var b = wolves.get((a.type().ordinal() + 1) % 4);
+            open();
+            effects(List.of(), anger(a));
+            effects(List.of(), anger(b));
+            effects(List.of(), anger(b));
+            assertNull(solver.target());
+            assertEquals("CONFLICT", solver.reason());
+            effects(List.of(b.feet(), b.feet()), List.of());
+            assertEquals(b, solver.target());
+            open();
+            effects(List.of(), anger(a));
+            effects(anger(b), anger(a));
+            assertNull(solver.target());
+            effects(List.of(), anger(b));
+            assertEquals(b, solver.target());
+            open();
+            effects(List.of(), anger(a));
+            effects(List.of(), anger(a));
+            assertNull(solver.target());
+            assertEquals("ANGER_ONLY", solver.reason());
+            effects(anger(b), List.of());
+            assertNull(solver.target());
+            effects(anger(b), List.of());
+            assertEquals(b, solver.target());
+        }
+    }
+
+    @Test
+    void equalStrengthPulsesCannotBounceTheSelectionOrPreventTheNextPossession() {
+        for (var a : wolves) {
+            var b = wolves.get((a.type().ordinal() + 1) % 4);
+            open();
+            effects(List.of(a.feet(), a.feet()), List.of());
+            for (int i = 0; i < 20; i++) {
+                var source = i % 2 == 0 ? b : a;
+                effects(List.of(source.feet(), source.feet()), List.of());
+                assertEquals(a, solver.target());
+            }
+            solver.update(hp, null, false, true, wolves, List.of());
+            effects(List.of(b.feet(), b.feet()), List.of());
+            assertEquals(b, solver.target());
+        }
+    }
+
+    @Test
+    void sharedStaleAndReplacedSignalsNeverCorroborateEachOther() {
+        var a = wolves.getFirst();
+        open();
+        var close = List.of(a, move(wolves.get(1), -4), wolves.get(2), wolves.get(3));
+        solver.withoutName(hp, null, null, close, anger(a), List.of(), List.of());
+        effects(anger(a), List.of());
+        assertNull(solver.target());
+        open();
+        effects(anger(a), List.of());
+        for (int i = 0; i < 2; i++) effects(List.of(), List.of());
+        effects(anger(a), List.of());
+        assertNull(solver.target());
+        var replacement = new Candidate(a.type(), UUID.randomUUID(), a.feet(), a.name());
+        solver.withoutName(hp, null, null, List.of(replacement, wolves.get(1), wolves.get(2), wolves.get(3)),
+                List.of(), anger(replacement), List.of());
+        assertNull(solver.target());
+    }
+
+    @Test
+    void repeatedAngerAloneNeverSelectsEvenOneStationaryChief() {
         for (Candidate wolf : wolves) {
             open();
             var point = anger(wolf).getFirst();
             solver.withoutName(hp, null, null, wolves, List.of(), List.of(point, point, point), List.of());
             assertNull(solver.target());
             solver.withoutName(hp, null, null, wolves, List.of(), List.of(), List.of());
-            solver.withoutName(hp, null, null, wolves, List.of(), anger(wolf), List.of());
-            assertEquals(wolf, solver.target());
-            assertEquals(Evidence.ANGRY_TRAIL, solver.evidence());
+            for (int tick = 0; tick < 51; tick++) {
+                effects(List.of(), anger(wolf));
+                assertNull(solver.target());
+            }
             var other = wolves.get((wolf.type().ordinal() + 1) % 4);
             solver.withoutName(hp, null, null, wolves, List.of(), List.of(point, other.feet()), List.of());
             assertNull(solver.target());
@@ -83,11 +175,33 @@ class SvenP2TimingTest {
         open();
         var a = wolves.getFirst();
         var b = wolves.getLast();
-        for (int n = 0; n < 2; n++) solver.withoutName(hp, null, null, wolves, List.of(), anger(a), List.of());
+        effects(anger(a), anger(a));
         assertEquals(a, solver.target());
         solver.withoutName(hp, null, null, wolves, List.of(b.feet(), b.feet()), List.of(), List.of());
         assertEquals(b, solver.target());
         assertEquals(Evidence.SOUL, solver.evidence());
+    }
+
+    @Test
+    void eventOriginBeatsLooseParticlesOnTheSameTickAndDoesNotBounce() {
+        for (var a : wolves) {
+            var b = wolves.get((a.type().ordinal() + 1) % 4);
+            open();
+            effects(List.of(a.feet(), a.feet()), List.of());
+            assertEquals(a, solver.target());
+            for (int i = 0; i < 10; i++) {
+                var source = i % 2 == 0 ? b : a;
+                solver.withoutName(hp, null, null, wolves, List.of(a.feet(), a.feet()), List.of(), List.of(),
+                        "WAITING", List.of(source.feet()));
+                assertEquals(b, solver.target());
+                assertEquals(Evidence.SOUL_BURST, solver.evidence());
+            }
+            open();
+            solver.withoutName(hp, null, null, wolves, List.of(a.feet(), b.feet()), List.of(), List.of(),
+                    "WAITING", List.of(a.feet(), b.feet()));
+            assertNull(solver.target());
+            assertEquals("CONFLICT", solver.reason());
+        }
     }
 
     @Test

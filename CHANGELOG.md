@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.3.13-alpha12] - 2026-12-14
+
+- Keep the original coat of your own boss and the possessed wolf. Use the vanilla bright cyan outline and suppress it when sight checks detect cover.
+- Use the center of a visible two-particle SOUL event on the first matching tick. A single SOUL can confirm a local angry effect. Anger alone no longer selects a wolf.
+- Keep an established host through alternating cues of equal strength. Stronger evidence can correct the selection immediately. Add per-round evidence and waiting, missed and drawing states to `/qcawolf status`.
+
 ## [0.3.13-alpha11] - 2026-12-14
 
 - Check new local owner and Packmaster Soul metadata before the next scheduled scan. Handle decorated labels, countdowns and asynchronous nameplate movement.

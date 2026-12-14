@@ -266,11 +266,11 @@ public final class WolfSlayerClient {
                 || config.svenP2Solver && wolf.level() == currentLevel && P2.matches(wolf.getUUID());
     }
 
-    // The render state can outlive a possession. Never charge a late tint to the next round.
-    public static long captureP2(Wolf wolf) {
+    // The render state can outlive a possession. Never charge an old outline to the next round.
+    public static long captureP2(Wolf wolf, boolean outlined) {
         if (!ConfigManager.get().wolfSlayer.svenP2Solver || wolf.level() != currentLevel
                 || !P2.matches(wolf.getUUID())) return 0;
-        long token = REPORT.captureP2();
+        long token = REPORT.captureP2(outlined);
         return token == 0 ? -1 : token;
     }
 
@@ -305,6 +305,14 @@ public final class WolfSlayerClient {
 
     public static void onParticle(boolean soul, double x, double y, double z) {
         if (active) P2.observeParticle(Minecraft.getInstance(), soul, x, y, z);
+    }
+
+    public static int visibleSoulCount() {
+        return active ? P2.visibleSoulCount() : -1;
+    }
+
+    public static void onSoulBurst(double x, double y, double z) {
+        if (active) P2.observeSoulBurst(Minecraft.getInstance(), x, y, z);
     }
 
     public static void onGameMessage(Component message, boolean overlay) {

@@ -12,6 +12,7 @@
     "WolfRendererMixin",
     "WolfRenderStateMixin",
     "WolfSoulParticleMixin",
+    "WolfParticleEventAccessor",
     "HypixelModAPISendPacketMixin",
     "KeyboardHandlerMixin",
     "MouseHandlerMixin",

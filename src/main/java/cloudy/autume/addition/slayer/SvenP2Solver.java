@@ -23,20 +23,17 @@ final class SvenP2Solver {
     private static final Pattern DISABLED = Pattern.compile("(?i)\\b(?:stunned|dead)\\b|^0(?:\\.0+)? *(?:/|[❤♥\uE010])");
     private static final Pattern VULNERABLE = Pattern.compile("(?i)\\bVulnerable\\b");
 
-    enum Evidence { NONE, NAME, OWNER, SOUL, MOTION_SOUL, MOTION_ANGRY, SOUND, ANGRY_TRAIL }
+    enum Evidence { NONE, NAME, OWNER, SOUL, MOTION_SOUL, MOTION_ANGRY, SOUND, SOUL_ASSIST, SOUL_BURST }
     record Cue(Chief type, Vec3 point) {}
 
     // Position continuity and live cues have different lifetimes. Only a position baseline
     // survives the visible -> hidden edge. No observation belongs to a different UUID.
     private record Motion(Vec3 delta, boolean start, boolean burst, boolean jump) {}
-    private record Frame(Candidate wolf, Motion motion, boolean angry, boolean singleSoul, boolean teleport) {}
+    private record Frame(Candidate wolf, Motion motion, long angryAt, long soulAt, boolean teleport) {}
     private final EnumMap<Chief, Frame> previous = new EnumMap<>(Chief.class);
     private final ArrayDeque<Long> spits = new ArrayDeque<>();
-    // A packet can create many particles. Count distinct updates, never particle count.
-    private static final int TRAIL_WINDOW = 6;
+    private static final int SOUL_WINDOW = 2;
     private static final int PACK_SIZE = Chief.values().length;
-    private UUID trailWolf;
-    private long lastTrail;
     private long sample;
     private Evidence evidence = Evidence.NONE;
     private Candidate target;
@@ -73,7 +70,6 @@ final class SvenP2Solver {
         if (bodyVisible || vulnerable) {
             clearSelection();
             spits.clear();
-            trailWolf = null;
             sample = 0;
             reason = "WAITING";
             // The 40M HP update and disappearance can be delivered in the same tick.
@@ -82,7 +78,7 @@ final class SvenP2Solver {
             for (Candidate wolf : visible) {
                 seen.add(wolf.type());
                 var baseline = new Motion(delta(wolf, last(wolf)), false, false, false);
-                previous.put(wolf.type(), new Frame(wolf, baseline, false, false, false));
+                previous.put(wolf.type(), new Frame(wolf, baseline, 0, 0, false));
             }
             previous.keySet().retainAll(seen);
             parkedName = name != null && visible.stream().anyMatch(w -> under(w.feet(), name, 1.0))
@@ -142,6 +138,11 @@ final class SvenP2Solver {
 
     void withoutName(BossLabel hp, Vec3 ownerStart, Vec3 ownerNow, List<Candidate> visible,
                      List<Vec3> souls, List<Vec3> angry, List<Cue> sounds, String absence) {
+        withoutName(hp, ownerStart, ownerNow, visible, souls, angry, sounds, absence, List.of());
+    }
+
+    void withoutName(BossLabel hp, Vec3 ownerStart, Vec3 ownerNow, List<Candidate> visible,
+                     List<Vec3> souls, List<Vec3> angry, List<Cue> sounds, String absence, List<Vec3> soulBursts) {
         if (!inPhase(hp)) {
             clear();
             return;
@@ -160,7 +161,8 @@ final class SvenP2Solver {
             seen.add(wolf.type());
             if (target != null && target.id().equals(wolf.id())) held = wolf;
             Evidence signal = observe(wolf, ownerStart, ownerNow, visible, souls, angry, sounds);
-            if (previous.get(wolf.type()).angry()) {
+            if (localCount(wolf, visible, soulBursts) > 0) signal = Evidence.SOUL_BURST;
+            if (previous.get(wolf.type()).angryAt() == sample) {
                 multipleEmitters |= emitter != null;
                 emitter = wolf;
             }
@@ -171,28 +173,22 @@ final class SvenP2Solver {
         }
         previous.keySet().retainAll(seen);
         if (!seen.contains(Chief.RANGER)) spits.clear();
-        // With no movement, require the whole owned pack in view, repeated local emissions
-        // on just one UUID, and no positive cue for a competing Chief.
-        if (seen.size() != PACK_SIZE || multipleEmitters || sample - lastTrail > TRAIL_WINDOW
-                || trailWolf != null && previous.values().stream().noneMatch(f -> trailWolf.equals(f.wolf().id())
-                && !f.wolf().hurt() && f.motion().delta().lengthSqr() <= .01)) {
-            trailWolf = null;
+        // Check only after every frame is current, so iteration order cannot decide
+        // whether a rival SOUL invalidates a tentative pick.
+        if ((best == Evidence.SOUL_ASSIST && seen.size() != PACK_SIZE)
+                || (best == Evidence.SOUL_ASSIST || best == Evidence.MOTION_ANGRY) && rivalEffect(selected, false)) {
+            best = Evidence.NONE;
+            selected = null;
+            conflict = true;
         }
-        if (evidence == Evidence.ANGRY_TRAIL && (multipleEmitters
-                || emitter != null && !emitter.id().equals(target.id()))) {
-            clearSelection();
-            held = null;
-            reason = "CONFLICT";
-        }
-        if (seen.size() == PACK_SIZE && !multipleEmitters && emitter != null
-                && previous.get(emitter.type()).motion().delta().lengthSqr() <= .01) {
-            boolean repeated = emitter.id().equals(trailWolf);
-            trailWolf = emitter.id();
-            lastTrail = sample;
-            if (repeated && best == Evidence.NONE && target == null) {
-                best = Evidence.ANGRY_TRAIL;
-                selected = emitter;
-            }
+
+        // Anger by itself can be a normal attack. Even many pulses cannot establish
+        // possession. Keep it for movement and SOUL corroboration on the same UUID.
+        if ("WAITING".equals(reason)) {
+            if (multipleEmitters || emitter != null && rivalEffect(emitter, true)) reason = "CONFLICT";
+            else if (seen.size() < PACK_SIZE && !seen.isEmpty()) reason = "PARTIAL";
+            else if (previous.values().stream().anyMatch(f -> f.soulAt() == sample)) reason = "SINGLE_SOUL";
+            else if (emitter != null) reason = "ANGER_ONLY";
         }
 
         if (target != null && held == null) {
@@ -210,10 +206,26 @@ final class SvenP2Solver {
             clearSelection();
             reason = "CONFLICT";
         } else if (selected != null) {
-            // A second incidental burst cannot steal an established lock.
-            if (target != null && !target.id().equals(selected.id()) && best == Evidence.MOTION_ANGRY) return;
+            // A single possession has one host. Alternate equal-strength particle
+            // bursts and sounds must not move the rim back and forth. A stronger
+            // observation can still correct the host on its first tick.
+            if (target != null && !target.id().equals(selected.id())
+                    && strength(best) <= strength(evidence)) return;
             select(selected, best);
         }
+    }
+
+    private boolean recent(long tick, int window) {
+        return tick > 0 && sample - tick <= window;
+    }
+
+    private boolean rivalEffect(Candidate candidate, boolean includeAnger) {
+        for (Frame other : previous.values()) {
+            if (other.wolf().id().equals(candidate.id())) continue;
+            if (recent(other.soulAt(), SOUL_WINDOW)
+                    || includeAnger && recent(other.angryAt(), SOUL_WINDOW)) return true;
+        }
+        return false;
     }
 
     private Evidence observe(Candidate wolf, Vec3 ownerStart, Vec3 ownerNow, List<Candidate> pack,
@@ -231,16 +243,20 @@ final class SvenP2Solver {
         boolean follow = clean && before.motion().start() && step > .04 && delta.dot(prior) > 0;
         double travel = follow ? delta.add(prior).lengthSqr() : step;
         boolean motion = (start && step > .16) || (follow && travel > .16 && travel < 6.25);
-        int nearby = 0;
-        Vec3 center = wolf.feet().add(0, .5, 0);
-        for (Vec3 point : souls) if (center.distanceToSqr(point) <= 2.25) nearby++;
-        boolean pair = nearby >= 2 || nearby == 1 && before != null && before.singleSoul();
-        boolean anger = !wolf.hurt() && localizedAnger(wolf, pack, angry, center);
+        int nearby = localCount(wolf, pack, souls);
+        boolean anger = !wolf.hurt() && localCount(wolf, pack, angry) > 0;
+        long priorSoul = before == null ? 0 : before.soulAt();
+        long priorAnger = before == null ? 0 : before.angryAt();
+        boolean pair = nearby >= 2 || nearby == 1 && recent(priorSoul, 1);
+        // Two different visible effects may be split over client updates. A second
+        // SOUL with one quiet tick between samples can also corroborate the first.
+        boolean assisted = !wolf.hurt() && (nearby == 1 && (anger || recent(priorAnger, 1)
+                || recent(priorSoul, SOUL_WINDOW)) || anger && recent(priorSoul, 1));
         // When the wolf was already running at the transition, a single stray
         // particle is insufficient. Require the effect to follow its run.
         boolean running = clean && step > .16 && step < 6.25 && prior.lengthSqr() > .16
-                && delta.dot(prior) > 0 && anger && before.angry();
-        boolean burst = running || clean && (motion && (anger || before.angry())
+                && delta.dot(prior) > 0 && anger && recent(priorAnger, 1);
+        boolean burst = running || clean && (motion && (anger || recent(priorAnger, 1))
                 || anger && before.motion().burst());
         boolean arrival = ownerStart != null && ownerNow != null && !under(wolf.feet(), ownerStart, 1.0)
                 && under(wolf.feet(), ownerNow, 1.0) && ownerStart.distanceToSqr(ownerNow) > .25;
@@ -269,16 +285,21 @@ final class SvenP2Solver {
         if (wolf.type() == Chief.EXPLOSIVE && clean) {
             skill = jump && (teleport || before.teleport()) || teleport && before.motion().jump();
         }
-        previous.put(wolf.type(), new Frame(wolf, new Motion(delta, start, motion, jump), anger, nearby == 1, teleport));
+        previous.put(wolf.type(), new Frame(wolf, new Motion(delta, start, motion, jump),
+                anger ? sample : priorAnger, nearby > 0 ? sample : priorSoul, teleport));
         if (pair) return Evidence.SOUL;
         if (arrival) return Evidence.OWNER;
         if (skill) return Evidence.SOUND;
         if (clean && step > .16 && step < 6.25 && nearby == 1) return Evidence.MOTION_SOUL;
+        if (assisted && pack.size() == PACK_SIZE) return Evidence.SOUL_ASSIST;
         return burst ? Evidence.MOTION_ANGRY : Evidence.NONE;
     }
 
-    private static boolean localizedAnger(Candidate wolf, List<Candidate> pack, List<Vec3> angry, Vec3 center) {
-        for (Vec3 point : angry) {
+    private static int localCount(Candidate wolf, List<Candidate> pack, List<Vec3> particles) {
+        if (particles.isEmpty()) return 0;
+        int count = 0;
+        Vec3 center = wolf.feet().add(0, .5, 0);
+        for (Vec3 point : particles) {
             if (center.distanceToSqr(point) > 2.25) continue;
             boolean shared = false;
             for (Candidate other : pack) {
@@ -287,18 +308,19 @@ final class SvenP2Solver {
                     break;
                 }
             }
-            if (!shared) return true;
+            if (!shared && ++count == 2) break;
         }
-        return false;
+        return count;
     }
 
     private static int strength(Evidence type) {
         return switch (type) {
             case NONE -> 0;
-            case ANGRY_TRAIL -> 1;
-            case MOTION_ANGRY -> 2;
+            case MOTION_ANGRY -> 1;
+            case SOUL_ASSIST -> 2;
             case SOUND, MOTION_SOUL -> 3;
-            case NAME, OWNER, SOUL -> 4;
+            case OWNER, SOUL -> 4;
+            case NAME, SOUL_BURST -> 5;
         };
     }
 
@@ -324,7 +346,6 @@ final class SvenP2Solver {
     void clear() {
         clearSelection();
         previous.clear();
-        trailWolf = null;
         spits.clear();
         sample = 0;
         reason = "WAITING";

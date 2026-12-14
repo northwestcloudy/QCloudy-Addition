@@ -61,8 +61,8 @@ class SvenP2ReportTest {
         assertEquals(0, report.captureP2());
         report.finish(End.SIDEBAR);
         assertEquals("ENDED | LAST=MOTION_ANGRY own=4 seen=4 soul=0 angry=60 sound=7 pick=1/2 render=1 end=SIDEBAR"
-                + " | #1 RANGER@2 ticks=1/2 run=1 swap=0 lost=0 ext=1 tint=0"
-                + " | #2 -@- ticks=0/1 run=0 swap=0 lost=0:CONFLICT ext=0 tint=0", report.status("UNBOUND"));
+                + " | #1 RANGER@2 ticks=1/2 run=1 swap=0 lost=0 ext=1 tint=0 via=MOTION_ANGRY NO_DRAW"
+                + " | #2 -@- ticks=0/1 run=0 swap=0 lost=0:CONFLICT ext=0 tint=0 MISS conflict=1", report.status("UNBOUND"));
     }
 
     @Test
@@ -87,7 +87,7 @@ class SvenP2ReportTest {
         pick(report, Chief.HOWLING);
         pick(report, Chief.HOWLING);
         assertTrue(report.summary().endsWith("pick=1/1 render=1 | #1 WARRIOR@1>HOWLING ticks=6/8"
-                + " run=3 swap=1 lost=1:OCCLUDED ext=3 tint=4"));
+                + " run=3 swap=1 lost=1:OCCLUDED ext=3 tint=4 via=SOUL"));
         waitForTarget(report, "STUNNED");
         waitForTarget(report, "NO_CANDIDATE");
         assertTrue(report.summary().contains("ticks=6/10 run=3 swap=1 lost=2:STUNNED"));
@@ -113,19 +113,48 @@ class SvenP2ReportTest {
         report.tint(active);
         assertEquals(0, report.captureP2());
         assertTrue(report.summary().contains("pick=2/2 render=2 end=COMPLETE"));
-        assertTrue(report.summary().endsWith("#2 EXPLOSIVE@1 ticks=1/1 run=1 swap=0 lost=0 ext=1 tint=1"));
+        assertTrue(report.summary().endsWith("#2 EXPLOSIVE@1 ticks=1/1 run=1 swap=0 lost=0 ext=1 tint=1 via=SOUL"));
         report.begin();
         pick(report, Chief.HOWLING);
         long next = report.captureP2();
         report.tint(active);
-        assertTrue(report.summary().endsWith("ext=1 tint=0"));
+        assertTrue(report.summary().endsWith("ext=1 tint=0 via=SOUL NO_DRAW"));
         report.clear();
         report.begin();
         pick(report, Chief.WARRIOR);
         long fresh = report.captureP2();
         report.tint(next);
         report.tint(fresh);
-        assertTrue(report.summary().endsWith("#1 WARRIOR@1 ticks=1/1 run=1 swap=0 lost=0 ext=1 tint=1"));
+        assertTrue(report.summary().endsWith("#1 WARRIOR@1 ticks=1/1 run=1 swap=0 lost=0 ext=1 tint=1 via=SOUL"));
+    }
+
+    @Test
+    void distinguishesStillWaitingFromAMissedRoundAndADelayedCorrectedPick() {
+        var report = new SvenP2Report();
+        report.begin();
+        waitForTarget(report, "SINGLE_SOUL");
+        waitForTarget(report, "WAITING");
+        assertTrue(report.summary().endsWith(":SINGLE_SOUL ext=0 tint=0 WAIT"));
+        report.endSegment();
+        for (int i = 0; i < 38; i++) waitForTarget(report, i == 3 ? "CONFLICT" : "WAITING");
+        report.observe(true, true, true, 4, 4, 0, 1, 0, Evidence.SOUL_ASSIST, Chief.HOWLING, "NONE");
+        report.tint(report.captureP2());
+        pick(report, Chief.WARRIOR);
+        assertTrue(report.summary().contains("tint=0 MISS | #2 HOWLING@39>WARRIOR"));
+        assertTrue(report.summary().endsWith("via=SOUL_ASSIST>SOUL conflict=1"));
+    }
+
+    @Test
+    void maskedSelectionCanRecoverWithoutCreditingAHiddenDraw() {
+        var report = new SvenP2Report();
+        report.begin();
+        pick(report, Chief.RANGER);
+        assertEquals(0, report.captureP2(false));
+        assertTrue(report.summary().contains("pick=1/1 render=0"));
+        assertTrue(report.summary().endsWith("ext=1 tint=0 via=SOUL NO_DRAW masked=1"));
+        report.tint(report.captureP2(true));
+        assertTrue(report.summary().contains("pick=1/1 render=1"));
+        assertTrue(report.summary().endsWith("ext=2 tint=1 via=SOUL masked=1"));
     }
 
     @Test
