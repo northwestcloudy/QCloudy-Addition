@@ -254,6 +254,8 @@ Every hotkey is captured inline on its existing feature-settings row; QCA no lon
 
 The permanently available local `/th` and `/helia` commands have no settings. Explicit player invocations send exactly `warp torrhus` and `chapter torrhus`, equivalent to manually entering `/warp torrhus` and `/chapter torrhus`; they are never triggered automatically.
 
+Use `/cave` or `/warp cave` to travel to Restless Cave. Either shortcut sends `/warp restless_cave` once, with no setup required. Other destinations and commands with extra arguments pass through unchanged.
+
 Broad numeric ranges use draggable sliders: HUD opacity and scale, cursor-memory duration, Fishing Bite volume, and teleport-sound volume. Values update continuously while dragging and persist on mouse release. Small discrete sets such as border width, progress-display modes, and sound presets remain direct cycle controls.
 
 ### 10.1 AOTE/AOTV sound customization

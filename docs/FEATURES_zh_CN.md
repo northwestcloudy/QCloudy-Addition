@@ -252,6 +252,8 @@ Epic 名称使用 Minecraft 深紫色 `§5`，不再使用亮紫/粉色 `§d`；
 
 永久可用的本地 `/th` 与 `/helia` 没有设置项。只有玩家明确输入时才分别发送精确内容 `warp torrhus` 与 `chapter torrhus`，等同手动输入 `/warp torrhus` 与 `/chapter torrhus`，不会自动触发。
 
+输入 `/cave` 或 `/warp cave` 即可前往 Restless Cave，实际发送一次 `/warp restless_cave`。两个别名始终可用，无需开关。其他传送目的地和带额外参数的指令保持原样。
+
 跨度大的数值统一使用拖动条：HUD 透明度与缩放、光标记忆时间，以及传送声音的音量和音调。拖动时连续更新，松开鼠标即保存。边框宽度、任务显示模式和声音预设等少量离散选项仍使用直接循环按钮。
 
 ### 10.1 AOTE/AOTV 传送声音自定义

@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.14-alpha6] - 2026-12-15
+
+- Use `/cave` or `/warp cave` to travel to Restless Cave. Both shortcuts send `/warp restless_cave` once.
+
 ## [0.3.14-alpha5] - 2026-12-15
 
 - Added **Chibi** and **Small** presets to Player Appearance. Each page can now restore its own defaults without changing the other page, the main switches or your shortcuts.

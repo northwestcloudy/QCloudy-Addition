@@ -1,5 +1,6 @@
 package cloudy.autume.addition;
 
+import cloudy.autume.addition.chat.CaveWarpShortcut;
 import cloudy.autume.addition.chat.ChatChannelSwitcher;
 import cloudy.autume.addition.config.ConfigManager;
 import cloudy.autume.addition.config.ConfigScreen;
@@ -174,6 +175,7 @@ public final class QCloudyAdditionClient implements ClientModInitializer {
             DungeonQuickViewManager.tick(client);
         });
 
+        ClientSendMessageEvents.MODIFY_COMMAND.register(CaveWarpShortcut::rewrite);
         ClientSendMessageEvents.COMMAND.register(DungeonQuickViewManager::onOutgoingCommand);
 
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {

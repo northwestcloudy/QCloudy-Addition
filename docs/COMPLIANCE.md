@@ -48,6 +48,7 @@
 | Manual reconnect | Last normal `ConnectScreen` target and an explicit click on the disconnect-screen button | Opens a fresh vanilla connection screen | One normal server connection to that recorded target, only after the click |
 | Torrhus shortcut | Explicit local `/th` input | None | Sends exact payload `warp torrhus` |
 | Helia shortcut | Explicit local `/helia` input | None | Sends exact payload `chapter torrhus` |
+| Restless Cave shortcuts | `/cave` or `/warp cave` input | None | Replaces the outgoing command with `warp restless_cave` in a single send |
 | Show Own Name Tag | Camera view, local display name, team visibility and below-name score | Native name tag in third person, off by default | None |
 | Player Appearance | Player type, pose, equipment, visible name tag, local settings and key presses | Changes model and hand rendering only. Reach, hitboxes and camera position are unchanged. A handled appearance shortcut consumes that press before `/ld`. | None |
 | Appearance settings import | The same instance’s appearance file or active settings and two legacy bindings in `options.txt` | Saves 26 settings and a source hash locally. Keeps the original file and existing QCA bindings. | None |
@@ -62,6 +63,7 @@
 - Registered local Century Cake commands: `/cake` and `/centurycakeeffect`; both open the same local effects-style timer screen and send no server payload. The underlined renewal component sends exactly `/visit northwestcloudy` only after the player physically clicks it; a timer or expiry never sends it automatically.
 - Registered local Torrhus shortcut: `/th`; it has no setting and cannot be disabled. When the user explicitly types it, QCA sends the exact payload `warp torrhus`, equivalent to the user entering `/warp torrhus`. It is skipped only if another client command already owns `/th`.
 - Registered local Helia shortcut: `/helia`; it has no setting. When the user explicitly types it, QCA sends the exact payload `chapter torrhus`, equivalent to the user entering `/chapter torrhus`. It is skipped only if another client command already owns `/helia`.
+- The Restless Cave shortcuts match only the full commands `/cave` and `/warp cave`, ignoring case. QCA replaces the outgoing command in place, leaving chat messages and other warp destinations untouched.
 - **Party Auto Accept** is off by default. When enabled, a received party invitation from a configured qualifying sender sends exactly `party accept <sender>`. Its friend-category and whitelist checks are local configuration; a whitelist entry takes priority over the category selection.
 - **Private-message Party Request** is off by default. It matches only the exact English private-message keywords `!p`, `!party`, and `!invite`; a match sends exactly `party invite <sender>`. Repeated matching messages from the same sender are deduplicated for the short local cooldown window.
 - **Quick Private `!p`** is off by default. Local `//invited <player>`, `//invited by <player>`, and `//i <player>` each send exactly `msg <player> !p`.
