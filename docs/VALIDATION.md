@@ -1,3 +1,27 @@
+# QCloudy Addition 0.3.13 Release · 2026-12-15
+
+Both client-only Fabric builds were produced in separate clean directories with Java 25, Gradle 9.6.1 and Loom 1.17.17.
+
+| Minecraft | Fabric Loader | Fabric API | Automated tests | Isolated client scenarios |
+| --- | --- | --- | --- | --- |
+| 26.2 | 0.19.3 | 0.154.2+26.2 | 684 passed | 27 passed |
+| 26.3 | 0.20.1 | 0.166.2+26.3 | 684 passed | 27 passed |
+
+- Each target ran 89 test suites with zero failures, errors or skips. Coverage includes Dungeon pet transfers and rejoin caching, weather icons, terminal clicks and Wolf Slayer.
+- Each client ran the final playable JAR with its SHA-256 verified. Accelerated and real-time cocoon tests each covered 11 bosses. P1 and P2 target choices matched Alpha 17. The model test checked 1,288 block states in each of three simulated locations. No bundled End pack remains.
+- The 26.2 test harness was corrected for that version's ten-argument model submission method. Initial test launches with dummy credentials received authentication errors. Affected cases were rerun with external hostname resolution and proxy access restricted. The results here cover the final runs. No live Hypixel encounters or third-party mod combinations were tested.
+- The packaged update checker accepted the matching playable asset for eligible older builds and ignored the current build, unsupported targets and Alpha. Both new builds embed stable sequence 3. Checks used a local manifest and nine JARs. The public manifest was not changed.
+- All four JARs passed JDK archive validation, CRC, duplicate path, metadata, language and resource checks. Each build contains 324 matching Shard entries, 17 client Mixin registrations and the corresponding version-specific sources. The existing Hypixel Mod API version-format warning did not block either build.
+
+| File | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `QCloudy_Addition-0.3.13+26.2-Release.jar` | 4,207,474 | `f662d16a9b8482d08dc990be66b67f96b35c6218c3347f8aeefef20a9f4431fd` |
+| `QCloudy_Addition-0.3.13+26.2-Release-sources.jar` | 3,293,279 | `f0106dd9fbd555685cfcba5e04dccf5adc3e877c1d840cc67dc6a3685b7d7fb4` |
+| `QCloudy_Addition-0.3.13+26.3-Release.jar` | 4,207,720 | `3cd8b2cb9ee32bd5b1385099848b7dafe48df452ffffa04cc20bbd08aa48a2a8` |
+| `QCloudy_Addition-0.3.13+26.3-Release-sources.jar` | 3,293,339 | `141bd4a2d73afbeff7903c245876981724c55cb271904c379cf0aafb5c789850` |
+
+---
+
 # QCloudy_Addition 0.3.12 Release · Minecraft 26.3 validation
 
 2026-11-27. Minecraft 26.3 Release built with Java 25, Fabric Loader 0.20.1 and Fabric API 0.166.2+26.3.

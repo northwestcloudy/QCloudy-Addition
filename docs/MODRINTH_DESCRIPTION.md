@@ -4,7 +4,7 @@
 
 QCloudy_Addition combines readable maps, content-aware HUDs, fishing and hunting alerts, pet information, Century Cake timers, deployable expiry warnings, and a complete offline Attribute Shard guide and planner in one function-first interface.
 
-> **0.3.12 Release has a Minecraft 26.3 build.** Download the JAR that exactly matches your Minecraft version. Minecraft 26.3 requires Java 25, Fabric Loader 0.20.1+, and Fabric API 0.166.2+26.3 or newer compatible.
+> **Release 0.3.13** targets Minecraft 26.2 and 26.3. Choose the file for your exact Minecraft version and check the [installation requirements](#installation).
 
 ## Experimental unified editors
 
@@ -14,7 +14,13 @@ When explicitly enabled and confirmed, QCA can discover recognised capabilities 
 
 ## Highlights
 
-Release 0.3.12 consolidates the completed changes since Release 0.3.9, including SkyBlock 0.27.2 support, Dungeon newcomer cards and optional admission rules, QCloudy-hosted Shard prices, and chat-channel switching.
+### Changes since 0.3.12
+
+- **SLAYER → Wolf Slayer → Wolf Slayer Helper** highlights your visible boss in cyan. In Sven T5 P1, an outline previews the target. The helper tints the confirmed host in P1 and P2 and checks ownership again after each cocoon from The Primordial. Use `/qcawolf status` for local diagnostics.
+- The helper defaults to off. Upgrading from an Alpha with either highlight active enables the full helper, including possession checks. A disabled legacy master switch or a HUD-only setup keeps it off.
+- **ITEMS & MENUS → Pets → Equipped Pet HUD** keeps the active pet across Dungeon transfers. If you rejoin the same run on the same account, QCA can restore a local record less than 10 minutes old without opening the Pets menu. The HUD labels it **Pet (reconnect cache)** until a live update takes over or the record expires.
+
+> **Using the invisible boss’s position to identify a visible wolf may violate server rules.** Gyrokinetic Wand can group wolves too closely for reliable predictions. These changes have not been verified on a live Hypixel server.
 
 ### Attribute Shard Lab
 
@@ -61,13 +67,12 @@ Release 0.3.12 consolidates the completed changes since Release 0.3.9, including
 
 ## Installation
 
-| Minecraft | Required Fabric API | Playable file |
-|---|---|---|
-| 26.1.2 | 0.155.2+26.1.2 or newer compatible build | `QCloudy_Addition-0.3.12+26.1.2-Release.jar` |
-| 26.2 | 0.154.2+26.2 or newer compatible build | `QCloudy_Addition-0.3.12+26.2-Release.jar` |
-| 26.3 | 0.166.2+26.3 or newer compatible build | `QCloudy_Addition-0.3.12+26.3-Release.jar` |
+| Minecraft | Minimum Fabric Loader | Minimum Fabric API | Playable JAR |
+| --- | --- | --- | --- |
+| 26.2 | 0.19.3 | 0.154.2+26.2 | `QCloudy_Addition-0.3.13+26.2-Release.jar` |
+| 26.3 | 0.20.1 | 0.166.2+26.3 | `QCloudy_Addition-0.3.13+26.3-Release.jar` |
 
-Fabric Loader minimum: 0.20.1 on Minecraft 26.3 and 0.19.3 on older targets. Java 25 is required. Mod Menu is optional. Put exactly one playable JAR in the instance's `mods` folder; do not install a `-sources.jar` as the mod.
+Both builds require Java 25. Mod Menu is optional. Replace the old QCA JAR in `mods` with the playable JAR for your Minecraft version. Keep the `-sources.jar` outside `mods`.
 
 Open QCA with `O`, Mod Menu, `/qca`, or `/qc`. `/qca`, `/qc`, `/qshard`, `/cake`, and `/centurycakeeffect` are local client commands.
 

@@ -29,7 +29,8 @@
 | Dragon highlight | Received Ender Dragon entity and parsed location | Vanilla outline render state | None |
 | Power Orb & SOS despawn alert | Exact received player-owned Power Orb despawn chat; exact locally used Flare ID; received successful Flare placement sound; local monotonic time | Large center title and independently configured local sound | None |
 | Century Cake expiry tracking | Exact received 48-hour first-activation/refresh chat lines and local wall-clock time | Local timers, effects screen, center/chat alert, local sound | Only a direct click on the underlined renewal text runs exactly `/visit northwestcloudy`; never automatic |
-| Pet HUD | Received chat and Tab display names | Text HUD | None |
+| Wolf Slayer Helper | Quest text, owner labels, visible wolves, particles, sounds and the bound boss's position, including while invisible | Outlines and tints visible targets only. Using an invisible boss's position may violate server rules. Local diagnostics are available via `/qcawolf status`. | None |
+| Pet HUD | Received chat, Tab, an already open Pets menu and the last confirmed pet for the same account and Dungeon run | Equipped pet HUD. One local record in `config/qcloudy-pet-rejoin.json` can restore the display if less than ten minutes old. | None |
 | Chat Peek | Physical held key and already received chat history | Temporarily changes local chat rendering/scroll target | None |
 | Party Auto Accept | Received party-invitation chat plus locally cached friend/whitelist data | Optional local acceptance decision | When enabled and the sender matches the selected category or whitelist, sends `party accept <sender>` |
 | Private-message Party Request | Exact received English private-message keyword `!p`, `!party`, or `!invite` | Optional local request match | When enabled, sends `party invite <sender>` |

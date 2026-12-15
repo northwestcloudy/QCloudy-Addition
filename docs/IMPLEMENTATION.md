@@ -1,14 +1,16 @@
 # QCloudy_Addition implementation and data-flow reference
 
-## Wolf Slayer development slice
+Release `0.3.13` targets Minecraft 26.2 and 26.3. See the [installation table](../README.md#installation) for both sets of dependencies.
 
-Build `0.3.13-alpha17+26.3` keeps **Wolf Slayer Helper** under the **SLAYER** sidebar category. Configuration version 33 saves only `wolfSlayer.enabled` for this group. On migration, either `bossHighlight` or `svenP2Solver` enables the full helper unless the old master switch was off. This includes possession checks for former boss-only configurations. New and HUD-only configurations default to off.
+## Wolf Slayer
 
-Wolf Slayer pairs a local owner tag and a boss nameplate every five ticks. The solver checks visible targets every tick. In a confirmed P2 encounter it retains the last public health and bound entities across nameplate gaps. Only previously owner-confirmed Chiefs can be highlighted during a gap. Encounter end, lost quest, conflicting ownership, disabling the solver or changing worlds clears tracking. See the [verification guide](WOLF_SLAYER_OVERHAUL_zh_CN.md).
+The setting is under **SLAYER → Wolf Slayer → Wolf Slayer Helper**. Configuration version 33 saves only `wolfSlayer.enabled` for this group. On migration, either `bossHighlight` or `svenP2Solver` enables the full helper unless the old master switch was off. This includes possession checks for former boss-only configurations. New and HUD-only configurations default to off.
+
+Wolf Slayer pairs a local owner tag and a boss nameplate every five ticks. The solver checks visible targets every tick. In a confirmed P2 encounter it retains the last public health and bound entities across nameplate gaps. Only previously owner-confirmed Chiefs can be highlighted during a gap. Encounter end, lost quest, conflicting ownership, disabling the solver or changing worlds clears tracking. See the [offline verification notes](WOLF_SLAYER_OVERHAUL_zh_CN.md).
 
 The client also checks public label updates between scans. Each owner and boss pair is checked at its current location and at interpolation destinations. Foreign ownership vetoes a match. A verified T5 boss can override stale Tab progress only for the same T5 sidebar quest with an unreadable phase.
 
-**Repeated cocoons.** The system message `YOU COCOONED YOUR SLAYER BOSS` (optionally ending in `!`) triggers `COCOON_WAIT` only if QCA confirmed your wolf boss in the past 15 seconds. QCA clears the previous boss and host highlights and tolerates a blank sidebar or stale `Boss slain!` during the transition. Each cocoon allows up to 15 seconds for a different visible wolf and a same-tier boss nameplate uniquely paired with your owner tag. If the nameplate is reused, the previous body must have left the client world. Tracking resumes as soon as these checks pass. Ordinary completion still blocks stale encounters. P1 and P2 select hosts as before.
+**Repeated cocoons.** The system message `YOU COCOONED YOUR SLAYER BOSS` (optionally ending in `!`) triggers `COCOON_WAIT` only if QCA confirmed your wolf boss in the past 15 seconds. QCA clears the previous boss and host highlights and tolerates a blank sidebar or stale `Boss slain!` during the transition. Each cocoon allows up to 15 seconds for a different visible wolf and a same-tier boss nameplate uniquely paired with your owner tag. If the nameplate is reused, the previous body must have left the client world. Tracking resumes as soon as these checks pass. Ordinary completion still blocks stale encounters.
 
 **P1 (40M < HP ≤ 60M).** `SvenP1Solver` samples up to six visible positions of the bound, gravity-free Packmaster Soul. A horizontal glide of at least 0.3 blocks can preview a unique visible, active, owner-confirmed Chief with a direction cosine of at least 0.9. The preview applies only the vanilla outline. Hovering or a hidden shuffle cannot start a prediction. After the boss disappears, a unique 3D landing within 1 block takes precedence. A visible double-SOUL event can support an uncertain landing only when the heading and last visible contact agree on the same wolf.
 
@@ -16,11 +18,11 @@ The client also checks public label updates between scans. Each owner and boss p
 
 Before that movement, a visible two-SOUL event requires a visible particle and a separate sight check to the center. Shared points and mixed UUIDs are rejected. Anger alone is insufficient. A confirmed landing overrides provisional cues immediately.
 
-Both phases use empirical thresholds. Using the invisible boss’s position carries a server rules risk. QCA neither displays nor logs those coordinates. Gyro (Gyrokinetic Wand) can group wolves closely enough to make predictions unreliable.
+Both phases use empirical thresholds. Hypixel server timing has not been verified. Using the invisible boss’s position carries a server rules risk. QCA neither displays nor logs those coordinates. Gyro (Gyrokinetic Wand) can group wolves closely enough to make predictions unreliable.
 
 The visible boss model receives a multiplicative cyan tint. The confirmed host in either phase uses a full-bright cyan tint and a lighter vanilla coat for known dark variants. Only P2 hosts contribute to the P2 render report. Only render state changes. The vanilla outline uses `outlineColor`. Obstruction at an eye or corner sample suppresses the whole outline. The tinted model retains terrain depth testing. The outline checks approximate visibility and cannot guarantee pixel-level clipping.
 
-This document describes the feature and data-flow boundaries for Release `0.3.12` on Minecraft 26.1.2, 26.2 and 26.3.
+`MinecraftClientCompat.clientDestination` returns the movement target used for nameplate and host matching. Minecraft 26.2 reads the interpolation destination when available and falls back to the entity’s position. Minecraft 26.3 uses `Entity.getClientPosition()`.
 
 Minecraft 26.3 uses SDL3 input through the target-specific `MinecraftInputCompat`. Saved QCA modifier bits are unchanged. The Terminal Mixin follows each target’s vanilla container-click path and keeps the Group Builder observer.
 
@@ -71,7 +73,7 @@ Feesh uses Kotlin delegated settings rather than public fields. Its adapter pair
 
 ### 1.2 Always-on Release notification
 
-This is lifecycle infrastructure, not a configurable gameplay feature, so it has no `ModConfig` value and no feature card. `ReleaseBuildInfo` loads the build resource containing the QCA channel, version, Minecraft target, and positive Release-baseline sequence; Release 0.3.12 embeds stable-update baseline `2`. The client entrypoint registers the world-join listener for every channel, but Alpha returns from the local gate before scheduling a task or constructing an HTTP request. For Beta and Release, the atomic process guard in `ReleaseUpdateChecker` permits only one scheduled check for the lifetime of the client process. The first join schedules the check after five seconds; the network work runs away from the render/client thread.
+This is lifecycle infrastructure, not a configurable gameplay feature, so it has no `ModConfig` value and no feature card. `ReleaseBuildInfo` loads the build resource containing the QCA channel, version, Minecraft target, and positive Release-baseline sequence; Release 0.3.13 embeds stable-update baseline `3` on both targets. The client entrypoint registers the world-join listener for every channel, but Alpha returns from the local gate before scheduling a task or constructing an HTTP request. For Beta and Release, the atomic process guard in `ReleaseUpdateChecker` permits only one scheduled check for the lifetime of the client process. The first join schedules the check after five seconds; the network work runs away from the render/client thread.
 
 `ReleaseUpdateChecker` attempts at most one HTTPS `GET` to `https://www.qcloudy.net/assets/data/release-manifest.json`, with a five-second connect timeout, ten-second request timeout, redirect policy `NEVER`, an HTTP-200 requirement, a `QCloudy_Addition/<version>` User-Agent, and a 128-KiB maximum response. `ReleaseManifest` parses schema version 1 and rejects the whole response unless `channel` is exactly `Release`, `releaseSequence` is a positive integer greater than the embedded baseline, the version is three numeric parts with an exact `v<version>` tag, and exactly one asset has the exact current-Minecraft playable filename `QCloudy_Addition-<version>+<minecraft>-Release.jar`. That asset must also contain a lowercase `sha256:<64 hex>` digest and an HTTPS URL whose host, repository, exact `v<version>` Release tag, and filename all match the official `northwestcloudy/QCloudy-Addition` GitHub asset path. Duplicate matches are invalid. The checker does not choose the first vaguely matching release or compare Alpha/Beta suffixes as if they were stable versions.
 
@@ -83,7 +85,7 @@ No username, UUID, server address, SkyBlock profile, mod list, gameplay value, t
 
 `SidebarScoreboardReader` follows vanilla visible-sidebar ordering and reads full team-decorated owner/display-name components, preserving Unicode weather symbols. `IslandWeatherScoreboardParser` accepts listed symbols only from SCOREBOARD evidence in a standalone-symbol or clock row and resolves them against the current `IslandArea`; cross-island or conflicting symbols are rejected. Received scoreboard evidence expires after 15 seconds without a valid refresh, bridging brief blinking without predicting a schedule. Normal clocks and unrelated text cannot renew it. Island/world changes and explicit ends clear immediately; symbols never invent a countdown. Existing explicit-text support remains. See [WEATHER_SCOREBOARD.md](WEATHER_SCOREBOARD.md) for the official 18-character font evidence and name-compatibility associations.
 
-`SafariEagleTracker` is session-only and is wired only to a bounded Safari Essence Shop item or the local Safari widget. Its pure entity helper rejects input unless a caller has independently proved local ownership, so QCA never scans arbitrary nearby Eagles. Unlock, presence, and tier stay unknown when no accepted evidence exists, and leaving Safari or changing worlds resets them. `PetSkinTracker` separately reads received Pets-menu `petInfo`: tier controls the XP curve only when supported, UUID keys exact pet memory, and a Precursor Drone without a UUID cannot load or persist type-wide held-state. The three official Drone Mod IDs are bundled offline. World changes also clear Tab, pet, Hunting, weather, fishing, deployable, Dungeon listing, PartyInfo, and membership-epoch runtime state without discarding user settings or profile memory.
+`SafariEagleTracker` is session-only and is wired only to a bounded Safari Essence Shop item or the local Safari widget. Its pure entity helper rejects input unless a caller has independently proved local ownership, so QCA never scans arbitrary nearby Eagles. Unlock, presence, and tier stay unknown when no accepted evidence exists, and leaving Safari or changing worlds resets them. `PetSkinTracker` separately reads received Pets-menu `petInfo`: tier controls the XP curve only when supported, UUID keys exact pet memory, and a Precursor Drone without a UUID cannot load or persist type-wide held-state. The three official Drone Mod IDs are bundled offline. World changes clear Tab, Hunting, weather, fishing, deployable, Dungeon listing, PartyInfo and membership tracking. The [Equipped Pet HUD](#10-equipped-pet-hud) can retain a live pet across transfers within the same profile.
 
 ## 2. Settings, localization, and HUD framework
 
@@ -95,7 +97,7 @@ Give every feature a clear single category and let players customize visual outp
 
 - Local mouse/keyboard input through Minecraft input events and targeted input Mixins.
 - `HudElementRegistry` for screen HUD submission.
-- `GuiGraphicsExtractor` for Minecraft 26.1.2 and 26.2 text, item, panel, and texture rendering, with version-specific access isolated in `MinecraftClientCompat`.
+- `GuiGraphicsExtractor` for Minecraft 26.2 and 26.3 text, item, panel, and texture rendering, with version-specific access isolated in `MinecraftClientCompat`.
 - Local `qcloudy_addition.json` for settings and HUD layout.
 - Bundled `en_us.json` and `zh_cn.json` for QCA-owned labels.
 
@@ -372,13 +374,19 @@ Show the equipped pet's identity and useful progression without opening the Pets
 
 `PetTracker` maintains active pet identity, level, experience, authoritative tier, and optional instance UUID. `PetSkinTracker` confirms a matching profile/skin/held item without reusing a complete unrelated ItemStack, and parses tier/UUID only from received Pets-menu `petInfo`. `PetHeadResources` creates a normal player head and never attaches synthetic `petInfo`; exact and longest skin-family matches handle animated/dynamic frames. `PetLeveling` applies a curve only to supported tiers, leaving SPECIAL/VERY_SPECIAL Phoenix progress unknown rather than mapping the shared red color to Common. Golden/Jade/Rose Dragons retain their level-200 curves. Confirmed state is keyed by exact pet instance when a UUID exists; Precursor Drone state without one is session-only. The offline accessory table contains 90 entries, including Contraband, Grungle, and Mining Off Camera.
 
+### Dungeon transfers and reconnects
+
+`PetTracker` retains the active pet across same-profile Dungeon transfers. It buffers the most recent eligible pet change for up to 15 seconds while waiting for SkyBlock confirmation. A live update from Tab, a server message or a confirmed active entry in an already-open Pets menu supersedes the recovered snapshot.
+
+`PetDungeonRejoinCache` keeps one local record. QCA requires confirmed SkyBlock mode `dungeon`, a matching Minecraft account UUID, instance ID and server environment, and a record less than 10 minutes old. It rejects conflicting known profiles. Dungeon Hub does not qualify. Only live selections refresh the record. A disconnect saves the current live state before reset. The HUD marks a restored snapshot **Pet (reconnect cache)**. An explicit despawn clears the selection.
+
 ### Expected presentation
 
 A sharp 3D player-head icon, rarity-colored `[Lvl N] Pet Name`, current-level XP and percentage, optional XP to max, optional skin name, optional overflow level, and pet item as icon+name, icon-only, or name-only. Values use one decimal with `k/m/b/t`. No line is shortened with an ellipsis. At max level, only the redundant to-max line disappears; the held item remains.
 
 ### Defaults and outbound behavior
 
-All information rows on; icon+name accessory mode; read/render only; no runtime texture or API download and no Firmament dependency.
+The HUD and information rows default to on, with an icon and name for accessories. Recovery uses local data. It never opens the Pets menu, selects a pet, or downloads a texture. Firmament is optional.
 
 ## 11. Chat Peek
 
@@ -454,6 +462,7 @@ All information rows on; icon+name accessory mode; read/render only; no runtime 
 
 - `config/qcloudy_addition.json`: language, feature settings, the default-off Dungeon admission master and 14 independent F1–F7/M1–M7 rule sets, per-HUD appearance/position/scale, remembered pet details, Hunting resources/Chapter/Benefactor/Safari Belt state, collected Fairy Soul keys, and Shard Planner settings/rates/graph positions. The old `autumecloudyaddition.json` is read once for migration. Schema 30 creates rules format 1 with every rule disabled and no Entrance entry.
 - `config/qcloudy_addition_shard_warehouse.json`: per-local-profile Shard counts from Hunting Box pages that the player actually opened, plus the last observation time. It contains no hidden inventory or server-fetched data.
+- `config/qcloudy-pet-rejoin.json` stores the account UUID, Dungeon instance, Alpha server flag, known profile, pet snapshot and observation time locally. Expired records cannot restore a pet.
 - Configuration writes use a temporary file followed by atomic replacement when supported.
 
 QCA stores no password, access token, Hypixel API key, chat history, remote account data, or reconnect address on disk.

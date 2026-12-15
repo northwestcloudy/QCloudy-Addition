@@ -1,14 +1,16 @@
 # QCloudy_Addition 功能实现与数据流细致说明
 
-## 狼 Slayer 开发版
+Release `0.3.13` 面向 Minecraft 26.2 和 26.3。两个版本的依赖要求见[安装说明](../README_zh_CN.md#安装)。
 
-开发版 `0.3.13-alpha17+26.3` 在左侧菜单的「Slayer」分类中提供「Wolf Slayer辅助」。配置版本 33 只为这一组保存 `wolfSlayer.enabled`。旧配置中的 `bossHighlight` 或 `svenP2Solver` 任一启用就会开启全部辅助，旧总开关已关闭时除外。原先只开 Boss 高亮也会启用附身判断。新配置和原先只开 HUD 的配置默认关闭。
+## 狼 Slayer
 
-狼 Slayer 每 5 tick 读取任务并匹配本人标签和 Boss 名牌。每 tick 单独检查已绑定的可见目标。已确认的 P2 遇到名牌暂时消失时保留本场实体及最近公开血量。无名牌判断只接受曾经由本人署名确认的狼。结束、丢失任务、归属冲突、关闭或切换世界时清理。见[验证记录](WOLF_SLAYER_OVERHAUL_zh_CN.md)。
+开关位于**「Slayer → 狼 Slayer → Wolf Slayer辅助」**。配置版本 33 只为这一组保存 `wolfSlayer.enabled`。旧配置中的 `bossHighlight` 或 `svenP2Solver` 任一启用就会开启全部辅助，旧总开关已关闭时除外。原先只开 Boss 高亮也会启用附身判断。新配置和原先只开 HUD 的配置默认关闭。
+
+狼 Slayer 每 5 tick 读取任务并匹配本人标签和 Boss 名牌。每 tick 单独检查已绑定的可见目标。已确认的 P2 遇到名牌暂时消失时保留本场实体及最近公开血量。无名牌判断只接受曾经由本人署名确认的狼。结束、丢失任务、归属冲突、关闭或切换世界时清理。见[离线验证记录](WOLF_SLAYER_OVERHAUL_zh_CN.md)。
 
 常规扫描之间也会响应本人署名和 Boss 名牌更新。可见标签分别在当前显示位置与插值终点检查配对，任一位置出现归属冲突时放弃。仅当计分板明确为 T5、阶段文字未知且可验证本人 Boss 时，才忽略 Tab 残留的刷怪进度。
 
-**连续结茧** 仅在最近 15 秒内确认过本人狼 Boss 时，系统消息 `YOU COCOONED YOUR SLAYER BOSS`（可带末尾 `!`）才会触发 `COCOON_WAIT`。清除上一场的本体与附身标记后，允许计分板短暂空白或仍显示 `Boss slain!`。每次结茧最多等待 15 秒。同阶狼 Boss 的名牌与本人标签唯一配对，且确认新的可见本体后，恢复追踪。若名牌被复用，还要确认上一只本体已从客户端世界移除。普通结算仍阻止重新绑定已结束的战斗。P1、P2 的选狼规则保持不变。
+**连续结茧** 仅在最近 15 秒内确认过本人狼 Boss 时，系统消息 `YOU COCOONED YOUR SLAYER BOSS`（可带末尾 `!`）才会触发 `COCOON_WAIT`。清除上一场的本体与附身标记后，允许计分板短暂空白或仍显示 `Boss slain!`。每次结茧最多等待 15 秒。同阶狼 Boss 的名牌与本人标签唯一配对，且确认新的可见本体后，恢复追踪。若名牌被复用，还要确认上一只本体已从客户端世界移除。普通结算仍阻止重新绑定已结束的战斗。
 
 **P1（40M < HP ≤ 60M）** 由 `SvenP1Solver` 记录本人已绑定的 Packmaster Soul 在可见、无重力状态下最近最多 6 个位置。水平位移至少 0.3 格，且只有一只本人已确认、可见且活跃的 Alpha Chief 与滑行方向的夹角余弦达到 0.9 时，预判仅显示原版轮廓。悬停或群狼隐身换位时不开始预判。本体隐身后，优先选中三维距离 1 格内的唯一落点。可见双 SOUL 事件只能辅助判断，滑行方向和最后可见接触都必须指向同一只狼。
 
@@ -16,11 +18,11 @@
 
 位移前仍可使用公开线索。双 SOUL 事件要求实际生成可见粒子，且事件中心也通过视线检查。排除共享落点，不跨实体拼接证据。愤怒粒子不能单独选狼。确认落点后可立即修正临时选择。
 
-两个阶段的阈值均为经验值。使用隐身 Boss 的位置有服规风险。坐标不显示，也不写入日志。使用 Gyro（Gyrokinetic Wand）聚怪可能导致预判不准确。
+两个阶段的阈值均为经验值，尚未在 Hypixel 正式服验证消息时序。使用隐身 Boss 的位置有服规风险。坐标不显示，也不写入日志。使用 Gyro（Gyrokinetic Wand）聚怪可能导致预判不准确。
 
 可见 Boss 的模型乘以青色，两个阶段确认的附身狼都使用全亮青色着色，并将已知的深色原版毛皮映射到浅色变体。只有 P2 附身狼计入 P2 渲染报告。只改渲染状态。原版轮廓使用 `outlineColor`，眼睛或边角的视线采样遇到遮挡时暂停整圈轮廓。着色模型保留地形深度测试。轮廓的视线采样只能近似判断遮挡，无法保证逐像素裁剪。
 
-本文记录适用于 Minecraft 26.1.2、26.2 和 26.3 的 Release `0.3.12` 的功能与数据流。
+`MinecraftClientCompat.clientDestination` 为名牌匹配和附身判断提供实体的移动终点。Minecraft 26.2 优先读取插值终点，缺失时使用实体当前位置。Minecraft 26.3 使用 `Entity.getClientPosition()`。
 
 Minecraft 26.3 的 SDL3 输入与旧版 GLFW 通过各目标的 `MinecraftInputCompat` 适配。配置仍使用相同的修饰键位标记；终端 Mixin 跟随各自的原版鼠标事件路径，保留一次输入与 Group Builder 观察。
 
@@ -71,7 +73,7 @@ Feesh 使用 Kotlin 委托设置，而不是可直接修改的公开字段。适
 
 ### 1.2 永久开启的 Release 更新提醒
 
-这是客户端生命周期基础设施，不是可配置玩法功能，因此没有 `ModConfig` 数值，也不显示功能卡片。`ReleaseBuildInfo` 会读取构建资源中内嵌的 QCA 通道、版本、Minecraft 目标与大于零的 Release 基线序号；Release 0.3.12 内嵌稳定更新基线 `2`。客户端入口会为所有通道注册进入世界监听器，但 Alpha 会在本地门控处直接返回，不会安排任务或构造 HTTP 请求。对 Beta 与 Release，`ReleaseUpdateChecker` 的原子进程门控保证整个客户端进程最多安排一次检查。第一次进入世界后延迟五秒执行，网络工作不占用渲染/客户端线程。
+这是客户端生命周期基础设施，不是可配置玩法功能，因此没有 `ModConfig` 数值，也不显示功能卡片。`ReleaseBuildInfo` 会读取构建资源中内嵌的 QCA 通道、版本、Minecraft 目标与大于零的 Release 基线序号；Release 0.3.13 的两个构建均内嵌稳定更新基线 `3`。客户端入口会为所有通道注册进入世界监听器，但 Alpha 会在本地门控处直接返回，不会安排任务或构造 HTTP 请求。对 Beta 与 Release，`ReleaseUpdateChecker` 的原子进程门控保证整个客户端进程最多安排一次检查。第一次进入世界后延迟五秒执行，网络工作不占用渲染/客户端线程。
 
 `ReleaseUpdateChecker` 最多尝试向 `https://www.qcloudy.net/assets/data/release-manifest.json` 发送一次 HTTPS `GET`：连接超时五秒、请求超时十秒、重定向策略为 `NEVER`、只接受 HTTP 200、User-Agent 为 `QCloudy_Addition/<版本>`，响应上限为 128 KiB。`ReleaseManifest` 解析 schema 版本 1，并要求 `channel` 精确为 `Release`、`releaseSequence` 为大于零且高于内嵌基线的整数、版本为三段纯数字且 Tag 精确为 `v<版本>`，同时资产列表中必须只有一项与当前 Minecraft 完全匹配的可运行文件 `QCloudy_Addition-<版本>+<minecraft>-Release.jar`。该资产还必须包含小写 `sha256:<64 位十六进制>`，而且 HTTPS URL 的主机、仓库、精确 `v<版本>` Release Tag 与文件名都必须符合官方 `northwestcloudy/QCloudy-Addition` GitHub 资产路径；重复匹配直接判为无效。它不会选择第一个模糊匹配的 Release，也不会把 Alpha/Beta 后缀当成稳定版本比较。
 
@@ -83,7 +85,7 @@ Feesh 使用 Kotlin 委托设置，而不是可直接修改的公开字段。适
 
 `SidebarScoreboardReader` 按原版可见计分板顺序读取完整显示名称（包括 team prefix/owner/suffix 或现代 displayName），保留 Unicode 天气图标。`IslandWeatherScoreboardParser` 仅在 SCOREBOARD 来源识别独立天气图标或时钟行中的已列出图标，并用当前 `IslandArea` 选择具体天气；跨岛或冲突图标拒绝。已收到的计分板天气证据最多保留 15 秒以跨过闪烁，真实图标刷新续期；时间行、未知图标与无关消息不能续期。换岛、换世界或明确结束立即清除，图标不产生倒计时；既有明确文字路径保留。来源、18 个字体码点及名称兼容关联见 [WEATHER_SCOREBOARD.md](WEATHER_SCOREBOARD.md)。
 
-`SafariEagleTracker` 只保存本次会话证据，当前只接入单个 Safari Essence Shop 物品或本机 Safari Widget。纯实体辅助函数在调用方没有独立证明本机归属时会拒绝，因此 QCA 不扫描任意附近 Eagle。没有可接受证据时，解锁、在场与品质保持未知；离开 Safari 或换世界即重置。`PetSkinTracker` 另行读取 Pets 菜单收到的 `petInfo`：只有受支持 tier 才参与经验曲线，UUID 用于精确实例存储，未知 UUID 的 Precursor Drone 不会读取或写入类型级配件状态。三种 Drone Mod 离线打包。换世界还会同时清理 Tab、宠物、Hunting、天气、钓鱼、Deployable、Dungeon 发布、PartyInfo 与 membership epoch 的运行时状态，但不丢弃用户设置或 Profile 记忆。
+`SafariEagleTracker` 只保存本次会话证据，当前只接入单个 Safari Essence Shop 物品或本机 Safari Widget。纯实体辅助函数在调用方没有独立证明本机归属时会拒绝，因此 QCA 不扫描任意附近 Eagle。没有可接受证据时，解锁、在场与品质保持未知；离开 Safari 或换世界即重置。`PetSkinTracker` 另行读取 Pets 菜单收到的 `petInfo`：只有受支持 tier 才参与经验曲线，UUID 用于精确实例存储，未知 UUID 的 Precursor Drone 不会读取或写入类型级配件状态。三种 Drone Mod 离线打包。换世界时清理 Tab、Hunting、天气、钓鱼、Deployable、Dungeon 发布、PartyInfo 与队伍成员的追踪状态。[当前宠物 HUD](#10-pet-hud) 在同一档案内转场时可保留已确认的出战宠物。
 
 ## 2. 设置、语言与 HUD
 
@@ -95,7 +97,7 @@ Feesh 使用 Kotlin 委托设置，而不是可直接修改的公开字段。适
 
 - Minecraft 本地键盘/鼠标输入事件与有限输入 Mixin。
 - `HudElementRegistry` 提交屏幕 HUD。
-- Minecraft 26.1.2 与 26.2 的 `GuiGraphicsExtractor` 绘制文字、物品、面板和贴图；版本差异隔离在 `MinecraftClientCompat` 中。
+- Minecraft 26.2 与 26.3 的 `GuiGraphicsExtractor` 绘制文字、物品、面板和贴图；版本差异隔离在 `MinecraftClientCompat` 中。
 - 本地 `qcloudy_addition.json` 保存配置。
 - 内置 `en_us.json`、`zh_cn.json` 翻译 QCA 自有文字。
 
@@ -356,13 +358,19 @@ Feesh 使用 Kotlin 委托设置，而不是可直接修改的公开字段。适
 
 `PetTracker` 维护身份、等级、经验、权威品质与可选实例 UUID；`PetSkinTracker` 只从收到的 Pets 菜单 `petInfo` 解析 tier/UUID，并确认匹配的 Profile/皮肤/配件，不复用完整无关 ItemStack。`PetHeadResources` 构造普通 player head 且不添加合成 `petInfo`；精确和最长皮肤家族前缀匹配动态帧。`PetLeveling` 只对受支持 tier 使用经验曲线，SPECIAL/VERY_SPECIAL Phoenix 保持未知而不会把共同的红色误当 Common；Golden/Jade/Rose Dragon 继续使用 200 级曲线。存在 UUID 时按具体实例保存，未知 UUID 的 Precursor Drone 只保留本次会话。离线配件表共 90 项，包括 Contraband、Grungle、Mining Off Camera。
 
+### 地牢转场与重连
+
+`PetTracker` 在同一档案内进入地牢时保留出战宠物。在等待 SkyBlock 确认的过程中，最近一条符合条件的宠物变更消息最多保留 15 秒。实时 Tab、服务器提示或已打开的 Pets 菜单中明确的出战记录优先于恢复的缓存。
+
+`PetDungeonRejoinCache` 只保留一条本地记录。恢复时须已确认 SkyBlock 模式为 `dungeon`，账号 UUID、实例 ID 和服务器环境一致，且记录未满 10 分钟。已知档案不一致或位于 Dungeon Hub 时不会恢复。只有实时状态能刷新记录，断线时会在重置前保存当前实时状态。HUD 将恢复的记录标为**「宠物（重连缓存）」**。明确收回宠物后清除出战记录。
+
 ### 效果
 
 清晰3D头颅、品质色 `[Lvl N] Pet Name`、当前等级经验/百分比、可选至满级经验、皮肤名、溢出等级，以及“图标+名字/仅图标/仅名字”的宠物用品。大数保留一位并用 `k/m/b/t`；没有省略号。满级只隐藏多余至满级行，不隐藏配件。
 
 ### 默认/对外
 
-全部信息行开启，配件默认图标+名字；纯读取与渲染；运行时不下载材质/API，不依赖Firmament。
+HUD 和信息行默认开启，配件默认显示图标和名称。恢复只使用本地数据，不会打开 Pets 菜单、切换宠物或下载贴图。Firmament 为可选项。
 
 ## 11. Chat Peek
 
@@ -431,6 +439,7 @@ Feesh 使用 Kotlin 委托设置，而不是可直接修改的公开字段。适
 
 - `config/qcloudy_addition.json`：语言、功能开关、默认关闭的 Dungeon 入队总开关与 14 份 F1–F7/M1–M7 独立规则、HUD外观/位置/缩放、宠物确认信息、Hunting资源/Chapter/Benefactor/Safari Belt状态、已确认Fairy Soul，以及 Shard Planner 设置/速率/图节点。旧 `autumecloudyaddition.json` 只用于迁移。Schema 30 会建立规则格式 1，全部规则均关闭且没有 Entrance 条目。
 - `config/qcloudy_addition_shard_warehouse.json`：玩家实际打开的 Hunting Box 页面中观察到的按本地 Profile Shard 数量与最后观察时间；不包含隐藏背包或服务器拉取数据。
+- `config/qcloudy-pet-rejoin.json` 在本地记录账号 UUID、地牢实例、是否为 Alpha 服务器、已知档案、宠物快照与观察时间。过期记录不用于恢复。
 - 配置先写临时文件，再尽可能原子替换。
 
 QCA不会在磁盘保存密码、Token、Hypixel API Key、聊天历史、远程账号数据或重连地址。

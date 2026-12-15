@@ -4,7 +4,7 @@
 
 QCloudy_Addition 将地图、按内容显示的 HUD、钓鱼与狩猎提示、宠物信息、Century Cake 计时、Deployable 消失提醒，以及完整离线 Attribute Shard 指南与规划器整合进一个按功能分类的界面。
 
-> **0.3.12 Release 已支持 Minecraft 26.3。** 必须下载与 Minecraft 版本完全一致的 JAR；Minecraft 26.3 需要 Java 25、Fabric Loader 0.20.1+ 与 Fabric API 0.166.2+26.3 或更高兼容版本。
+> **0.3.13 Release** 面向 Minecraft 26.2 和 26.3。请按当前 Minecraft 版本选择安装包，并核对[依赖要求](#安装)。
 
 ## 实验性统一编辑器
 
@@ -14,7 +14,13 @@ QCloudy_Addition 将地图、按内容显示的 HUD、钓鱼与狩猎提示、�
 
 ## 主要功能
 
-Release 0.3.12 汇总 Release 0.3.9 之后完成的变化，包括 SkyBlock 0.27.2 兼容、Dungeon 新成员卡片与可选入队规则、QCloudy 托管的 Shard 价格和聊天频道切换。
+### 相比 0.3.12 的更新
+
+- **「Slayer → 狼 Slayer → Wolf Slayer辅助」** 会给本人可见的 Boss 加上青色高亮。Sven T5 P1 预判目标时只加轮廓，在 P1、P2 确认附身后才给目标着色。蜘蛛腰带（The Primordial）每次触发结茧后都会重新核验 Boss 归属。可用 `/qcawolf status` 查看本地诊断。
+- 新配置默认关闭狼 Slayer 辅助。若旧 Alpha 中任一高亮已生效，升级后会开启整项辅助，包括附身判断。旧总开关已关闭或只开过 HUD 的配置保持关闭。
+- **「物品与菜单 → 宠物 → 当前宠物 HUD」** 在地牢转场时保留出战宠物。同一账号重回同一局地牢时，可自动恢复最近 10 分钟内的本地记录，无需打开 Pets 菜单。HUD 显示**「宠物（重连缓存）」**，直到收到实时更新或记录过期。
+
+> **使用隐身 Boss 的位置判断附身有服规风险。** 使用 Gyrokinetic Wand 聚怪可能导致预判不准确。上述变化尚未在 Hypixel 正式服验证。
 
 ### Attribute Shard Lab
 
@@ -61,13 +67,12 @@ Release 0.3.12 汇总 Release 0.3.9 之后完成的变化，包括 SkyBlock 0.27
 
 ## 安装
 
-| Minecraft | 必需 Fabric API | 可运行文件 |
-|---|---|---|
-| 26.1.2 | 0.155.2+26.1.2 或更高兼容版本 | `QCloudy_Addition-0.3.12+26.1.2-Release.jar` |
-| 26.2 | 0.154.2+26.2 或更高兼容版本 | `QCloudy_Addition-0.3.12+26.2-Release.jar` |
-| 26.3 | 0.166.2+26.3 或更新的兼容版本 | `QCloudy_Addition-0.3.12+26.3-Release.jar` |
+| Minecraft | Fabric Loader 最低版本 | Fabric API 最低版本 | 安装 JAR |
+| --- | --- | --- | --- |
+| 26.2 | 0.19.3 | 0.154.2+26.2 | `QCloudy_Addition-0.3.13+26.2-Release.jar` |
+| 26.3 | 0.20.1 | 0.166.2+26.3 | `QCloudy_Addition-0.3.13+26.3-Release.jar` |
 
-Minecraft 26.3 需要 Fabric Loader 0.20.1+，早期目标需要 0.19.3+。均需要 Java 25。Mod Menu 可选。实例 `mods` 文件夹中只放一个可运行 JAR；不要把 `-sources.jar` 当成模组安装。
+两个版本均需要 Java 25，Mod Menu 可选。用匹配当前 Minecraft 版本的安装 JAR 替换 `mods` 中的旧版 QCA。每个实例只保留一个版本，`-sources.jar` 仅供查看源码，请放在 `mods` 之外。
 
 使用 `O`、Mod Menu、`/qca` 或 `/qc` 打开 QCA。`/qca`、`/qc`、`/qshard`、`/cake` 与 `/centurycakeeffect` 都是本地客户端命令。
 

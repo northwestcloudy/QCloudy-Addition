@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.3.13] - 2026-12-15
+
+Release for Minecraft 26.2 and 26.3 on Fabric. Install only the playable JAR for your game version.
+
+- **Wolf Slayer Helper** is under **SLAYER** and defaults to off. One switch highlights your visible boss and possessed wolves in Sven T5 P1 and P2. P1 previews a likely target with an outline. A confirmed host receives a cyan tint. P2 handles position, invisibility and health updates arriving in different orders.
+- **The Primordial** can bring a boss back repeatedly. After a confirmed cocoon message, the helper clears the old highlight and checks ownership again, even if the next encounter skips the kill requirement. Use `/qcawolf status` to inspect the current stage.
+- **Dungeon Pet HUD** keeps the equipped pet across transfers. Rejoining the same run with the same account can restore the last confirmed pet for up to ten minutes, including after restarting. Fresh server information takes priority. You can keep the Pets menu closed.
+
+**Before enabling Wolf Slayer Helper**, be aware that it uses the invisible boss's position to identify a visible wolf. This may violate server rules. Grouping wolves with Gyro can lead to incorrect predictions. If either highlight was active in a development build, the combined helper stays on after the upgrade. A disabled master switch or a HUD-only configuration stays off.
+
 ## [0.3.13-alpha17] - 2026-12-15
 
 - Pause the bundled End resource pack and restore Minecraft's usual block model loading. Wolf Slayer settings, possession highlights and recovery after repeated cocoons are unchanged.

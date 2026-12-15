@@ -1,15 +1,20 @@
 # QCloudy_Addition
 
-QCloudy_Addition 是纯客户端 Fabric 模组，专注于更清晰的 SkyBlock 地图、简洁的目标 HUD、被动视觉辅助、宠物信息、背包质量优化和可选组队/聊天工具。模组以英文为默认界面，并保留 Hypixel 发来的原始名称。**0.3.12 Release** 支持 Minecraft 26.1.2、26.2 和 26.3，包含计分板天气图标修复和可选 F7/M7 终端中键点击。
+QCloudy_Addition 是纯客户端 Fabric 模组，专注于更清晰的 SkyBlock 地图、简洁的目标 HUD、被动视觉辅助、宠物信息、背包质量优化和可选组队/聊天工具。模组以英文为默认界面，并保留 Hypixel 发来的原始名称。**0.3.13 Release** 面向 Minecraft 26.2 和 26.3。
 
-在**开发版 `0.3.13-alpha17+26.3`** 中，左栏的**「Slayer → Wolf Slayer辅助」**统一控制本人 Boss 青色高亮、Sven T5 P1 预判及 P1、P2 附身高亮，新配置默认关闭。蜘蛛腰带（The Primordial）连续触发结茧时，辅助会在每次复活后重新确认本人 Boss。原先只启用 Boss 高亮的玩家升级后也会启用附身判断。使用隐身 Boss 的位置判断可见目标有服规风险，使用 Gyro 聚怪可能导致预判不准确。见[狼 Slayer 说明](docs/FEATURES_zh_CN.md#狼-slayer--263-alpha)。
+## 相比 0.3.12 的更新
+
+- [Wolf Slayer辅助](docs/FEATURES_zh_CN.md#狼-slayer) 高亮本人可见的 Boss，预判 Sven T5 P1 的目标，并标记 P1、P2 已确认的附身狼。蜘蛛腰带（The Primordial）每次触发结茧后，QCA 都会重新确认 Boss 归属。开关位于**「Slayer → 狼 Slayer → Wolf Slayer辅助」**，新配置默认关闭。若旧 Alpha 中任一高亮已生效，升级后会开启整项辅助，包括附身判断。
+- [当前宠物 HUD](docs/FEATURES_zh_CN.md#71-当前宠物-hud) 在地牢转场时保留出战宠物。同一账号重回同一局地牢时，可自动恢复最近 10 分钟内的本地记录，无需打开 Pets 菜单。
+
+**使用隐身 Boss 的位置判断附身有服规风险。** 使用 Gyro 聚怪可能导致预判不准确。上述功能尚未在 Hypixel 正式服验证。
 
 ## 快速入口
 
 - [功能总览](docs/FEATURES_zh_CN.md)
 - [实现与数据流](docs/IMPLEMENTATION_zh_CN.md)
 - [Modrinth 中文简介](docs/MODRINTH_DESCRIPTION_zh_CN.md)
-- [更新日志（Release 0.3.12；下方保留开发历史）](CHANGELOG_zh_CN.md)
+- [Release 0.3.13 及历史版本更新日志](CHANGELOG_zh_CN.md)
 - [版本与产物命名规则](docs/VERSIONING_zh_CN.md)
 - [验收与验证](docs/VALIDATION_zh_CN.md)
 - [合规说明](docs/COMPLIANCE_zh_CN.md)
@@ -137,13 +142,18 @@ Quick View 只连接固定的 `https://api.qcloudy.net`；模组不包含也不�
 
 ## 安装
 
-1. Minecraft 26.3 需要 Java 25、Fabric Loader 0.20.1+ 与 Fabric API 0.166.2+26.3 或更新的兼容版本。26.1.2 与 26.2 使用各自的 JAR 和 Fabric API（分别为 0.155.2+26.1.2、0.154.2+26.2），Fabric Loader 至少为 0.19.3。
-2. 将与游戏版本一致的安装 JAR 放进 `mods`，替换旧版 QCA。Minecraft 26.3 的文件名为 `QCloudy_Addition-0.3.12+26.3-Release.jar`。`-sources.jar` 只用于查看源码，Mod Menu 为可选。
-3. 启动游戏后按 `O` 或输入任一本地设置命令进行配置。
+| Minecraft | Fabric Loader 最低版本 | Fabric API 最低版本 | 安装 JAR |
+| --- | --- | --- | --- |
+| 26.2 | 0.19.3 | 0.154.2+26.2 | `QCloudy_Addition-0.3.13+26.2-Release.jar` |
+| 26.3 | 0.20.1 | 0.166.2+26.3 | `QCloudy_Addition-0.3.13+26.3-Release.jar` |
+
+两个版本均需要 Java 25，Mod Menu 可选。用匹配当前 Minecraft 版本的安装 JAR 替换 `mods` 中的旧版 QCA。每个实例只保留一个版本，`-sources.jar` 仅供查看源码，请放在 `mods` 之外。进入游戏后按 `O`，或输入 `/qca`、`/qc` 打开设置。
 
 ## 从源码构建
 
-安装 JDK 25 后运行 `bash tools/build_all_versions.sh`。脚本会按 `gradle.properties` 中选择的通道构建：Alpha 会测试并生成 Minecraft 26.1.2 的可运行 JAR 与 Sources JAR；Beta 与 Release 会构建全部受支持的 Minecraft 版本，并将文件存放在 `release/`。只构建 26.3 时传入参数 `26.3`。项目已包含固定为 Gradle 9.6.1 的 Wrapper 与 Fabric Loom 1.17.17；五个功能参考模组仍是可选项，不是构建或运行依赖。QCA 打包 Hypixel 官方 Mod API Fabric 运行库，用 Hello/Location 判断会话/地点，并在需要判断 Dungeon 自动操作时获取新鲜 PartyInfo 成员 UUID 与角色。宠物 Profile 元数据、Shard 配方、Wiki 摘要、图标与速率基线会离线生成并写入 QCA 资源；Dungeon 新成员审核与 Shard Planner 的明确价格加载使用上文披露的有界 `https://api.qcloudy.net` 路径，独立的 Release 更新检查使用固定 QCloudy 官网地址。QCA 不需要 Firmament。
+安装 JDK 25 后运行 `bash tools/build_all_versions.sh`。脚本读取 `gradle.properties` 中的通道。默认情况下，Alpha 只测试和构建 Minecraft 26.3，Beta 与 Release 分别测试和构建 26.2、26.3。每个目标都会在 `release/` 生成一份安装 JAR 和一份源码 JAR。单独构建某一版时，运行 `bash tools/build_all_versions.sh 26.3` 或将参数换成 `26.2`。
+
+项目已包含固定为 Gradle 9.6.1 的 Wrapper 与 Fabric Loom 1.17.17；五个功能参考模组仍是可选项，不是构建或运行依赖。QCA 打包 Hypixel 官方 Mod API Fabric 运行库，用 Hello/Location 判断会话/地点，并在需要判断 Dungeon 自动操作时获取新鲜 PartyInfo 成员 UUID 与角色。宠物 Profile 元数据、Shard 配方、Wiki 摘要、图标与速率基线会离线生成并写入 QCA 资源；Dungeon 新成员审核与 Shard Planner 的明确价格加载使用上文披露的有界 `https://api.qcloudy.net` 路径，独立的 Release 更新检查使用固定 QCloudy 官网地址。QCA 不需要 Firmament。
 
 ## 安全边界
 
@@ -157,9 +167,9 @@ Hypixel 明确说明所有模组均由玩家自行承担使用风险，未明确
 
 Modrinth 中文发布描述：[docs/MODRINTH_DESCRIPTION_zh_CN.md](docs/MODRINTH_DESCRIPTION_zh_CN.md)
 
-当前 Release 0.3.12 变化：[CHANGELOG_zh_CN.md](CHANGELOG_zh_CN.md)
+[Release 0.3.13 更新内容](CHANGELOG_zh_CN.md)
 
-发布检查清单：[docs/PUBLISHING_CHECKLIST_zh_CN.md](docs/PUBLISHING_CHECKLIST_zh_CN.md)
+[历史发布检查清单（Release 0.3.9）](docs/PUBLISHING_CHECKLIST_zh_CN.md)
 
 更新日志：[CHANGELOG_zh_CN.md](CHANGELOG_zh_CN.md)
 

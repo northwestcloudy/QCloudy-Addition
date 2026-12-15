@@ -1,3 +1,27 @@
+# QCloudy Addition 0.3.13 正式版 · 2026-12-15
+
+两个 Fabric 客户端版本分别在干净的目录中使用 Java 25、Gradle 9.6.1 和 Loom 1.17.17 构建。
+
+| Minecraft | Fabric Loader | Fabric API | 自动化测试 | 隔离客户端场景 |
+| --- | --- | --- | --- | --- |
+| 26.2 | 0.19.3 | 0.154.2+26.2 | 684 项通过 | 27 组通过 |
+| 26.3 | 0.20.1 | 0.166.2+26.3 | 684 项通过 | 27 组通过 |
+
+- 每版运行 89 个测试类，0 失败、0 错误、0 跳过。覆盖地牢宠物转场与重连缓存、天气图标、终端点击和狼 Slayer。
+- 各组客户端均核对了最终安装 JAR 的 SHA-256。加速与实时结茧各覆盖 11 只 Boss，P1、P2 选中目标与 Alpha 17 一致。三个模拟地点各检查 1,288 个方块状态。未内置末地材质包。
+- 26.2 的测试工具已按该版本的十参数模型提交方法修正。首批使用虚构身份启动时收到认证错误，限制测试客户端的外部域名解析和代理后已重跑相关场景。表中只计最终结果。尚未在 Hypixel 正式服或多模组组合中实测。
+- 两个正式包的稳定更新基线均为 3。使用本地清单与 9 个实际 JAR 检查更新逻辑，适配的旧构建可识别安装包，新版自身、不支持的版本和 Alpha 不提示。线上清单未改动。
+- 四个 JAR 均通过 JDK 归档验证、CRC、重复路径、版本元数据、语言和资源检查。每版均核对 324 个 Shard 的目录与图标资源、17 个客户端 Mixin 注册和版本专属源码。原有 Hypixel Mod API 依赖版本格式警告未影响构建。
+
+| 文件 | 字节数 | SHA-256 |
+| --- | ---: | --- |
+| `QCloudy_Addition-0.3.13+26.2-Release.jar` | 4,207,474 | `f662d16a9b8482d08dc990be66b67f96b35c6218c3347f8aeefef20a9f4431fd` |
+| `QCloudy_Addition-0.3.13+26.2-Release-sources.jar` | 3,293,279 | `f0106dd9fbd555685cfcba5e04dccf5adc3e877c1d840cc67dc6a3685b7d7fb4` |
+| `QCloudy_Addition-0.3.13+26.3-Release.jar` | 4,207,720 | `3cd8b2cb9ee32bd5b1385099848b7dafe48df452ffffa04cc20bbd08aa48a2a8` |
+| `QCloudy_Addition-0.3.13+26.3-Release-sources.jar` | 3,293,339 | `141bd4a2d73afbeff7903c245876981724c55cb271904c379cf0aafb5c789850` |
+
+---
+
 # QCloudy_Addition 0.3.12 Release · Minecraft 26.3 验证
 
 2026-11-27。以 Java 25 构建 Minecraft 26.3 Release，Fabric Loader 0.20.1、Fabric API 0.166.2+26.3。

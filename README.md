@@ -1,15 +1,20 @@
 # QCloudy_Addition
 
-QCloudy_Addition is a client-only Fabric mod focused on readable SkyBlock maps, compact objective HUDs, client-side visual helpers, pet information, inventory quality-of-life tools, and opt-in party/chat utilities. The mod is bilingual, English-first, and keeps Hypixel-provided names in their original form. Release **0.3.12** supports Minecraft 26.1.2, 26.2 and 26.3 and includes the scoreboard weather-icon repair and opt-in F7/M7 Terminal Middle Click.
+QCloudy_Addition is a client-only Fabric mod focused on readable SkyBlock maps, compact objective HUDs, client-side visual helpers, pet information, inventory quality-of-life tools, and opt-in party/chat utilities. The mod is bilingual, English-first, and keeps Hypixel-provided names in their original form. **Release 0.3.13** targets Minecraft 26.2 and 26.3.
 
-In **development build `0.3.13-alpha17+26.3`**, **SLAYER → Wolf Slayer Helper** combines your cyan boss highlight, Sven T5 P1 preview and possession highlights in P1 and P2. It defaults to off for new configurations. Each time The Primordial cocoons your boss, the helper checks ownership again when the boss respawns. If you had only the boss highlight active, upgrading also enables possession checks. Using the invisible boss’s position to identify a visible host may violate server rules. Grouping wolves with Gyro can cause incorrect predictions. [Wolf Slayer details](docs/FEATURES.md#wolf-slayer--263-alpha).
+## Changes since 0.3.12
+
+- [Wolf Slayer Helper](docs/FEATURES.md#wolf-slayer) highlights your visible boss, previews Sven T5 P1 targets and marks the confirmed host in P1 and P2. After each cocoon from The Primordial, QCA checks ownership again. Find the switch under **SLAYER → Wolf Slayer → Wolf Slayer Helper**. It defaults to off. Upgrading from an Alpha with either highlight active enables the full helper, including possession checks.
+- The [Equipped Pet HUD](docs/FEATURES.md#71-equipped-pet-hud) keeps your pet visible during Dungeon transfers. Rejoining the same run on the same account can restore the last confirmed pet from a local record less than 10 minutes old. You can leave the Pets menu closed.
+
+**Using the invisible boss’s position to identify a visible host may violate server rules.** Grouping wolves with Gyro can make predictions unreliable. These features have not been verified on a live Hypixel server.
 
 ## Quick links
 
 - [Feature list](docs/FEATURES.md)
 - [Implementation notes](docs/IMPLEMENTATION.md)
 - [Modrinth description](docs/MODRINTH_DESCRIPTION.md)
-- [Changelog (Release 0.3.12; earlier history below)](CHANGELOG.md)
+- [Changelog for Release 0.3.13 and earlier versions](CHANGELOG.md)
 - [Version and artifact naming](docs/VERSIONING.md)
 - [Validation](docs/VALIDATION.md)
 - [Compliance](docs/COMPLIANCE.md)
@@ -143,13 +148,18 @@ This is an active replacement container input sent to the server, not a display-
 
 ## Installation
 
-1. Minecraft 26.3 requires Java 25, Fabric Loader 0.20.1+ and Fabric API 0.166.2+26.3 or a newer compatible build. For 26.1.2 and 26.2, use Fabric Loader 0.19.3+ and their respective Fabric API versions (0.155.2+26.1.2 and 0.154.2+26.2).
-2. Replace the old QCA JAR in `mods` with the playable file for your exact game version. The Minecraft 26.3 file is `QCloudy_Addition-0.3.12+26.3-Release.jar`. The Sources JAR is for browsing source code. Mod Menu is optional.
-3. Start the game and press `O` or type one of the local settings commands to configure the mod.
+| Minecraft | Minimum Fabric Loader | Minimum Fabric API | Playable JAR |
+| --- | --- | --- | --- |
+| 26.2 | 0.19.3 | 0.154.2+26.2 | `QCloudy_Addition-0.3.13+26.2-Release.jar` |
+| 26.3 | 0.20.1 | 0.166.2+26.3 | `QCloudy_Addition-0.3.13+26.3-Release.jar` |
+
+Both builds require Java 25. Mod Menu is optional. Replace the old QCA JAR in `mods` with the playable JAR for your Minecraft version. Keep the `-sources.jar` outside `mods`. Open settings with `O`, `/qca` or `/qc`.
 
 ## Building from source
 
-Install JDK 25 and run `bash tools/build_all_versions.sh`. The script builds the channel selected in `gradle.properties`: Alpha builds test and produce the Minecraft 26.1.2 playable and Sources JARs, while Beta and Release builds produce all supported Minecraft targets in `release/`. Pass `26.3` as the sole argument to build only that target. The repository includes its own pinned Gradle 9.6.1 Wrapper and Fabric Loom 1.17.17 configuration. The five inspected feature-provider mods remain optional and are not build or runtime dependencies; QCA bundles the official Hypixel Mod API Fabric runtime for Hello/Location session authority and fresh PartyInfo membership/role checks. Pet profile metadata, Shard recipes, Wiki-derived summaries, icons, and rate baselines are generated offline and committed into QCA resources. Dungeon newcomer checks and explicit Shard Planner price loads use the bounded `https://api.qcloudy.net` routes disclosed above; the separate Release-only manifest check uses the fixed QCloudy website URL. QCA runs without Firmament.
+Install JDK 25 and run `bash tools/build_all_versions.sh`. The script reads the channel from `gradle.properties`. By default it tests and builds Minecraft 26.3 for Alpha, or both 26.2 and 26.3 for Beta and Release. Each target produces a playable JAR and a source JAR in `release/`. To build a single target, run `bash tools/build_all_versions.sh 26.3` or replace `26.3` with `26.2`.
+
+The repository includes its own pinned Gradle 9.6.1 Wrapper and Fabric Loom 1.17.17 configuration. The five inspected feature-provider mods remain optional and are not build or runtime dependencies; QCA bundles the official Hypixel Mod API Fabric runtime for Hello/Location session authority and fresh PartyInfo membership/role checks. Pet profile metadata, Shard recipes, Wiki-derived summaries, icons, and rate baselines are generated offline and committed into QCA resources. Dungeon newcomer checks and explicit Shard Planner price loads use the bounded `https://api.qcloudy.net` routes disclosed above; the separate Release-only manifest check uses the fixed QCloudy website URL. QCA runs without Firmament.
 
 ## Safety boundary
 
@@ -165,9 +175,9 @@ Implementation and data flow: [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md)
 
 Modrinth-ready description: [docs/MODRINTH_DESCRIPTION.md](docs/MODRINTH_DESCRIPTION.md)
 
-Current Release 0.3.12 changes: [CHANGELOG.md](CHANGELOG.md)
+[Changes in Release 0.3.13](CHANGELOG.md)
 
-Publication checklist: [docs/PUBLISHING_CHECKLIST.md](docs/PUBLISHING_CHECKLIST.md)
+[Historical publishing checklist for Release 0.3.9](docs/PUBLISHING_CHECKLIST.md)
 
 Changelog: [CHANGELOG.md](CHANGELOG.md)
 
