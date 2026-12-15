@@ -679,6 +679,7 @@ public final class ConfigScreen extends Screen {
 
     enum FeatureGroup {
         HUD(Category.GENERAL, "config.group.hud"),
+        PLAYER_VISUALS(Category.GENERAL, "config.group.player_visuals"),
         INTEGRATIONS(Category.GENERAL, "config.group.integrations"),
         CONNECTION(Category.GENERAL, "config.group.connection"),
         CHAT_UI(Category.GENERAL, "config.group.chat_ui"),
@@ -716,6 +717,8 @@ public final class ConfigScreen extends Screen {
     enum Feature {
         HUD_ANIMATIONS(FeatureGroup.HUD, "config.setting.animations", "config.desc.animations"),
         SHOW_OWN_NAME_TAG(FeatureGroup.HUD, "config.show_own_name_tag", "config.desc.show_own_name_tag"),
+        PLAYER_PROPORTIONS(FeatureGroup.PLAYER_VISUALS, "config.player_proportions", "config.desc.player_proportions"),
+        FIRST_PERSON_VIEW(FeatureGroup.PLAYER_VISUALS, "config.first_person_view", "config.desc.first_person_view"),
         HUNTING_ALERT_SOUND(FeatureGroup.HUD, "config.hunting.alert_sound", "config.desc.hunting.alert_sound"),
         UNIFIED_SETTINGS_EDITOR(FeatureGroup.INTEGRATIONS, "config.integration.settings_editor",
                 "config.desc.integration.settings_editor"),
@@ -805,6 +808,8 @@ public final class ConfigScreen extends Screen {
             return switch (this) {
                 case HUD_ANIMATIONS -> config.hudStyle.animations;
                 case SHOW_OWN_NAME_TAG -> config.hudStyle.showOwnNameTag;
+                case PLAYER_PROPORTIONS -> config.playerVisuals.modelEnabled;
+                case FIRST_PERSON_VIEW -> config.playerVisuals.viewEnabled;
                 case MANUAL_RECONNECT -> config.manualReconnectButton;
                 case PARTY_AUTO_ACCEPT -> config.chat.partyAutoAccept;
                 case CHAT_CHANNEL_SWITCHER -> config.chat.chatChannelSwitcher;
@@ -868,6 +873,8 @@ public final class ConfigScreen extends Screen {
             switch (this) {
                 case HUD_ANIMATIONS -> config.hudStyle.animations = !config.hudStyle.animations;
                 case SHOW_OWN_NAME_TAG -> config.hudStyle.showOwnNameTag = !config.hudStyle.showOwnNameTag;
+                case PLAYER_PROPORTIONS -> config.playerVisuals.modelEnabled = !config.playerVisuals.modelEnabled;
+                case FIRST_PERSON_VIEW -> config.playerVisuals.viewEnabled = !config.playerVisuals.viewEnabled;
                 case MANUAL_RECONNECT -> config.manualReconnectButton = !config.manualReconnectButton;
                 case PARTY_AUTO_ACCEPT -> config.chat.partyAutoAccept = !config.chat.partyAutoAccept;
                 case CHAT_CHANNEL_SWITCHER -> config.chat.chatChannelSwitcher =
@@ -959,7 +966,8 @@ public final class ConfigScreen extends Screen {
                 case SPIRIT_MASK_COOLDOWN_HUD -> ModConfig.HudType.SPIRIT_MASK_COOLDOWN;
                 case BONZO_MASK_COOLDOWN_HUD -> ModConfig.HudType.BONZO_MASK_COOLDOWN;
                 case PHOENIX_COOLDOWN_HUD -> ModConfig.HudType.PHOENIX_COOLDOWN;
-                case HUD_ANIMATIONS, SHOW_OWN_NAME_TAG, HUNTING_ALERT_SOUND, UNIFIED_SETTINGS_EDITOR, UNIFIED_HUD_EDITOR,
+                case HUD_ANIMATIONS, SHOW_OWN_NAME_TAG, PLAYER_PROPORTIONS, FIRST_PERSON_VIEW,
+                        HUNTING_ALERT_SOUND, UNIFIED_SETTINGS_EDITOR, UNIFIED_HUD_EDITOR,
                         MANUAL_RECONNECT, CHAT_CHANNEL_SWITCHER, PARTY_AUTO_ACCEPT, DIRECT_MESSAGE_PARTY_REQUEST,
                         QUICK_PRIVATE_PARTY_REQUEST, FAST_PARTY_COMMANDS, PARTY_COMMANDS, MIDDLE_CLICK_LD,
                         DUNGEON_QUICK_VIEW, TERMINAL_MIDDLE_CLICK,

@@ -2,6 +2,15 @@
 
 **Release 0.3.13** targets Minecraft 26.2 and 26.3. See the [installation table](../README.md#installation) for the Java, Fabric Loader and Fabric API requirements.
 
+## Player Appearance
+
+Open **General → Player Appearance**. **Player Proportions** and **First-Person View** are independent and off by default. Right-click either card for its settings.
+
+- **Player Proportions** scales the head and body from 5% to 100%. The default target is your own player. Other players, armor and held items have separate settings. An eligible name tag follows the rendered model, including your own when **General → HUD → Show Own Name Tag** is enabled.
+- **First-Person View** adjusts how each hand and its items appear, including size (1% to 100%), position and rotation. Maps bypass these transforms. The two-hand option applies to a main-hand map with an empty offhand. Empty-hand hiding has an optional key binding under **Controls**.
+
+Player Appearance works on the client and leaves physical reach, collision and camera position unchanged.
+
 ## Wolf Slayer
 
 Open **SLAYER → Wolf Slayer → Wolf Slayer Helper** in the left sidebar. One switch controls all three highlights. New configurations start with the helper off. There is no separate Wolf Slayer HUD or layout entry.

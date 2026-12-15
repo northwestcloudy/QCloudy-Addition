@@ -2056,7 +2056,7 @@ final class UnifiedModIntegration {
         }
     }
 
-    private interface ValueAccess {
+    interface ValueAccess {
         @Nullable Object get() throws ReflectiveOperationException;
         void set(@Nullable Object value) throws ReflectiveOperationException;
     }

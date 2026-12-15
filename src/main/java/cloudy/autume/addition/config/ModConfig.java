@@ -36,6 +36,7 @@ public final class ModConfig {
     public Integrations integrations = new Integrations();
     public Keybinds keybinds = new Keybinds();
     public HudStyle hudStyle = new HudStyle();
+    public PlayerVisualSettings playerVisuals = new PlayerVisualSettings();
 
     public void normalize() {
         if (!"en_us".equals(language) && !"zh_cn".equals(language)) language = "en_us";
@@ -55,6 +56,8 @@ public final class ModConfig {
         if (integrations == null) integrations = new Integrations();
         if (keybinds == null) keybinds = new Keybinds();
         if (hudStyle == null) hudStyle = new HudStyle();
+        if (playerVisuals == null) playerVisuals = new PlayerVisualSettings();
+        playerVisuals.normalize();
         hudStyle.ensurePanels();
         if (configVersion < 2) {
             hudStyle.copyLegacyAppearanceToPanels();

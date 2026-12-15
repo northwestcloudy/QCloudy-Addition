@@ -152,6 +152,7 @@ jar {
         rename 'LICENSE', licenseArchiveName
     }
     from('THIRD_PARTY_NOTICES.md')
+    from('LICENSES') { into('META-INF/licenses') }
 }
 
 tasks.named('sourcesJar') {
@@ -181,6 +182,7 @@ tasks.named('sourcesJar') {
         rename 'LICENSE', licenseArchiveName
     }
     from('THIRD_PARTY_NOTICES.md')
+    from('LICENSES') { into('META-INF/licenses') }
 }
 
 tasks.register('prepareRelease', Copy) {

@@ -28,6 +28,7 @@ import cloudy.autume.addition.party.GuildRosterStore;
 import cloudy.autume.addition.party.PartyAutoAcceptManager;
 import cloudy.autume.addition.party.PartyCommandEngine;
 import cloudy.autume.addition.party.PrivatePartyRequestCommands;
+import cloudy.autume.addition.render.PlayerVisuals;
 import cloudy.autume.addition.slayer.WolfSlayerClient;
 import cloudy.autume.addition.tracker.HypixelSessionTracker;
 import cloudy.autume.addition.tracker.LocationTracker;
@@ -100,6 +101,9 @@ public final class QCloudyAdditionClient implements ClientModInitializer {
             "key.qcloudy_addition.open_shard_fusion", MinecraftInputCompat.KEYBOARD,
             InputConstants.UNKNOWN.getValue(), KEY_CATEGORY));
     private static final String[] COMMAND_ALIASES = {"qca", "qc"};
+    private static final KeyMapping TOGGLE_EMPTY_HAND = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+            "key.qcloudy_addition.toggle_empty_hand", MinecraftInputCompat.KEYBOARD,
+            InputConstants.UNKNOWN.getValue(), KEY_CATEGORY));
     private int ticks;
 
     @Override
@@ -140,6 +144,14 @@ public final class QCloudyAdditionClient implements ClientModInitializer {
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (TOGGLE_EMPTY_HAND.consumeClick()) {
+                if (client.player != null && MinecraftClientCompat.screen(client) == null
+                        && PlayerVisuals.viewEnabled()) {
+                    var visuals = ConfigManager.get().playerVisuals;
+                    visuals.hideEmptyHand = !visuals.hideEmptyHand;
+                    ConfigManager.save();
+                }
+            }
             ticks++;
             IntegrationScanService.tick();
             if (ticks % 20 == 0) {

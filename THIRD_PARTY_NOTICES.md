@@ -1,6 +1,8 @@
 # Third-party notices and reference provenance
 
-QCloudy_Addition's Java implementation and visual design are original. The following open-source projects were inspected to understand Minecraft 26.1.2/26.2 APIs and resilient client-side patterns. They are not bundled as dependencies unless the table explicitly says otherwise.
+The following notices identify third-party material and implementation references. Projects are not bundled as dependencies unless explicitly noted.
+
+The Player Appearance feature preserves the MIT notices for its player rendering code and first-person transform implementation. See `LICENSES/Player-Visuals-MIT.txt` (northwestcloudymac) and `LICENSES/View-Model-MIT.txt` (I-No-oNe, [source](https://github.com/I-No-oNe/View-Model/tree/0c74b573c9239f2f6890ca24e58f03b679fb77fc)). Both notices are included in the distributed JARs.
 
 | Project | Inspected version / commit | License | Use in QCA |
 |---|---|---|---|

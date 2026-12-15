@@ -286,6 +286,11 @@ final class FeatureSettingsScreen extends Screen {
 
     private List<Setting> settings() {
         List<Setting> rows = new ArrayList<>();
+        if (feature == ConfigScreen.Feature.PLAYER_PROPORTIONS
+                || feature == ConfigScreen.Feature.FIRST_PERSON_VIEW) {
+            return PlayerVisualOptions.rows(feature, ConfigManager.get().playerVisuals)
+                    .stream().map(Setting::new).toList();
+        }
         // The death-save alert card is a plain master toggle, not a HUD. Keep a
         // defensive empty settings page so it can never fall through to the
         // generic appearance controls and mutate the map HUD style.

@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.3.14-alpha4] - 2026-12-15
+
+- Added **General → Player Appearance** with independent **Player Proportions** and **First-Person View** controls. Adjust head and body size, held item and armor scaling, and each hand's size, position and rotation.
+- Added empty-hand visibility and compacting, an optional visibility shortcut under Controls, and a one-handed or two-handed map setting.
+- Name tags follow the scaled model while retaining their original text and visibility rules.
+
 ## [0.3.14-alpha3] - 2026-12-15
 
 - Added **Show Own Name Tag**. Both third-person views can now show your name with its colors, level prefix and any health or score the server displays below it.
