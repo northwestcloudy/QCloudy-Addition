@@ -42,6 +42,8 @@ final class UnifiedModIntegrationTest {
                     english.get(ConfigScreen.Feature.CURSOR_MEMORY));
             assertEquals("general:chat_channel_switcher",
                     english.get(ConfigScreen.Feature.CHAT_CHANNEL_SWITCHER));
+            assertEquals("general:middle_click_ld",
+                    english.get(ConfigScreen.Feature.MIDDLE_CLICK_LD));
         } finally {
             ConfigManager.get().language = originalLanguage;
         }

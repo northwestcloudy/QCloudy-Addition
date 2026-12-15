@@ -733,6 +733,8 @@ public final class ConfigScreen extends Screen {
                 "config.desc.chat.fast_party_commands"),
         PARTY_COMMANDS(FeatureGroup.COMMANDS, "config.commands.party_commands",
                 "config.desc.commands.party_commands"),
+        MIDDLE_CLICK_LD(FeatureGroup.COMMANDS, "config.commands.middle_click_ld",
+                "config.desc.commands.middle_click_ld"),
         DUNGEON_QUICK_VIEW(FeatureGroup.DUNGEON_PARTY, "config.dungeon.quick_view",
                 "config.desc.dungeon.quick_view"),
         TERMINAL_MIDDLE_CLICK(FeatureGroup.DUNGEON_TERMINALS, "config.dungeon.terminal_middle_click",
@@ -808,6 +810,7 @@ public final class ConfigScreen extends Screen {
                 case QUICK_PRIVATE_PARTY_REQUEST -> config.chat.quickPrivatePartyRequest;
                 case FAST_PARTY_COMMANDS -> config.chat.fastPartyCommands;
                 case PARTY_COMMANDS -> config.chat.partyCommands;
+                case MIDDLE_CLICK_LD -> config.chat.middleClickLd;
                 case DUNGEON_QUICK_VIEW -> config.dungeons.playerQuickView;
                 case TERMINAL_MIDDLE_CLICK -> config.dungeons.terminalMiddleClick;
                 case WOLF_SLAYER_HELPER -> config.wolfSlayer.enabled;
@@ -872,6 +875,7 @@ public final class ConfigScreen extends Screen {
                         !config.chat.quickPrivatePartyRequest;
                 case FAST_PARTY_COMMANDS -> config.chat.fastPartyCommands = !config.chat.fastPartyCommands;
                 case PARTY_COMMANDS -> config.chat.partyCommands = !config.chat.partyCommands;
+                case MIDDLE_CLICK_LD -> config.chat.middleClickLd = !config.chat.middleClickLd;
                 case DUNGEON_QUICK_VIEW -> {
                     config.dungeons.playerQuickView = !config.dungeons.playerQuickView;
                     DungeonQuickViewManager.onAdmissionPolicyChanged();
@@ -954,7 +958,7 @@ public final class ConfigScreen extends Screen {
                 case PHOENIX_COOLDOWN_HUD -> ModConfig.HudType.PHOENIX_COOLDOWN;
                 case HUD_ANIMATIONS, HUNTING_ALERT_SOUND, UNIFIED_SETTINGS_EDITOR, UNIFIED_HUD_EDITOR,
                         MANUAL_RECONNECT, CHAT_CHANNEL_SWITCHER, PARTY_AUTO_ACCEPT, DIRECT_MESSAGE_PARTY_REQUEST,
-                        QUICK_PRIVATE_PARTY_REQUEST, FAST_PARTY_COMMANDS, PARTY_COMMANDS,
+                        QUICK_PRIVATE_PARTY_REQUEST, FAST_PARTY_COMMANDS, PARTY_COMMANDS, MIDDLE_CLICK_LD,
                         DUNGEON_QUICK_VIEW, TERMINAL_MIDDLE_CLICK,
                         FISHING_BITE_ALERT,
                         COLD_SAFETY, DOOMSPIRAL_READY, WARDEN_READY_ALERT,
@@ -983,7 +987,7 @@ public final class ConfigScreen extends Screen {
         boolean hasSettings() {
             if (this == HUD_ANIMATIONS || this == HUNTING_ALERT_SOUND
                     || this == MANUAL_RECONNECT || this == DEATH_SAVE_ALERTS
-                    || this == TERMINAL_MIDDLE_CLICK
+                    || this == TERMINAL_MIDDLE_CLICK || this == MIDDLE_CLICK_LD
                     || this == WOLF_SLAYER_HELPER
                     || this == DIRECT_MESSAGE_PARTY_REQUEST
                     || this == QUICK_PRIVATE_PARTY_REQUEST) return false;

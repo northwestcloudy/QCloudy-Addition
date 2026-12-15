@@ -512,6 +512,7 @@ The replacement is a standard container input sent to the server and must not be
 | Player opens the Shard Planner and its price snapshot loads | Performs one bounded asynchronous HTTPS Shard-price read from fixed `api.qcloudy.net`; no market collector is started | No Minecraft server payload; explicit user action |
 | Player types `/th` | `sendCommand("warp torrhus")` | No |
 | Player types `/helia` | `sendCommand("chapter torrhus")` | No |
+| Player presses the middle button with the shortcut enabled in confirmed SkyBlock gameplay, no menu open and no matching QCA shortcut | Call `sendCommand("ld")` once and consume the press | No |
 | Player clicks the underlined Century Cake renewal text | `sendCommand("visit northwestcloudy")` through Minecraft's `RUN_COMMAND` chat click event | No |
 | Player clicks Reconnect | One normal Minecraft server connection to the remembered in-memory target | No |
 | Player clicks an enabled Chat Channel Switcher button | `sendCommand("chat all")`, `sendCommand("chat party")`, `sendCommand("chat guild")`, optional `sendCommand("chat officer")`, or `sendCommand("chat coop")` | No; one physical click, official Hypixel authority, no pending request, and a non-current target are required |

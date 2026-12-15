@@ -931,6 +931,8 @@ public final class ModConfig {
         public boolean directMessagePartyRequest;
         /** Send a private !p request from the local double-slash helper. */
         public boolean quickPrivatePartyRequest;
+        /** Opt-in gameplay shortcut, independent of party commands and container input. */
+        public boolean middleClickLd;
 
         /** Party-chat keyword commands. The master is opt-in; child choices persist independently. */
         public boolean fastPartyCommands;

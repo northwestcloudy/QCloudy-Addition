@@ -206,6 +206,8 @@
   "config.desc.chat.fast_party_commands": "Converts supported ! commands sent in Party Chat. !warp has its own audience; every other ! command shares one audience. Self-triggering and the command whitelist are independent.",
   "config.commands.party_commands": "Party Commands",
   "config.desc.commands.party_commands": "Enables local client-side command aliases for party, dungeon, and Kuudra actions. This command family is independent from Fast Party Command.",
+  "config.commands.middle_click_ld": "Middle Click /ld",
+  "config.desc.commands.middle_click_ld": "With menus and chat closed in Hypixel SkyBlock, press the mouse wheel to run /ld once in place of Pick Block.",
   "config.item_timestamps": "Item Timestamps",
   "config.cursor_memory": "Save Cursor Position",
   "config.teleport_sounds": "AOTE/AOTV Sound Settings",

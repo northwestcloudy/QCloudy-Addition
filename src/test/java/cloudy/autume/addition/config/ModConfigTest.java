@@ -11,6 +11,24 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 final class ModConfigTest {
     @Test
+    void middleClickLdDefaultsOffOnUpgradeAndSurvivesReload() {
+        var gson = new com.google.gson.Gson();
+        ModConfig config = gson.fromJson("""
+                {"configVersion":33,"chat":{"chatPeek":false,"partyCommands":false},
+                 "dungeons":{"terminalMiddleClick":true}}
+                """, ModConfig.class);
+        config.normalize();
+        assertFalse(config.chat.middleClickLd);
+        config.chat.middleClickLd = true;
+        ModConfig restored = gson.fromJson(gson.toJson(config), ModConfig.class);
+        restored.normalize();
+        assertTrue(restored.chat.middleClickLd);
+        assertTrue(restored.dungeons.terminalMiddleClick);
+        assertFalse(restored.chat.chatPeek);
+        assertFalse(restored.chat.partyCommands);
+    }
+
+    @Test
     void terminalMiddleClickDefaultsOffAndSurvivesNormalizationAndPersistenceIndependently() {
         com.google.gson.Gson gson = new com.google.gson.Gson();
         ModConfig legacy = gson.fromJson("{\"configVersion\":32,\"dungeons\":{\"playerQuickView\":false}}",

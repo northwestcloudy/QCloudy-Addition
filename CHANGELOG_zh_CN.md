@@ -1,5 +1,9 @@
 # 更新日志
 
+## [0.3.14-alpha2] - 2026-12-15
+
+- 新增「通用 → 指令 → 中键执行 /ld」，默认关闭。在 Hypixel SkyBlock 中关闭所有菜单和聊天框后，按一次鼠标滚轮执行一次 `/ld`，长按不会连发。
+
 ## [0.3.14-alpha1] - 2026-12-15
 
 - 「地图 → 点位 → Fairy Soul 点位」新增 Hub 81 个、Golemforge 15 个和 Deep Caverns 22 个粉色信标。沿用原开关，保留 Torrhus Canyon 和 Critter Safari 的收集记录。

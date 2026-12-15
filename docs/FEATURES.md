@@ -226,6 +226,12 @@ Epic names use Minecraft's dark-purple `§5` instead of light-purple `§d`. Rari
 
 **What it does:** while the configured key/chord is physically held and no screen is open, QCA asks the vanilla chat renderer to use its foreground/focused height. Releasing the key restores normal chat immediately. The key defaults to unbound. While peeking, the wheel target defaults to chat history; the player may switch it to the normal hotbar. No message is sent, copied, opened, or modified.
 
+### 9.2 Middle Click /ld
+
+Starting with **0.3.14-alpha2+26.3**, enable **General → Commands → Middle Click /ld** to run `/ld` once in place of Pick Block. This shortcut is off by default. In Hypixel SkyBlock, close all menus and chat, return to mouse look, then press the mouse wheel. Holding, releasing or scrolling the wheel does not repeat the command.
+
+If the same button combination opens QCA settings or Shard Fusion, or activates Chat Peek, that shortcut takes priority. The F7/M7 terminal middle-click setting remains independent.
+
 ## 10. Configuration and HUD styling
 
 Press the rebindable `O` key or run `/qca` or `/qc` to open the single **Features** configuration tab. Each alias is added only if its client-command name is unoccupied. These local commands open a screen and send no chat or command content to the server. Mod Menu can open the same screen when installed. **General** is the first category and contains UI animations plus the alert master mute. Left-click toggles a card, its left blue strip indicates the enabled state, and right-click opens meaningful secondary settings. Cards and secondary pages do not repeat an enable switch. The language switch controls QCA UI text independently of the Minecraft client language.

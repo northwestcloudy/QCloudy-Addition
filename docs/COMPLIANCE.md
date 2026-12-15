@@ -48,6 +48,7 @@
 | Manual reconnect | Last normal `ConnectScreen` target and an explicit click on the disconnect-screen button | Opens a fresh vanilla connection screen | One normal server connection to that recorded target, only after the click |
 | Torrhus shortcut | Explicit local `/th` input | None | Sends exact payload `warp torrhus` |
 | Helia shortcut | Explicit local `/helia` input | None | Sends exact payload `chapter torrhus` |
+| Middle Click /ld | Player presses the mouse wheel in confirmed SkyBlock gameplay with no menu open | Off by default. Suppresses Pick Block for that press. | Dispatches `ld` once via the normal command path |
 
 ## Commands and chat
 

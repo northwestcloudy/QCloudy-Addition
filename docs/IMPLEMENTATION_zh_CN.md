@@ -489,6 +489,7 @@ Mixin 在 `mouseClicked` 调用 `slotClicked` 的边界以 `ModifyArgs` 将 `(bu
 | 玩家打开 Shard Planner 并加载价格快照 | 从固定 `api.qcloudy.net` 发出一次有界异步 Shard 价格 HTTPS 读取；不会启动市场采集器 | 无 Minecraft 服务器载荷；玩家明确触发 |
 | 玩家输入 `/th` | `sendCommand("warp torrhus")` | 否 |
 | 玩家输入 `/helia` | `sendCommand("chapter torrhus")` | 否 |
+| 已开启中键执行 /ld，玩家在已确认的 SkyBlock 游戏画面按下中键，未打开菜单且未匹配其他 QCA 快捷键 | 调用一次 `sendCommand("ld")` 并拦截本次按下事件 | 否 |
 | 玩家点击带下划线的 Century Cake 续效果文字 | 通过 Minecraft 聊天 `RUN_COMMAND` 点击事件执行 `sendCommand("visit northwestcloudy")` | 否 |
 | 玩家点击“重新连接” | 对本次内存中记录的目标发起一次普通Minecraft连接 | 否 |
 | Beta/Release 构建第一次进入世界 | 五秒后，每个客户端进程最多向固定稳定版 manifest 发送一次 HTTPS `GET`；Alpha 完全不发送 | 是；仅检查元数据，不下载或安装 |

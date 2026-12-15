@@ -131,6 +131,30 @@ final class ConfigScreenFeatureTest {
     }
 
     @Test
+    void middleClickLdHasOneIndependentCommandsSwitchAndNoHud() {
+        ModConfig config = new ModConfig();
+        var feature = ConfigScreen.Feature.MIDDLE_CLICK_LD;
+        assertEquals(ConfigScreen.Category.GENERAL, feature.category);
+        assertEquals(ConfigScreen.FeatureGroup.COMMANDS, feature.group);
+        assertFalse(feature.hasSettings());
+        assertEquals(null, feature.hudType());
+        assertFalse(feature.enabled(config));
+
+        config.chat.partyCommands = false;
+        config.dungeons.terminalMiddleClick = true;
+        feature.toggle(config);
+        assertTrue(feature.enabled(config));
+        assertTrue(config.chat.middleClickLd);
+        assertFalse(config.chat.partyCommands);
+        assertTrue(config.dungeons.terminalMiddleClick);
+        ConfigScreen.Feature.TERMINAL_MIDDLE_CLICK.toggle(config);
+        assertTrue(feature.enabled(config));
+        feature.toggle(config);
+        assertFalse(config.chat.middleClickLd);
+        assertFalse(config.dungeons.terminalMiddleClick);
+    }
+
+    @Test
     void terminalMiddleClickIsASettingsFreeIndependentDungeonToggle() {
         ModConfig config = new ModConfig();
         ConfigScreen.Feature feature = ConfigScreen.Feature.TERMINAL_MIDDLE_CLICK;

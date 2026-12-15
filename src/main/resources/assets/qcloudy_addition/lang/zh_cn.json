@@ -206,6 +206,8 @@
   "config.desc.chat.fast_party_commands": "转换组队聊天中的受支持 ! 指令。!warp 单独设置权限，其他 ! 指令统一设置权限；允许自己触发与指令白名单彼此独立。",
   "config.commands.party_commands": "组队指令",
   "config.desc.commands.party_commands": "启用本地客户端组队、地牢和 Kuudra 快捷指令；与“快速组队指令”完全独立。",
+  "config.commands.middle_click_ld": "中键执行 /ld",
+  "config.desc.commands.middle_click_ld": "在 Hypixel SkyBlock 中，关闭所有菜单和聊天框后，按下鼠标中键执行一次 /ld，取代原版选取方块。",
   "config.item_timestamps": "物品时间戳",
   "config.cursor_memory": "保存光标位置",
   "config.teleport_sounds": "AOTE/AOTV 传送声音",

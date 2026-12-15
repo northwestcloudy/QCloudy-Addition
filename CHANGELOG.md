@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.14-alpha2] - 2026-12-15
+
+- Added **Middle Click /ld** under **General → Commands**. With the shortcut enabled and all menus and chat closed in Hypixel SkyBlock, press the mouse wheel to run `/ld` once. Holding it down does not repeat the command.
+
 ## [0.3.14-alpha1] - 2026-12-15
 
 - **Fairy Soul Waypoints** now shows 81 points in the Hub, 15 in Golemforge and 22 in Deep Caverns. Enable the existing switch in **Maps → Waypoints**. Your Torrhus Canyon and Critter Safari progress carries over.

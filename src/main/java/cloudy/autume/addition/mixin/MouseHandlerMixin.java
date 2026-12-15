@@ -6,6 +6,7 @@ import cloudy.autume.addition.compat.MinecraftClientCompat;
 import cloudy.autume.addition.config.ConfigManager;
 import cloudy.autume.addition.config.ConfigScreen;
 import cloudy.autume.addition.inventory.CursorPositionSaver;
+import cloudy.autume.addition.tracker.HypixelSessionTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -48,9 +49,9 @@ public abstract class MouseHandlerMixin {
 
     @Inject(method = "onButton", at = @At("HEAD"), cancellable = true)
     private void aca$handleMouseChords(long window, MouseButtonInfo button, int action, CallbackInfo ci) {
+        if (action != InputConstants.PRESS || window == 0 || window != minecraft.getWindow().handle()
+                || MinecraftClientCompat.screen(minecraft) != null || MinecraftClientCompat.hasOverlay(minecraft)) return;
         MouseButtonEvent event = new MouseButtonEvent(xpos, ypos, button);
-        if (action != InputConstants.PRESS || MinecraftClientCompat.screen(minecraft) != null
-                || MinecraftClientCompat.hasOverlay(minecraft)) return;
         if (QCloudyAdditionClient.matchesMouseChord(
                 QCloudyAdditionClient.ChordAction.OPEN_CONFIG, event)) {
             MinecraftClientCompat.setScreen(minecraft, new ConfigScreen(null));
@@ -61,7 +62,22 @@ public abstract class MouseHandlerMixin {
                 QCloudyAdditionClient.ChordAction.OPEN_SHARD_FUSION, event)) {
             QCloudyAdditionClient.openShardFusionGuide(minecraft, null, "");
             ci.cancel();
+            return;
         }
+
+        if (button.button() != InputConstants.MOUSE_BUTTON_MIDDLE) return;
+        var chat = ConfigManager.get().chat;
+        if (!chat.middleClickLd || !HypixelSessionTracker.isSkyBlockConfirmed()
+                || !minecraft.isWindowActive() || !minecraft.mouseHandler.isMouseGrabbed()
+                || minecraft.isPaused() || minecraft.level == null || minecraft.player == null
+                || minecraft.player.containerMenu != minecraft.player.inventoryMenu) return;
+        // Let vanilla update the held state for an explicitly bound Chat Peek chord.
+        if (chat.chatPeek && QCloudyAdditionClient.matchesMouseChord(
+                QCloudyAdditionClient.ChordAction.PEEK_CHAT, event)) return;
+        var connection = minecraft.getConnection();
+        if (connection == null || !connection.isAcceptingMessages()) return;
+        connection.sendCommand("ld");
+        ci.cancel();
     }
 
     @Inject(method = "onScroll", at = @At(value = "INVOKE",
