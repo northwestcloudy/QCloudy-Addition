@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.14-alpha8] - 2026-12-15
+
+- Added **Hide extra Wolf Slayer tags** under **SLAYER → Wolf Slayer**. Hide summoned wolves’ nameplates and matching `SLAYER BOSS` owner lines in your own and other players’ fights while keeping boss names and health visible. It defaults to off and works independently of Wolf Slayer Helper.
+
 ## [0.3.14-alpha7] - 2026-12-15
 
 - Fixed floating helmets and misaligned chestplates, leggings and boots when armor scaling was off. Armor now follows the player’s proportions in both modes.

@@ -35,6 +35,12 @@ final class WolfSlayerEvidence {
     private static final Pattern MOB_ICONS = Pattern.compile("^[\\p{So}\\p{Co}\\p{Cf}\\p{Mn}\\p{Sk}\\p{Sm} ]+");
     private static final Pattern PERCENT = Pattern.compile("([0-9]{1,3}(?:\\.[0-9]{1,3})?)%");
     private static final Pattern OWNER = Pattern.compile("([a-zA-Z0-9_]{1,16})['’]s? SLAYER BOSS");
+    static final String SUMMON_NAMES = "(?:Warrior Wolf|Ranger Wolf|Howling Wolf|Explosive Wolf|Sven Pup|Alpha Pup|Alpha Chief)";
+    private static final Pattern SUMMON_TAG = Pattern.compile(SUMMON_NAMES + "(?: (.*))?", Pattern.CASE_INSENSITIVE);
+    private static final Pattern BODY_TAG = Pattern.compile("(?:Sven Packmaster|Packmaster Sven|Packmaster Soul)(?: (.*))?",
+            Pattern.CASE_INSENSITIVE);
+    private static final Pattern STATUS = Pattern.compile("(?:stunned|dead|vulnerable|immune)!?(?: \\([0-9.]+s\\))?",
+            Pattern.CASE_INSENSITIVE);
     private static final Pattern HEALTH = Pattern.compile("(" + NUMBER + ")(?:\\s*/\\s*(" + NUMBER + "))?\\s*[❤♥\uE010][\\p{So}\\p{Co} ]*");
 
     enum Phase { QUEST_ACTIVE, SPAWNING, BOSS_DETECTED, BOSS_ACTIVE, COCOONED, COMPLETED, FAILED, UNKNOWN }
@@ -189,6 +195,29 @@ final class WolfSlayerEvidence {
         line = MOB_ICONS.matcher(line).replaceFirst("");
         line = LEVEL.matcher(line).replaceFirst("");
         return MOB_ICONS.matcher(line).replaceFirst("");
+    }
+
+    enum Tag { BODY, SUMMON, OWNER, OTHER_BOSS, OTHER }
+
+    // Display classification also accepts zero HP and disabled wolves. Neither is
+    // sufficient evidence for the encounter tracker to select a live target.
+    static Tag tag(String text) {
+        String line = mobText(text);
+        var summon = SUMMON_TAG.matcher(line);
+        if (summon.matches() && tagSuffix(summon.group(1))) return Tag.SUMMON;
+        var body = BODY_TAG.matcher(line);
+        if (body.matches() && (body.group(1) == null || tagSuffix(body.group(1))
+                || tagSuffix(BOSS_TIER.matcher(body.group(1)).replaceFirst("")))) return Tag.BODY;
+        if (line.contains("SLAYER BOSS") && owner(text) != null) return Tag.OWNER;
+        return OTHER_QUEST.matcher(line).lookingAt() ? Tag.OTHER_BOSS : Tag.OTHER;
+    }
+
+    private static boolean tagSuffix(String suffix) {
+        if (suffix == null || suffix.isEmpty()) return true;
+        String rest = MOB_ICONS.matcher(suffix).replaceFirst("");
+        var hp = HEALTH.matcher(rest);
+        if (hp.lookingAt()) rest = rest.substring(hp.end()).strip();
+        return rest.isEmpty() || STATUS.matcher(rest).matches();
     }
 
     static BossLabel bossLabel(String text) {

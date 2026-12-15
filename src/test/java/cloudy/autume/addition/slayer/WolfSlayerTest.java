@@ -244,7 +244,8 @@ class WolfSlayerTest {
         assertFalse(config.manualReconnectButton);
         assertTrue(config.wolfSlayer.enabled);
         var json = gson.toJsonTree(config).getAsJsonObject();
-        assertEquals(java.util.Set.of("enabled"), json.getAsJsonObject("wolfSlayer").keySet());
+        assertFalse(config.wolfSlayer.hideExtraTags);
+        assertEquals(java.util.Set.of("enabled", "hideExtraTags"), json.getAsJsonObject("wolfSlayer").keySet());
         assertFalse(json.getAsJsonObject("hudStyle").has("wolfSlayerX"));
         config.wolfSlayer = null;
         config.normalize();

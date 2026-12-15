@@ -4,7 +4,9 @@ Release `0.3.13` targets Minecraft 26.2 and 26.3. See the [installation table](.
 
 ## Wolf Slayer
 
-The setting is under **SLAYER → Wolf Slayer → Wolf Slayer Helper**. Configuration version 33 saves only `wolfSlayer.enabled` for this group. On migration, either `bossHighlight` or `svenP2Solver` enables the full helper unless the old master switch was off. This includes possession checks for former boss-only configurations. New and HUD-only configurations default to off.
+**SLAYER → Wolf Slayer** has two independent settings. **Wolf Slayer Helper** uses `wolfSlayer.enabled`. On migration, either `bossHighlight` or `svenP2Solver` enables the full helper unless the old master switch was off. This includes possession checks for former boss-only configurations. New and HUD-only configurations default to off.
+
+**Hide extra Wolf Slayer tags** uses `wolfSlayer.hideExtraTags` from `0.3.14-alpha8+26.3`. Missing values default to false, including when the helper is already enabled. In SkyBlock the renderer skips identified summoned wolf nameplates, regardless of owner. It skips a `SLAYER BOSS` line only if that line shares a nameplate stack with a wolf boss or summoned wolf. All boss names and health values, including those of T5 Packmaster Soul, remain visible. Unmatched owner lines, other Slayer types and player tags pass through. The filter leaves the original labels available for ownership and possession checks even when both options are on.
 
 Wolf Slayer pairs a local owner tag and a boss nameplate every five ticks. The solver checks visible targets every tick. In a confirmed P2 encounter it retains the last public health and bound entities across nameplate gaps. Only previously owner-confirmed Chiefs can be highlighted during a gap. Encounter end, lost quest, conflicting ownership, disabling the solver or changing worlds clears tracking. See the [offline verification notes](WOLF_SLAYER_OVERHAUL_zh_CN.md).
 

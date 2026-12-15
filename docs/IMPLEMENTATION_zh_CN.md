@@ -4,7 +4,9 @@ Release `0.3.13` 面向 Minecraft 26.2 和 26.3。两个版本的依赖要求见
 
 ## 狼 Slayer
 
-开关位于**「Slayer → 狼 Slayer → Wolf Slayer辅助」**。配置版本 33 只为这一组保存 `wolfSlayer.enabled`。旧配置中的 `bossHighlight` 或 `svenP2Solver` 任一启用就会开启全部辅助，旧总开关已关闭时除外。原先只开 Boss 高亮也会启用附身判断。新配置和原先只开 HUD 的配置默认关闭。
+**「Slayer → 狼 Slayer」** 下有两个独立开关。「Wolf Slayer辅助」使用 `wolfSlayer.enabled`。旧配置中的 `bossHighlight` 或 `svenP2Solver` 任一启用就会开启全部辅助，旧总开关已关闭时除外。原先只开 Boss 高亮也会启用附身判断。新配置和原先只开 HUD 的配置默认关闭。
+
+**「隐藏狼 Slayer 多余名牌」** 从 `0.3.14-alpha8+26.3` 起使用 `wolfSlayer.hideExtraTags`。旧配置缺少此字段时默认关闭，即使原有高亮已开启也不会自动隐藏。仅在 SkyBlock 渲染时跳过已识别的召唤狼名牌，适用于本人和其他玩家。只有与狼 Boss 或召唤狼名牌同组叠放的 `SLAYER BOSS` 归属行才会隐藏。各阶本体名称和血量（包括 T5 的 Packmaster Soul）、未能配对的归属行、其他 Slayer 和玩家名牌都保留。两个开关同时开启时，归属和附身判断仍能读取原始名牌。
 
 狼 Slayer 每 5 tick 读取任务并匹配本人标签和 Boss 名牌。每 tick 单独检查已绑定的可见目标。已确认的 P2 遇到名牌暂时消失时保留本场实体及最近公开血量。无名牌判断只接受曾经由本人署名确认的狼。结束、丢失任务、归属冲突、关闭或切换世界时清理。见[离线验证记录](WOLF_SLAYER_OVERHAUL_zh_CN.md)。
 

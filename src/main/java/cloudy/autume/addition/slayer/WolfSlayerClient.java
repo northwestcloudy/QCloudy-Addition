@@ -34,7 +34,7 @@ public final class WolfSlayerClient {
     private static final SvenP2Tracker P2 = new SvenP2Tracker(REPORT);
     // Adds are never eligible for the original boss tint.
     private static final Pattern ADD_NAME = Pattern.compile(
-            "\\b(?:Warrior Wolf|Ranger Wolf|Howling Wolf|Explosive Wolf|Sven Pup|Alpha Pup|Alpha Chief)\\b",
+            "\\b" + SUMMON_NAMES + "\\b",
             Pattern.CASE_INSENSITIVE);
     private static final WolfSlayerDiagnostics DEBUG = new WolfSlayerDiagnostics();
     private static final double RADIUS = 24.0;
@@ -69,6 +69,7 @@ public final class WolfSlayerClient {
 
     public static void tick(Minecraft client) {
         ModConfig.WolfSlayer config = ConfigManager.get().wolfSlayer;
+        WolfSlayerTags.beginTick(client, config.hideExtraTags);
         long now = System.nanoTime();
         DEBUG.tick();
         if (client.player == null || client.level == null) {
@@ -121,13 +122,17 @@ public final class WolfSlayerClient {
         return current != null && (current.phase() == Phase.COMPLETED || current.phase() == Phase.SPAWNING);
     }
 
+    static boolean alphaHost(Minecraft client) {
+        var info = client.getCurrentServer();
+        return info != null && (info.ip.equalsIgnoreCase("alpha.hypixel.net")
+                || info.ip.equalsIgnoreCase("alpha.hypixel.net:25565"));
+    }
+
     private static void scanQuest(Minecraft client, ModConfig.WolfSlayer config, long now) {
         interval = 0;
         refreshPair = false;
         List<String> rows = LocationTracker.liveSlayerRows(client);
-        var info = client.getCurrentServer();
-        boolean alphaHost = info != null && (info.ip.equalsIgnoreCase("alpha.hypixel.net")
-                || info.ip.equalsIgnoreCase("alpha.hypixel.net:25565"));
+        boolean alphaHost = alphaHost(client);
         Context context = WolfSlayerContext.resolve(LocationTracker.isSkyBlock(),
                 HypixelSessionTracker.serverType(), alphaHost, rows);
         if (context == Context.UNCONFIRMED) {
@@ -361,10 +366,12 @@ public final class WolfSlayerClient {
     }
 
     public static void onWorldChange() {
+        WolfSlayerTags.clear();
         reset(WolfSlayerDiagnostics.Signal.WORLD, false);
     }
 
     public static void onDisconnect() {
+        WolfSlayerTags.clear();
         reset(WolfSlayerDiagnostics.Signal.DISCONNECT, true);
         health = new Health(Stage.NO_WORLD, Context.UNCONFIRMED, Source.NONE);
     }

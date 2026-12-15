@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 final class WolfSlayerCardTest {
     private static final ConfigScreen.Feature FEATURE = ConfigScreen.Feature.WOLF_SLAYER_HELPER;
+    private static final ConfigScreen.Feature TAGS = ConfigScreen.Feature.WOLF_SLAYER_HIDE_EXTRA_TAGS;
     private static final Gson GSON = new Gson();
 
     @Test
@@ -29,6 +30,28 @@ final class WolfSlayerCardTest {
             config.normalize();
             assertEquals(expected, FEATURE.enabled(config));
             assertEquals(expected, config.wolfSlayer.anyHighlight());
+        }
+    }
+
+    @Test
+    void nameTagsHaveAnIndependentDefaultOffSwitchWithNoHudOrSubmenu() {
+        assertFalse(TAGS.hasSettings());
+        assertNull(TAGS.hudType());
+        assertEquals(FEATURE.group, TAGS.group);
+        for (boolean enabled : List.of(false, true)) {
+            ModConfig config = GSON.fromJson("{\"wolfSlayer\":{\"enabled\":" + enabled + "}}", ModConfig.class);
+            config.normalize();
+            assertFalse(TAGS.enabled(config));
+            TAGS.toggle(config);
+            config = GSON.fromJson(GSON.toJson(config), ModConfig.class);
+            config.normalize();
+            assertTrue(TAGS.enabled(config));
+            assertEquals(enabled, config.wolfSlayer.anyHighlight());
+            FEATURE.toggle(config);
+            assertTrue(TAGS.enabled(config));
+            TAGS.toggle(config);
+            assertFalse(TAGS.enabled(config));
+            assertEquals(!enabled, config.wolfSlayer.anyHighlight());
         }
     }
 
@@ -54,7 +77,8 @@ final class WolfSlayerCardTest {
         assertEquals(33, config.configVersion);
         assertEquals(expected, FEATURE.enabled(config), fields);
         var stored = GSON.toJsonTree(config).getAsJsonObject();
-        assertEquals(Set.of("enabled"), stored.getAsJsonObject("wolfSlayer").keySet());
+        assertFalse(TAGS.enabled(config));
+        assertEquals(Set.of("enabled", "hideExtraTags"), stored.getAsJsonObject("wolfSlayer").keySet());
         ModConfig restored = GSON.fromJson(stored, ModConfig.class);
         restored.normalize();
         assertEquals(expected, restored.wolfSlayer.anyHighlight(), fields);
@@ -69,8 +93,10 @@ final class WolfSlayerCardTest {
         var visible = ConfigScreen.visibleCategories(features.stream().map(f -> f.category).toList());
         assertTrue(visible.contains(ConfigScreen.Category.COMBAT));
         assertTrue(visible.contains(ConfigScreen.Category.SLAYER));
-        assertEquals(List.of(FEATURE), features.stream().filter(f -> f.category == ConfigScreen.Category.SLAYER)
-                .map(f -> f.qcloudyFeature).toList());
+        var slayer = features.stream().filter(f -> f.category == ConfigScreen.Category.SLAYER)
+                .map(f -> f.qcloudyFeature).toList();
+        assertEquals(2, slayer.size());
+        assertEquals(Set.of(FEATURE, TAGS), Set.copyOf(slayer));
         assertTrue(features.stream().noneMatch(f -> f.category == ConfigScreen.Category.COMBAT
                 && f.qcloudyFeature.group == ConfigScreen.FeatureGroup.WOLF_SLAYER));
     }
@@ -82,6 +108,11 @@ final class WolfSlayerCardTest {
             for (String locale : List.of("en_us", "zh_cn")) {
                 ConfigManager.get().language = locale;
                 boolean english = locale.equals("en_us");
+                var tags = UnifiedModIntegration.buildFeatures(List.of()).stream()
+                        .filter(f -> f.qcloudyFeature == TAGS).findFirst().orElseThrow();
+                assertEquals(english ? "Hide extra Wolf Slayer tags" : "隐藏狼 Slayer 多余名牌", tags.title);
+                assertTrue(tags.description.contains("Packmaster Soul"));
+                assertTrue(tags.description.contains(english ? "owner" : "归属"));
                 var card = UnifiedModIntegration.buildFeatures(List.of()).stream()
                         .filter(f -> f.qcloudyFeature == FEATURE).findFirst().orElseThrow();
                 assertEquals(english ? "Wolf Slayer Helper" : "Wolf Slayer辅助", card.title);

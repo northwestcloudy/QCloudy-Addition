@@ -730,6 +730,8 @@
   "update.release.changelog.hover": "打开 QCloudy 更新日志",
   "config.group.wolf_slayer": "狼 Slayer",
   "config.wolf.helper": "Wolf Slayer辅助",
+  "config.wolf.hide_extra_tags": "隐藏狼 Slayer 多余名牌",
+  "config.desc.wolf.hide_extra_tags": "隐藏召唤狼名牌和狼 Slayer 归属行，保留各阶 Boss 本体的名称和血量，包括 T5 的 Packmaster Soul。",
   "config.desc.wolf.helper": "给自己的可见 Boss 和 Sven T5 P1、P2 的附身狼染上青色并加亮青色轮廓。P1 预判时只显示轮廓，确认附身后再着色。\n使用隐身 Boss 的位置判断附身有服规风险。使用 Gyro（Gyrokinetic Wand）聚怪可能导致预判不准确。",
   "wolf.status": "QCA %s 狼 Slayer｜%s · %s · %s｜辅助=%s %s",
   "wolf.debug.started": "已开始本地狼 Slayer 诊断，最长记录 20 分钟。",

@@ -1,5 +1,13 @@
 # Wolf Slayer Overhaul · Minecraft 26.3 Alpha
 
+## 0.3.14 Alpha 8 · 隐藏狼 Slayer 多余名牌
+
+`0.3.14-alpha8+26.3`，2026-12-15。「Slayer → 狼 Slayer」下新增独立开关「隐藏狼 Slayer 多余名牌」（`wolfSlayer.hideExtraTags`）。新装和升级时默认关闭。原来的「Wolf Slayer辅助」仍统一控制本人 Boss、P1 和 P2 高亮。
+
+- 单独开启名牌隐藏后，SkyBlock 中自己和其他玩家的召唤狼名牌都会在识别后隐藏。只有与狼 Boss 或召唤狼名牌叠在同一组的 `SLAYER BOSS` 归属行会随之隐藏。
+- 各阶 Boss 本体名称和血量继续显示，包括 T5 的 Packmaster Soul。无法配对的归属行、其他 Slayer 和玩家名牌照常显示。
+- 过滤只发生在渲染时。两项同时开启时，辅助仍使用原始名牌核对本人 Boss 和附身目标。
+
 ## Alpha 16 · 蜘蛛腰带连续结茧
 
 `0.3.13-alpha16+26.3`，2026-12-15。继续使用「Slayer → Wolf Slayer辅助」开关。[The Primordial](https://hypixel.net/threads/hypixel-skyblock-0-23-2-the-primordial-broodfather.5956502/) 可以让被击杀的 Slayer Boss 重新出现。[结茧机制](https://hypixelskyblock.minecraft.wiki/w/Cocooning) 允许连续触发，并可能跳过下一场的刷怪阶段。

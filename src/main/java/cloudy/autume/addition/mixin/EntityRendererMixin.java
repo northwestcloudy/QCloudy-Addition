@@ -2,6 +2,7 @@ package cloudy.autume.addition.mixin;
 
 import cloudy.autume.addition.config.ConfigManager;
 import cloudy.autume.addition.hunting.HuntingTracker;
+import cloudy.autume.addition.slayer.WolfSlayerTags;
 import cloudy.autume.addition.tracker.IslandArea;
 import cloudy.autume.addition.tracker.LocationTracker;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -20,8 +21,12 @@ import java.util.Locale;
 @Mixin(value = EntityRenderer.class, priority = 900)
 public class EntityRendererMixin {
     @Inject(method = "extractRenderState", at = @At("TAIL"))
-    private void autumeCloudyAddition$highlightDragon(Entity entity, EntityRenderState state,
+    private void autumeCloudyAddition$updateRenderState(Entity entity, EntityRenderState state,
                                                        float tickDelta, CallbackInfo callbackInfo) {
+        if (state.nameTag != null && ConfigManager.get().wolfSlayer.hideExtraTags && WolfSlayerTags.shouldHide(entity)) {
+            state.nameTag = null;
+            state.nameTagAttachment = null;
+        }
         if (ConfigManager.get().combat.enderDragonHighlight
                 && LocationTracker.area() == IslandArea.THE_END
                 && entity instanceof EnderDragon) {

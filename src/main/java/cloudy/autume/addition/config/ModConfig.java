@@ -510,6 +510,7 @@ public final class ModConfig {
     @JsonAdapter(WolfSlayer.Reader.class)
     public static final class WolfSlayer {
         public boolean enabled;
+        public boolean hideExtraTags;
 
         public boolean anyHighlight() {
             return enabled;
@@ -518,13 +519,14 @@ public final class ModConfig {
         // Before Alpha 7, "enabled" was a master switch shared with the retired HUD.
         // Later versions wrote only the two highlight flags. Read both formats once.
         private static final class Reader implements JsonDeserializer<WolfSlayer> {
-            private record Flags(Boolean enabled, Boolean bossHighlight, Boolean svenP2Solver,
+            private record Flags(Boolean enabled, Boolean hideExtraTags, Boolean bossHighlight, Boolean svenP2Solver,
                                  Boolean spawnProgress, Boolean bossStatus) {}
 
             @Override
             public WolfSlayer deserialize(JsonElement json, Type type, JsonDeserializationContext context) {
                 Flags flags = context.deserialize(json, Flags.class);
                 WolfSlayer result = new WolfSlayer();
+                result.hideExtraTags = Boolean.TRUE.equals(flags.hideExtraTags);
                 boolean legacy = flags.bossHighlight != null || flags.svenP2Solver != null
                         || flags.spawnProgress != null || flags.bossStatus != null;
                 result.enabled = legacy

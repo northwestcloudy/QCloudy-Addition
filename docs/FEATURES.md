@@ -17,7 +17,17 @@ QCA can import 26 appearance settings from the same game instance. It keeps the 
 
 ## Wolf Slayer
 
-Open **SLAYER → Wolf Slayer → Wolf Slayer Helper** in the left sidebar. One switch controls all three highlights. New configurations start with the helper off. There is no separate Wolf Slayer HUD or layout entry.
+Open **SLAYER → Wolf Slayer** in the left sidebar. The two settings work independently and both default to off. There is no separate Wolf Slayer HUD or layout entry.
+
+### Hide extra Wolf Slayer tags
+
+From **0.3.14-alpha8+26.3**, you can hide identified summoned wolves’ nameplates in SkyBlock, including those belonging to other players. QCA also hides a `SLAYER BOSS` owner line when it appears in the same stack as a wolf boss or summoned wolf. You can leave **Wolf Slayer Helper** off.
+
+Boss names and health remain visible at every tier, including Packmaster Soul in T5. Unmatched owner lines, other Slayer types and player name tags stay visible. The helper can still read the original labels.
+
+### Wolf Slayer Helper
+
+This switch controls all three highlights for your own encounter.
 
 **Upgrading** enables the entire helper if either of the old highlights was active. If you used only the boss highlight, this also enables possession checks. A disabled legacy master switch or a HUD-only setup keeps the helper off.
 
