@@ -45,7 +45,49 @@ final class TrackerParsingTest {
         assertEquals(IslandArea.THE_END, LocationTracker.classifyEvidence("⏣ Dragon's Nest"));
         assertEquals(IslandArea.CRIMSON_ISLE, LocationTracker.classifyEvidence("⏣ Crimson Isle"));
         assertEquals(IslandArea.CRIMSON_ISLE, LocationTracker.classifyEvidence("⏣ Ruins of Ashfang"));
-        assertEquals(IslandArea.NONE, LocationTracker.classifyEvidence("⏣ Hub"));
+        assertEquals(IslandArea.HUB, LocationTracker.classifyEvidence("⏣ Hub"));
+    }
+
+    @Test
+    void fairySoulIslandsUseTheExactModeEvenInSharedSubareas() {
+        assertEquals(IslandArea.HUB, LocationTracker.resolveArea("hub", "", "⏣ Wizard Tower", "wizard tower"));
+        assertEquals(IslandArea.GOLEMFORGE, LocationTracker.resolveArea("mining_1", "", "⏣ Rock Petting Zoo", ""));
+        assertEquals(IslandArea.DEEP_CAVERNS, LocationTracker.resolveArea("mining_2", "", "⏣ Rock Petting Zoo", ""));
+        assertEquals(IslandArea.DEEP_CAVERNS, LocationTracker.resolveArea("mining_2", "", "⏣ The Lift", ""));
+        assertEquals(IslandArea.DWARVEN_MINES, LocationTracker.resolveArea("mining_3", "dwarven mines", "⏣ The Lift", ""));
+        assertEquals(IslandArea.GOLEMFORGE, LocationTracker.resolveArea("", "golemforge", "", ""));
+        assertEquals(IslandArea.DEEP_CAVERNS, LocationTracker.resolveArea("", "deep caverns", "", ""));
+        assertEquals(IslandArea.HUB, LocationTracker.resolveArea("", "hub", "⏣ Bank", ""));
+        for (var area : List.of(IslandArea.HUB, IslandArea.GOLEMFORGE, IslandArea.DEEP_CAVERNS)) {
+            assertFalse(area.isWeatherIsland());
+            assertFalse(area.isMiningIsland());
+        }
+    }
+
+    @Test
+    void acceptsOnlyUnambiguousMarkedLocationsBeforeThePacketArrives() {
+        for (String area : List.of("Village", "Fishing Outpost", "Wilderness", "Ruins", "Catacombs Entrance")) {
+            assertEquals(IslandArea.HUB, LocationTracker.resolveArea("", "", "\uE067 " + area, ""));
+        }
+        for (String area : List.of("Golemforge", "Copper Mine", "Iron Mine", "Gold Mine")) {
+            assertEquals(IslandArea.GOLEMFORGE, LocationTracker.resolveArea("", "", "⏣ " + area, ""));
+        }
+        for (String area : List.of("Deep Caverns", "Lapis Quarry", "Cult Baths", "Piglin’s Den",
+                "Redstone Caverns", "Slimehill", "Diamond Reserve")) {
+            assertEquals(IslandArea.DEEP_CAVERNS, LocationTracker.resolveArea("", "", "⏣ " + area, ""));
+        }
+        for (String area : List.of("Dungeon Hub", "Rock Petting Zoo", "Bank", "Blacksmith", "Library", "Hub Portal")) {
+            assertEquals(IslandArea.NONE, LocationTracker.resolveArea("", "", "⏣ " + area, ""));
+        }
+        assertEquals(IslandArea.NONE, LocationTracker.resolveArea("dungeon_hub", "dungeon hub", "⏣ Hub", ""));
+        assertEquals(IslandArea.NONE, LocationTracker.resolveArea("rift", "the rift", "⏣ Village", ""));
+        assertEquals(IslandArea.NONE, LocationTracker.resolveArea("", "", "ф Village", "rift time"));
+        assertEquals(IslandArea.NONE, LocationTracker.resolveArea("", "", "⏣ Village", "rift time"));
+        assertEquals(IslandArea.NONE, LocationTracker.resolveArea("", "", "", "skyblock\ntravel to the deep caverns"));
+        assertEquals(IslandArea.NONE, LocationTracker.resolveArea("dynamic", "", "⏣ Village", "visit hub"));
+        assertEquals(IslandArea.TORRHUS_CANYON, LocationTracker.resolveArea("foraging_3", "torrhus canyon",
+                "⏣ Critter Safari Entrance", ""));
+        assertEquals(IslandArea.CRITTER_SAFARI, LocationTracker.resolveArea("safari", "critter safari", "", ""));
     }
 
     @Test

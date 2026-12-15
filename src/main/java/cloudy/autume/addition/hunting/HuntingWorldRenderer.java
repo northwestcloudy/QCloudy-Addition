@@ -19,24 +19,13 @@ import org.joml.Vector3f;
 
 import java.util.List;
 
-/** World markers built only from fixed Wiki coordinates or client-visible world state. */
+/** World markers built only from fixed coordinates or client-visible world state. */
 public final class HuntingWorldRenderer {
+    static final int BEACON_HEIGHT = 319;
     private static final int CAMPFIRE_COLOR = 0xFFFF3030;
     private static final int FAIRY_SOUL_COLOR = 0xFFFF69B4;
     private static final int WUMPA_ROUTE_COLOR = 0xE6FF3030;
     private static final int BEEHEEMOTH_BEACON_COLOR = 0xFFFFD700;
-
-    static final List<BlockPos> TORRHUS_FAIRY_SOULS = List.of(
-            new BlockPos(-618, 125, 179), new BlockPos(-603, 167, 234),
-            new BlockPos(-706, 98, 142), new BlockPos(-565, 136, 243),
-            new BlockPos(-640, 90, 158), new BlockPos(-677, 102, 262),
-            new BlockPos(-627, 122, 285), new BlockPos(-567, 81, 272),
-            new BlockPos(-554, 94, 256), new BlockPos(-678, 62, 258),
-            new BlockPos(-711, 59, 290), new BlockPos(-727, 125, 152));
-
-    static final List<BlockPos> SAFARI_FAIRY_SOULS = List.of(
-            new BlockPos(5, 106, 18), new BlockPos(-162, 60, 63),
-            new BlockPos(-75, 40, -32), new BlockPos(40, 63, -14));
 
     private HuntingWorldRenderer() {
     }
@@ -61,17 +50,14 @@ public final class HuntingWorldRenderer {
 
         var config = ConfigManager.get().hunting;
         if (config.fairySoulWaypoints) {
-            if (LocationTracker.area() == IslandArea.TORRHUS_CANYON) {
-                for (BlockPos pos : TORRHUS_FAIRY_SOULS) {
-                    if (!HuntingTracker.fairySoulFound(IslandArea.TORRHUS_CANYON, pos)) {
-                        submitBeacon(context, pos, FAIRY_SOUL_COLOR);
-                    }
-                }
-            } else if (LocationTracker.area() == IslandArea.CRITTER_SAFARI) {
-                for (BlockPos pos : SAFARI_FAIRY_SOULS) {
-                    if (!HuntingTracker.fairySoulFound(IslandArea.CRITTER_SAFARI, pos)) {
-                        submitBeacon(context, pos, FAIRY_SOUL_COLOR);
-                    }
+            var souls = FairySoulWaypoint.forArea(LocationTracker.area());
+            if (!souls.isEmpty()) {
+                var found = HuntingTracker.foundFairySouls();
+                var frustum = context.levelState().cameraRenderState.cullFrustum;
+                for (var soul : souls) {
+                    if (found.contains(soul.key())) continue;
+                    if (frustum != null && !frustum.isVisible(soul.beamBounds())) continue;
+                    submitBeacon(context, soul.pos(), FAIRY_SOUL_COLOR);
                 }
             }
         }
@@ -90,11 +76,6 @@ public final class HuntingWorldRenderer {
         }
     }
 
-    static List<BlockPos> fairySouls(IslandArea area) {
-        return area == IslandArea.TORRHUS_CANYON ? TORRHUS_FAIRY_SOULS
-                : area == IslandArea.CRITTER_SAFARI ? SAFARI_FAIRY_SOULS : List.of();
-    }
-
     private static void submitBeacon(LevelRenderContext context, BlockPos pos, int color) {
         Minecraft client = Minecraft.getInstance();
         Vec3 camera = context.levelState().cameraRenderState.pos;
@@ -104,7 +85,7 @@ public final class HuntingWorldRenderer {
         pose.pushPose();
         pose.translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
         BeaconRenderer.submitBeaconBeam(pose, context.submitNodeCollector(), BeaconRenderer.BEAM_LOCATION,
-                1.0f, animationTime, 0, 319, color, 0.2f, 0.25f);
+                1.0f, animationTime, 0, BEACON_HEIGHT, color, 0.2f, 0.25f);
         pose.popPose();
     }
 

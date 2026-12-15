@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.3.14-alpha1] - 2026-12-15
+
+- **Fairy Soul Waypoints** now shows 81 points in the Hub, 15 in Golemforge and 22 in Deep Caverns. Enable the existing switch in **Maps → Waypoints**. Your Torrhus Canyon and Critter Safari progress carries over.
+- QCA now retains more than 64 finds per profile. For closely spaced souls, a recent click helps match the server confirmation to the right beam.
+
 ## [0.3.13] - 2026-12-15
 
 Release for Minecraft 26.2 and 26.3 on Fabric. Install only the playable JAR for your game version.

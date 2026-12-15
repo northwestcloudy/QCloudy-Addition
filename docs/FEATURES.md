@@ -62,6 +62,12 @@ All first-party configuration screens use bounded responsive layouts. Shard deta
 
 **Data used:** local X/Y/Z and yaw, plus bundled images.
 
+### 1.3 Fairy Soul Waypoints
+
+Turn on **Maps → Waypoints → Fairy Soul Waypoints** to show pink beams on your current island. The single switch is off by default. Release 0.3.13 covers Torrhus Canyon (12) and Critter Safari (4). **0.3.14-alpha1+26.3** adds the Hub (81), Golemforge (15) and Deep Caverns (22).
+
+The first time QCA receives a found or already-found message for a nearby soul, it hides that beam for the current profile. If you collected one before using QCA, click it again to receive the confirmation. QCA never clicks a soul or requests your collection history.
+
 ## 2. Mining
 
 ### 2.1 Task and three-powder tracker
@@ -125,12 +131,11 @@ Entering Critter Safari starts a local session timer. The combined Hunting HUD t
 - **Wumpa Encounter:** the combined HUD lists the eight non-Wumpa Icy Critters—Billygoat, Mantis Shrimp, Nozzlenose, Polaris, Shuddersquid, Strongarm, Tepid, and Troodon—with a green check or red cross and an exact `n/8` count. The player's anchored capture confirmation and the received `LOOT SHARE ... catching a <Critter>` teammate confirmation both update this party encounter checklist; Loot Share still does not mark the separate personal Critterdex. Once Wumpa has spawned, the eight-row list is replaced by `Wumpa: Spawned` and the live phase. Reaching 8/8 produces one center `WUMPA SPAWNED` alert through the existing Wumpa 64%-volume channel. The official massive-footsteps/awoken text shares the same per-run deduplication state, so it can update available/awoken phase without replaying the spawn alert. Movement and projection now follow the actual locally loaded Ravager body nearest the Wumpa label instead of the Armor Stand name carrier. Available/sleeping/awoken/chasing/stunned/caught/failed phases use short movement/stillness confirmation windows to avoid one-tick flicker. The experimental, default-off red line projects current horizontal movement up to the first local collision; it does not claim knowledge of a future server decision or steer the player.
 - **Snoozle Wall Overlay (default on):** once per second, scans only nearby already-loaded blocks for small connected wall components containing both Wiki-documented materials, `Cobbled Deepslate` and `Tuff`. Only faces exposed to air receive a translucent overlay; oversized natural formations and single-material patches are rejected. The default is green and the secondary settings page provides the standard RGB/HSV picker. No block is clicked, changed, or requested from the server.
 
-### 4.7 Cold, Doomspiral, Fairy Soul, and Critter highlights
+### 4.7 Cold, Doomspiral, and Critter highlights
 
 - **Cold Safety Alert (default on):** parses only a received `Cold` value. It warns once above 80 and again above 90 by default; both thresholds are sliders and must remain ordered. On the first value strictly above the first threshold, QCA immediately searches only Block Entities in already-loaded client chunks, selects the nearest normal or soul campfire, and submits a red beacon beam. While still needed it refreshes that nearest result every 40 client ticks; the beam closes as soon as the next received Cold value decreases. It never requests a chunk or moves the player.
 - **Doomspiral Ready (default on):** after the bounded local-inventory Quest Item scan finds at least 4 `Soothing Incense`, shows one center warning. Four is the Wiki-documented requirement; the warning resets if the count falls below four.
 - **Warden Capture-Ready Alert (default on):** observes only locally loaded Warden entities inside the bounded Doomspiral arena. It follows the supplied BabyzombieAddons implementation's 140-client-tick cooldown with received player-latency compensation, rejects emerging/digging poses, and announces the not-ready-to-ready transition once per entity with a dedicated default-on 64%-volume sound. The 140-tick implementation threshold comes from the supplied reference mod; the Wiki documents Doomspiral's post-escape enraged/cannot-capture phase as approximately five seconds.
-- **Fairy Soul Waypoints (default off):** submits pink beacon beams at the 12 official Torrhus Canyon and 4 official Critter Safari coordinates. Torrhus and Safari groups can be disabled independently. When the client receives either the successful `SOUL! You found a Fairy Soul!` response or the already-found response, QCA marks the nearest listed Soul within 10 blocks as collected for the current profile, saves it locally, and immediately stops rendering that beam. It never clicks or queries a Soul.
 - **Safari Critter Highlight (default on):** outlines a locally visible real Critter entity with the standard color of its official Shard rarity. The bundled table covers all 37 Safari Critters. Armor Stand backed capture props are deliberately excluded from both normal and Sparkling outline paths because their support body cannot be separated reliably from the equipped capture model in this renderer version. This safe fallback prevents the tall Armor Stand outline shown during capture; real non-Armor-Stand Critters retain their rarity or configured Sparkling color. No entity data is changed.
 
 ### 4.8 Safari Belt tooltip

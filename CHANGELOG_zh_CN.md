@@ -1,5 +1,10 @@
 # 更新日志
 
+## [0.3.14-alpha1] - 2026-12-15
+
+- 「地图 → 点位 → Fairy Soul 点位」新增 Hub 81 个、Golemforge 15 个和 Deep Caverns 22 个粉色信标。沿用原开关，保留 Torrhus Canyon 和 Critter Safari 的收集记录。
+- 修复每个 Profile 保存超过 64 个点位后丢失记录的问题。多个点位相邻时，优先根据实际点击的方块匹配服务器确认，减少误隐藏。
+
 ## [0.3.13] - 2026-12-15
 
 正式版适用于 Minecraft 26.2 和 26.3（Fabric）。只需安装与游戏版本对应的一份运行 JAR。

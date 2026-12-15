@@ -46,8 +46,9 @@ public final class LocationTracker {
         // refresh. Keep the last explicit received label until SkyBlock is
         // exited instead of bouncing the persistence key back to "default".
         observeProfile(lines);
-        String apiLocation = (HypixelSessionTracker.mode() + "\n" + HypixelSessionTracker.map())
-                .toLowerCase(Locale.ROOT);
+        String mode = HypixelSessionTracker.mode().trim().toLowerCase(Locale.ROOT);
+        String map = HypixelSessionTracker.map().trim().toLowerCase(Locale.ROOT);
+        String apiLocation = mode + "\n" + map;
         dungeon = containsAny(apiLocation, "dungeon", "catacombs")
                 || containsAny(joined, "the catacombs", "dungeon cleared", "cleared:");
         rift = containsAny(apiLocation, "the rift", "rift")
@@ -57,13 +58,69 @@ public final class LocationTracker {
                 .filter(line -> LOCATION_MARKER.matcher(line).find())
                 .findFirst()
                 .orElse("");
-        String evidence = visibleLocation.isEmpty() ? joined : visibleLocation.toLowerCase(Locale.ROOT);
-        area = classifyEvidence(evidence);
-        if (area == IslandArea.NONE && !apiLocation.isBlank()) area = classifyEvidence(apiLocation);
-        if (area == IslandArea.NONE && !visibleLocation.isEmpty()) area = classifyEvidence(joined);
+        area = resolveArea(mode, map, visibleLocation, joined);
+    }
+
+    // The Mod API mode identifies the entire island, even in shared subareas such as
+    // Blacksmith and Rock Petting Zoo. Never infer an island from a quest mentioning it.
+    static IslandArea resolveArea(String mode, String map, String visible, String joined) {
+        IslandArea island = switch (mode) {
+            case "hub" -> IslandArea.HUB;
+            case "mining_1", "golemforge" -> IslandArea.GOLEMFORGE;
+            case "mining_2", "deep_caverns" -> IslandArea.DEEP_CAVERNS;
+            case "", "skyblock" -> switch (map) {
+                case "hub" -> IslandArea.HUB;
+                case "golemforge", "gold mine" -> IslandArea.GOLEMFORGE;
+                case "deep caverns" -> IslandArea.DEEP_CAVERNS;
+                default -> IslandArea.NONE;
+            };
+            default -> IslandArea.NONE;
+        };
+        if (island != IslandArea.NONE) return island;
+
+        boolean pending = (mode.isEmpty() || mode.equals("skyblock")) && map.isEmpty();
+        if (pending && !visible.isEmpty() && !containsAny(joined, "rift time", "the rift",
+                "dungeon cleared", "the catacombs", "dungeon hub")) {
+            island = classifyEvidence(visible);
+        } else {
+            island = classifyRegionalEvidence(visible.isEmpty() ? joined : visible);
+        }
+        if (island == IslandArea.NONE && (!mode.isEmpty() || !map.isEmpty())) {
+            island = classifyRegionalEvidence(mode + "\n" + map);
+        }
+        if (island == IslandArea.NONE && !visible.isEmpty()) island = classifyRegionalEvidence(joined);
+        return island;
     }
 
     static IslandArea classifyEvidence(String evidence) {
+        // Match a complete Overworld location row. In particular, "Dungeon Hub",
+        // "Dwarven Village", and the Rift's mirrored locations are distinct.
+        String row = evidence.strip().toLowerCase(Locale.ROOT);
+        if (row.startsWith("⏣") || row.startsWith("\uE067")) {
+            switch (row.substring(1).strip().replace('’', '\'')) {
+                case "hub", "village", "auction house", "bazaar", "community center",
+                        "coal mine", "graveyard", "forest", "ruins", "mountain", "wilderness",
+                        "colosseum", "farm", "fishing outpost", "fisherman's hut", "fashion shop",
+                        "rabbit house", "abiphones & co.", "shen's auction", "thaumaturgist",
+                        "mining district", "foraging camp", "catacombs entrance", "flower house" -> {
+                    return IslandArea.HUB;
+                }
+                case "golemforge", "copper mine", "iron mine", "gold mine", "golemheart mine",
+                        "golemforge bank", "poppy garden", "rusty's closet", "pickaxes 'n more",
+                        "cole's home", "the mint" -> {
+                    return IslandArea.GOLEMFORGE;
+                }
+                case "deep caverns", "lapis quarry", "cult library", "cult baths",
+                        "enchanted cultgrounds", "redstone caverns", "piglin's den", "piglin's den bank",
+                        "slimehill", "slimehold", "diamond reserve" -> {
+                    return IslandArea.DEEP_CAVERNS;
+                }
+            }
+        }
+        return classifyRegionalEvidence(evidence);
+    }
+
+    private static IslandArea classifyRegionalEvidence(String evidence) {
         evidence = evidence.toLowerCase(Locale.ROOT);
         if (evidence.contains("critter safari entrance")) {
             return IslandArea.TORRHUS_CANYON;

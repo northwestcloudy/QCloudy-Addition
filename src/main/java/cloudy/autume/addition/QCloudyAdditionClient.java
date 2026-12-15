@@ -51,6 +51,7 @@ import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -127,8 +128,14 @@ public final class QCloudyAdditionClient implements ClientModInitializer {
 
         UseBlockCallback.EVENT.register((player, level, hand, hitResult) -> {
             if (player == Minecraft.getInstance().player) {
+                HuntingTracker.observeFairySoulClick(hitResult.getBlockPos());
                 DeployableExpiryAlert.onItemUse(Minecraft.getInstance(), player.getItemInHand(hand));
             }
+            return net.minecraft.world.InteractionResult.PASS;
+        });
+
+        AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> {
+            if (player == Minecraft.getInstance().player) HuntingTracker.observeFairySoulClick(pos);
             return net.minecraft.world.InteractionResult.PASS;
         });
 

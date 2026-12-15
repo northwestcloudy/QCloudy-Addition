@@ -64,6 +64,9 @@ public final class HuntingTracker {
     private static final long BEEHEEMOTH_SOUND_GRACE_MS = 3_000L;
     private static final long CHAPTER_CHAT_WINDOW_MS = 4_000L;
     private static final int CHAPTER_CHAT_MAX_LINES = 12;
+    private static final int SOUL_CLICK_TICKS = 40;
+    private static final double SOUL_CONFIRM_DISTANCE_SQR = 10.0 * 10.0;
+    private static final double SOUL_NEARBY_DISTANCE_SQR = 6.0 * 6.0;
     private static final Set<String> BEHAVIOR_CRITTERS = Set.of("Blue Jay", "Goldolot", "Dustybit", "Hideonsun");
 
     private static final EnumMap<HuntingTextParser.Resource, Double> resources =
@@ -81,6 +84,7 @@ public final class HuntingTracker {
     private static HuntingTextParser.ChapterSnapshot chapter = HuntingTextParser.ChapterSnapshot.EMPTY;
     private static HuntingTextParser.ContestSnapshot contest = HuntingTextParser.ContestSnapshot.EMPTY;
     private static IslandArea lastArea = IslandArea.NONE;
+    private static SoulClick lastSoulClick;
     private static long safariStartedAt;
     private static int safariShardCount;
     private static int capturedMobs;
@@ -154,7 +158,7 @@ public final class HuntingTracker {
         ensureProfileLoaded(Minecraft.getInstance());
         String line = HuntingTextParser.plain(raw);
         if (line.isBlank()) return;
-        if (HuntingTextParser.fairySoulConfirmation(line)) markNearestFairySoulFound();
+        if (HuntingTextParser.fairySoulConfirmation(line)) confirmFairySoul();
         if (LocationTracker.area() == IslandArea.TORRHUS_CANYON
                 && HuntingTextParser.captureConfirmation(line)) suppressCapturedBehavior(line);
         if (LocationTracker.area() == IslandArea.TORRHUS_CANYON
@@ -351,13 +355,23 @@ public final class HuntingTracker {
         return recentBeeheemothSoundOrigin.distanceToSqr(source) <= BEEHEEMOTH_SOUND_RADIUS_SQR;
     }
 
-    public static boolean fairySoulFound(IslandArea area, BlockPos pos) {
-        Set<String> found = ConfigManager.get().hunting.foundFairySoulsByProfile.get(profileKey());
-        return found != null && found.contains(fairySoulKey(area, pos));
+    static Set<String> foundFairySouls() {
+        return ConfigManager.get().hunting.foundFairySoulsByProfile.getOrDefault(profileKey(), Set.of());
     }
 
-    static String fairySoulKey(IslandArea area, BlockPos pos) {
-        return area.name() + ":" + pos.getX() + "," + pos.getY() + "," + pos.getZ();
+    public static boolean fairySoulFound(IslandArea area, BlockPos pos) {
+        return foundFairySouls().contains(FairySoulWaypoint.key(area, pos));
+    }
+
+    // A local click can disambiguate adjacent Hub souls. Only server chat can mark one found.
+    public static void observeFairySoulClick(BlockPos pos) {
+        if (!LocationTracker.isSkyBlock()) return;
+        for (var soul : FairySoulWaypoint.forArea(LocationTracker.area())) {
+            if (soul.pos().equals(pos)) {
+                lastSoulClick = new SoulClick(soul, profileKey(), ticks);
+                return;
+            }
+        }
     }
 
     public static void reset() {
@@ -365,6 +379,7 @@ public final class HuntingTracker {
         chapter = HuntingTextParser.ChapterSnapshot.EMPTY;
         contest = HuntingTextParser.ContestSnapshot.EMPTY;
         lastArea = IslandArea.NONE;
+        lastSoulClick = null;
         resetSafariSession();
         behaviorName = "";
         behaviorStatus = "";
@@ -395,25 +410,42 @@ public final class HuntingTracker {
                 "tree-gift:" + loot, "RARE TREE GIFT", loot);
     }
 
-    private static void markNearestFairySoulFound() {
+    private static void confirmFairySoul() {
         Minecraft client = Minecraft.getInstance();
-        IslandArea area = LocationTracker.area();
-        if (client.player == null || (area != IslandArea.TORRHUS_CANYON
-                && area != IslandArea.CRITTER_SAFARI)) return;
-        Vec3 playerPosition = client.player.position();
-        BlockPos nearest = null;
-        double nearestDistance = 100.0;
-        for (BlockPos pos : HuntingWorldRenderer.fairySouls(area)) {
-            double distance = playerPosition.distanceToSqr(Vec3.atCenterOf(pos));
+        SoulClick click = lastSoulClick;
+        lastSoulClick = null;
+        if (client.player == null || !LocationTracker.isSkyBlock()) return;
+        String profile = profileKey();
+        var soul = matchFairySoul(LocationTracker.area(), client.player.position(), profile, click, ticks);
+        if (soul == null) return;
+        var foundByProfile = ConfigManager.get().hunting.foundFairySoulsByProfile;
+        Set<String> found = foundByProfile.computeIfAbsent(profile, ignored -> new LinkedHashSet<>());
+        if (found.add(soul.key())) ConfigManager.save();
+    }
+
+    record SoulClick(FairySoulWaypoint soul, String profile, int tick) {}
+
+    static FairySoulWaypoint matchFairySoul(IslandArea area, Vec3 playerPosition, String profile,
+                                            SoulClick click, int now) {
+        var souls = FairySoulWaypoint.forArea(area);
+        if (click != null && now - click.tick() >= 0 && now - click.tick() <= SOUL_CLICK_TICKS) {
+            if (!profile.equals(click.profile()) || !souls.contains(click.soul())) return null;
+            return click.soul().pos().distToCenterSqr(playerPosition) < SOUL_CONFIRM_DISTANCE_SQR
+                    ? click.soul() : null;
+        }
+        FairySoulWaypoint nearest = null;
+        double nearestDistance = SOUL_CONFIRM_DISTANCE_SQR;
+        int nearby = 0;
+        for (var soul : souls) {
+            double distance = soul.pos().distToCenterSqr(playerPosition);
+            // Count found souls too. A repeated "already found" must not hide a neighbour.
+            if (distance < SOUL_NEARBY_DISTANCE_SQR && ++nearby > 1) return null;
             if (distance < nearestDistance) {
-                nearest = pos;
+                nearest = soul;
                 nearestDistance = distance;
             }
         }
-        if (nearest == null) return;
-        var foundByProfile = ConfigManager.get().hunting.foundFairySoulsByProfile;
-        Set<String> found = foundByProfile.computeIfAbsent(profileKey(), ignored -> new LinkedHashSet<>());
-        if (found.add(fairySoulKey(area, nearest))) ConfigManager.save();
+        return nearest;
     }
 
     private static String profileKey() {
@@ -422,6 +454,7 @@ public final class HuntingTracker {
     }
 
     private static void onAreaChanged(IslandArea previous, IslandArea current) {
+        lastSoulClick = null;
         behaviorName = "";
         behaviorStatus = "";
         recentlyCapturedBehavior = "";

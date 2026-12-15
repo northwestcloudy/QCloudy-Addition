@@ -60,6 +60,12 @@ QCA 以功能为中心，统一显示自身以及已安装 SkyHanni、Skyblocker
 
 **功能：**在低层（`Y ≤ 126`）、中层（`126 < Y ≤ 143`）和高层（`Y > 143`）三张图片间切换。所有图片均使用 X `-131..130`、Z `181..485`，切层时箭头不会跳位；非当前层路线会以低亮度保留作参照。英文点位标签在生成阶段自动避让，防止相邻地点文字重叠。
 
+### 1.3 Fairy Soul 点位
+
+打开「地图 → 点位 → Fairy Soul 点位」，即可在当前岛屿看到粉色光柱。五个岛共用一个开关，默认关闭。0.3.13 正式版支持 Torrhus Canyon（12 个）、Critter Safari（4 个）。**0.3.14-alpha1+26.3** 新增 Hub（81 个）、Golemforge（15 个）和 Deep Caverns（22 个）。
+
+收到服务器「找到」或「已找到」的确认后，QCA 会为当前 Profile 隐藏对应光柱。以前收集过但仍显示的点位，可以再点击一次让服务器确认。QCA 不会自动点击或查询历史收集进度。
+
 ## 2. 挖矿
 
 ### 2.1 任务与三种粉尘追踪
@@ -123,12 +129,11 @@ Tree Gift 不再错误限制于 Torrhus，同时监听正常显示的游戏聊�
 - **Wumpa：**综合 HUD 会完整列出寒冷区八个非 Wumpa 前置 Critter：Billygoat、Mantis Shrimp、Nozzlenose、Polaris、Shuddersquid、Strongarm、Tepid、Troodon，并逐项显示绿色勾或红色叉及准确的 `n/8`。玩家本人的锚定捕捉确认与收到的 `LOOT SHARE ... catching a <Critter>` 队友确认都会更新本次组队遭遇的前置；Loot Share 仍不会污染单独的本人 Critterdex。Wumpa 一旦生成，八行清单会折叠为 `Wumpa：已生成` 与实时阶段。达到 8/8 时通过现有 Wumpa 专属 64% 音量通道只弹出一次中央提示；官方巨大脚步/awoken 消息共用同一轮去重状态。本地运动与路线改为跟踪 Wumpa 名称附近真正的 Ravager 身体，不再跟踪 Armor Stand 名称载体，并用短暂的移动/静止确认避免单 tick 抖动。实验性红线仍默认关闭，只投影当前水平移动到本地第一个碰撞点，不控制玩家或投掷 Critter Capsule。
 - **Snoozle 可撞墙覆盖（默认开启）：**每秒只扫描附近已经加载的方块，寻找同时包含 Wiki 明确记录的 `Cobbled Deepslate` 与 `Tuff` 的小型连通墙体，并只覆盖与空气相邻的表面；过大的自然地层和单一材质区域会被拒绝。默认绿色，二级设置使用统一 RGB/HSV 选择器。不会点击、修改或向服务器请求方块。
 
-### 4.7 Cold、Doomspiral、Fairy Soul 与 Critter 高亮
+### 4.7 Cold、Doomspiral 与 Critter 高亮
 
 - **寒冷值安全预警（默认开启）：**只解析客户端收到的 `Cold` 数值，默认高于 80 第一次预警、高于 90 第二次预警；两项都可用滑条调整且会保持第一档低于第二档。首次收到严格高于第一档的数值时，会立即遍历客户端已加载区块中少量 Block Entity，选择最近的普通/灵魂篝火显示红色信标；需要期间每 40 个客户端 tick 刷新一次最近结果，下一次收到的 Cold 一旦下降立即关闭。不会请求区块或移动玩家。
 - **Doomspiral 条件预警（默认开启）：**有限本地背包扫描发现至少 4 个 `Soothing Incense` 时中央提示一次；4 个是 Wiki 明确记录的召唤需求，数量降到 4 以下后才重置提示。
 - **Warden 可抓捕预警（默认开启）：**只观察 Doomspiral 场地区域内客户端已经加载的 Warden。按照指定 BabyzombieAddons 的实现，以 140 个客户端 tick 加收到的玩家延迟补偿判断冷却，并排除 emerging/digging 姿态；每个实体只在“未就绪→可抓捕”时显示一次中央大字与独立的默认开启 64% 音效。140 tick 是指定参考模组的实现阈值；Wiki 对 Doomspiral 的说明是逃出 Capsule 后约五秒的 Enraged/不可抓捕阶段。
-- **Fairy Soul 点位（默认关闭）：**在官方列出的 Torrhus Canyon 12 个与 Critter Safari 4 个坐标显示粉色信标，两组可分别关闭。客户端收到 `SOUL! You found a Fairy Soul!` 或“已经找到”服务器确认后，QCA 会把十格内最近的已列出魂标记为当前 profile 已收集、保存到本地并立即停止渲染该光柱；不会点击或查询 Fairy Soul。
 - **Safari Critter 高亮（默认开启）：**按对应 Shard 的官方品质标准颜色为本地可见的真实 Critter 实体添加原版轮廓；内置表覆盖全部 37 种。由于当前渲染版本无法稳定把 Armor Stand 支架身体与装备的捕捉模型分开，普通与 Sparkling 两条高亮路径都会明确排除 Armor Stand 捕捉道具。这一安全兜底会避免捕捉时出现细长支架轮廓；真实的非 Armor Stand Critter 仍使用品质色或单独设置的 Sparkling 颜色。不会修改实体数据。
 
 ### 4.8 Safari Belt 物品提示

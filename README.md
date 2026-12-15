@@ -55,6 +55,7 @@ The quick view contacts only `https://api.qcloudy.net`; the mod never contains o
 
 ### Maps
 
+- **Fairy Soul Waypoints** under **Maps → Waypoints** shows pink beams in Torrhus Canyon and Critter Safari. Starting with **0.3.14-alpha1+26.3**, the same switch also covers the Hub, Golemforge and Deep Caverns. QCA remembers confirmed finds per profile.
 - **Dwarven Mines Map** — the supplied single-layer overview with 12 individually shaped region blocks and a live red player arrow. One continuous approximate transform maps the local player's real-time X/Z across the complete background; Y and scoreboard sub-location names are deliberately excluded, so bridges above The Mist cannot make the marker jump between regions. Point-of-interest labels remain English.
 - **Glacite Tunnels Layer Map** — low, middle, and high tunnel images share one coordinate system. The displayed layer changes at Y 126 and Y 143; the live arrow remains spatially consistent between layers. Generated English point-of-interest cards use collision avoidance so nearby locations never overlap.
 
@@ -82,7 +83,6 @@ The quick view contacts only `https://api.qcloudy.net`; the mod never contains o
 
 - **Beeheemoth & Lasso cues** — detects only the reference-mod signature of a scale-9 Bee. Its vanilla outline is default-on with the shared RGB/HSV color picker, while a yellow beacon marks the first visible spawn position until the player comes within 10 blocks, receives their own Beeheemoth capture confirmation, or the entity disappears. Bee sounds spatially associated with that scale-9 entity—including its short spawn/capture window—have their own default-on 64% volume control; ordinary Bee sounds elsewhere are untouched. A separate default-on, 64%-volume cue plays once when the local player's visible Lasso state changes to the exact `REEL` label.
 - **Critter Behavior Assistant** — center-screen prompts for documented special Critter mechanics, with bounded suppression after the received capture confirmation.
-- **Fairy Soul Waypoints** — one cross-island Hunting feature with independent Torrhus and Safari coordinate switches; it appears only in this category.
 
 ### Safari
 

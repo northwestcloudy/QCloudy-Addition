@@ -259,11 +259,9 @@ On by default. One physical click starts one ordinary server connection. No save
 
 ### 7.4 Fairy Souls
 
-- **Purpose:** show known Torrhus/Safari Soul positions on request.
-- **Inputs:** fixed documented coordinates, local position, island, and received success/already-found confirmation.
-- **Implementation:** `HuntingWorldRenderer` submits pink vanilla beacon beams. A success message hides only the nearest listed coordinate within ten blocks and persists the island/coordinate key per profile.
-- **Expected effect:** uncollected pink beams on the selected island; a confirmed collected Soul disappears immediately.
-- **Default/outbound:** master off; Torrhus and Safari subsets preselected for when enabled; render only.
+In 0.3.14-alpha1, the renderer and confirmation handler share one list per island in `FairySoulWaypoint`. The Mod API modes `hub`, `mining_1` and `mining_2` select the Hub, Golemforge and Deep Caverns. When island data is pending, only a recognized location row can select those islands. Shared names such as Rock Petting Zoo are insufficient.
+
+The single optional Maps switch controls pink beacon rendering. The renderer skips beams outside the camera view. A found or already-found confirmation can hide a listed soul within ten blocks. A matching local click takes priority for 40 ticks on the same island and profile. Without it, QCA uses the nearest point unless multiple souls are within six blocks. The original profile and island-coordinate keys are preserved, with room for 512 records per profile.
 
 ## 8. Critter Safari
 

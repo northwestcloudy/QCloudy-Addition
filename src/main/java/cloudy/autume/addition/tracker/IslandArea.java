@@ -16,7 +16,10 @@ public enum IslandArea {
     BACKWATER_BAYOU,
     LOTUS_ATOLL,
     GARDEN,
-    JERRYS_WORKSHOP;
+    JERRYS_WORKSHOP,
+    HUB,
+    GOLEMFORGE,
+    DEEP_CAVERNS;
 
     public boolean isMiningIsland() {
         return this == DWARVEN_MINES || this == CRYSTAL_HOLLOWS || this == GLACITE_TUNNELS || this == MINESHAFT;
@@ -31,7 +34,8 @@ public enum IslandArea {
                     JERRYS_WORKSHOP -> true;
             // A Glacite Mineshaft is deliberately not a Glacite Tunnels
             // weather island. Weather evidence may never cross this boundary.
-            case NONE, MINESHAFT, TORRHUS_CANYON, GALATEA, CRITTER_SAFARI -> false;
+            case NONE, MINESHAFT, TORRHUS_CANYON, GALATEA, CRITTER_SAFARI,
+                    HUB, GOLEMFORGE, DEEP_CAVERNS -> false;
         };
     }
 }

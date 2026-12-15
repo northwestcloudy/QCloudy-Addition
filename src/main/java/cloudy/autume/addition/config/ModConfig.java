@@ -538,6 +538,8 @@ public final class ModConfig {
     }
 
     public static final class Hunting {
+        // Per profile, across all islands. The Hub alone has 81 waypoints.
+        private static final int MAX_FOUND_FAIRY_SOULS = 512;
         /** General master mute. Individual alert features own their volume. */
         public boolean alertSound = true;
         public AlertAudio critterBehaviorAudio = new AlertAudio();
@@ -711,7 +713,7 @@ public final class ModConfig {
                     if (profile == null || profile.isBlank() || positions == null) return;
                     LinkedHashSet<String> cleaned = new LinkedHashSet<>();
                     positions.stream().filter(position -> position != null && !position.isBlank())
-                            .limit(64).forEach(cleaned::add);
+                            .limit(MAX_FOUND_FAIRY_SOULS).forEach(cleaned::add);
                     repairedFairySouls.put(profile.toLowerCase(Locale.ROOT), cleaned);
                 });
             }

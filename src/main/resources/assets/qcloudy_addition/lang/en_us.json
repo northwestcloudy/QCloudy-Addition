@@ -244,7 +244,7 @@
   "config.hunting.warden_ready": "Warden Capture-Ready Alert",
   "config.desc.hunting.warden_ready": "Center alert and sound when the Doomspiral Warden's capture cooldown ends.",
   "config.hunting.fairy_souls": "Fairy Soul Waypoints",
-  "config.desc.hunting.fairy_souls": "Pink beacon beams at official Torrhus Canyon and Critter Safari Fairy Soul coordinates.",
+  "config.desc.hunting.fairy_souls": "Show pink beams for Fairy Souls in the Hub, Golemforge, Deep Caverns, Torrhus Canyon and Critter Safari. Confirmed finds are hidden per profile.",
   "config.hunting.critter_highlight": "Safari Critter Highlight",
   "config.desc.hunting.critter_highlight": "Outline named capturable Critters using the official rarity color of their Shard.",
   "config.hunting.torrhus_tracker": "Torrhus Chapter & Resources",

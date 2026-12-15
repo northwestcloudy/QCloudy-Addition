@@ -244,7 +244,7 @@
   "config.hunting.warden_ready": "Warden 可抓捕预警",
   "config.desc.hunting.warden_ready": "Doomspiral Warden 的抓捕冷却结束时显示中央大字并播放提示音。",
   "config.hunting.fairy_souls": "Fairy Soul 点位",
-  "config.desc.hunting.fairy_souls": "在 Torrhus Canyon 与 Critter Safari 官方 Fairy Soul 坐标显示粉色信标。",
+  "config.desc.hunting.fairy_souls": "在 Hub、Golemforge、Deep Caverns、Torrhus Canyon 和 Critter Safari 显示粉色光柱。按 Profile 隐藏已确认收集的 Fairy Soul。",
   "config.hunting.critter_highlight": "Safari Critter 高亮",
   "config.desc.hunting.critter_highlight": "按对应 Shard 的官方品质颜色高亮有名称的可捕捉 Critter。",
   "config.hunting.torrhus_tracker": "Torrhus 章节与资源",

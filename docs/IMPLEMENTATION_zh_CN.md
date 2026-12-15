@@ -243,11 +243,9 @@ Feesh 使用 Kotlin 委托设置，而不是可直接修改的公开字段。适
 
 ### 7.4 Fairy Soul
 
-- **用途：**按需显示Torrhus/Safari已知仙女魂。
-- **读取内容：**文档固定坐标、本地位置、岛屿与收到的成功/已找到确认。
-- **实现：**`HuntingWorldRenderer`提交粉色原版Beacon Beam；确认后只隐藏10格内最近坐标，并按Profile保存。
-- **效果：**未确认收集的坐标显示粉色光柱；成功点击后立即消失。
-- **默认/对外：**总开关关闭；开启后两岛子开关预选；纯渲染。
+从 0.3.14-alpha1 开始，渲染和收集确认共用 `FairySoulWaypoint` 中的各岛坐标表。Mod API 的 `hub`、`mining_1`、`mining_2` 分别对应 Hub、Golemforge、Deep Caverns。等待岛屿信息期间，仅用带地点标记的明确区域名识别这三个岛。Rock Petting Zoo 等跨岛重名区域不能独立判岛。
+
+地图中的单一开关控制粉色信标显示，视野外的光柱跳过渲染。收到找到或已找到的确认后，只匹配十格以内的点位。优先使用同岛、同 Profile 最近 40 tick 内点击的点位。没有点击记录时匹配最近点，若六格内同时存在多个候选则保留光柱。沿用原 Profile 和岛屿坐标键，每个 Profile 可保存 512 条记录。
 
 ## 8. Critter Safari
 
