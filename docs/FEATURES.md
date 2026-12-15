@@ -4,12 +4,15 @@
 
 ## Player Appearance
 
-Open **General → Player Appearance**. **Player Proportions** and **First-Person View** are independent and off by default. Right-click either card for its settings.
+Open **General → Player Appearance** and right-click either card to adjust it. **Player Proportions** and **First-Person View** work independently. Both start off in a fresh configuration. These settings change only what you see. Reach, collision and camera position stay the same.
 
-- **Player Proportions** scales the head and body from 5% to 100%. The default target is your own player. Other players, armor and held items have separate settings. An eligible name tag follows the rendered model, including your own when **General → HUD → Show Own Name Tag** is enabled.
-- **First-Person View** adjusts how each hand and its items appear, including size (1% to 100%), position and rotation. Maps bypass these transforms. The two-hand option applies to a main-hand map with an empty offhand. Empty-hand hiding has an optional key binding under **Controls**.
+- **Player Proportions** adjusts head and body size independently from 5% to 100%. Start with **Chibi** (100% head, 35% body) or **Small** (65% for both). Presets change only those two values. By default, scaling applies only to you. **Scale other players** excludes mannequins.
+- **Scale armor** fits the helmet to the head and the remaining pieces to the body. Turn off **Scale held items** to keep items at full size while keeping them in the scaled hands. Visible name tags follow the model when standing and crouching. Your own tag still requires **General → HUD → Show Own Name Tag**.
+- **First-Person View** adjusts each hand’s size (1% to 100%), position and rotation. Hide the empty hand or shorten the visible arm to 50%–100%. Hiding it disables both shortening controls. A map in either hand keeps both hands in their vanilla positions. **Two-handed maps** applies only to a main-hand map with an empty offhand.
 
-Player Appearance works on the client and leaves physical reach, collision and camera position unchanged.
+In **0.3.14-alpha5+26.3**, bind **Open Player Appearance** under **Player Proportions** and **Toggle Empty Hand Visibility** under **First-Person View**. Both start unbound. Click the shortcut row and press a key or mouse button, optionally with modifiers. Press `Esc` while listening to clear it. Use shortcuts during gameplay with menus and chat closed. The empty-hand shortcut requires QCA’s First-Person View to be active. **Restore defaults** resets only the current page’s options and keeps both main switches and all bindings.
+
+QCA can import 26 appearance settings from the same game instance. It keeps the original file and your existing QCA bindings. If the source settings stay the same, your later QCA edits survive restarts. When a card says **Managed by another mod**, QCA saves your edits but leaves rendering to that mod.
 
 ## Wolf Slayer
 
@@ -239,7 +242,7 @@ Epic names use Minecraft's dark-purple `§5` instead of light-purple `§d`. Rari
 
 Starting with **0.3.14-alpha2+26.3**, enable **General → Commands → Middle Click /ld** to run `/ld` once in place of Pick Block. This shortcut is off by default. In Hypixel SkyBlock, close all menus and chat, return to mouse look, then press the mouse wheel. Holding, releasing or scrolling the wheel does not repeat the command.
 
-If the same button combination opens QCA settings or Shard Fusion, or activates Chat Peek, that shortcut takes priority. The F7/M7 terminal middle-click setting remains independent.
+If the same button combination opens QCA settings, Shard Fusion or Player Appearance, activates Chat Peek or toggles empty-hand visibility, that shortcut takes priority. When First-Person View is inactive, the empty-hand binding does not block `/ld`. The F7/M7 terminal middle-click setting remains independent.
 
 ## 10. Configuration and HUD styling
 

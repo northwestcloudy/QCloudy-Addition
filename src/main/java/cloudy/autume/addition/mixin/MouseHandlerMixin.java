@@ -65,15 +65,26 @@ public abstract class MouseHandlerMixin {
             return;
         }
 
-        if (button.button() != InputConstants.MOUSE_BUTTON_MIDDLE) return;
         var chat = ConfigManager.get().chat;
+        // Let vanilla update the held state for an explicitly bound Chat Peek chord.
+        if (chat.chatPeek && QCloudyAdditionClient.matchesMouseChord(
+                QCloudyAdditionClient.ChordAction.PEEK_CHAT, event)) return;
+        if (QCloudyAdditionClient.matchesMouseChord(QCloudyAdditionClient.ChordAction.OPEN_APPEARANCE, event)
+                && QCloudyAdditionClient.tryOpenPlayerAppearance(minecraft)) {
+            ci.cancel();
+            return;
+        }
+        if (QCloudyAdditionClient.matchesMouseChord(QCloudyAdditionClient.ChordAction.TOGGLE_EMPTY_HAND, event)
+                && QCloudyAdditionClient.tryToggleEmptyHand(minecraft)) {
+            ci.cancel();
+            return;
+        }
+
+        if (button.button() != InputConstants.MOUSE_BUTTON_MIDDLE) return;
         if (!chat.middleClickLd || !HypixelSessionTracker.isSkyBlockConfirmed()
                 || !minecraft.isWindowActive() || !minecraft.mouseHandler.isMouseGrabbed()
                 || minecraft.isPaused() || minecraft.level == null || minecraft.player == null
                 || minecraft.player.containerMenu != minecraft.player.inventoryMenu) return;
-        // Let vanilla update the held state for an explicitly bound Chat Peek chord.
-        if (chat.chatPeek && QCloudyAdditionClient.matchesMouseChord(
-                QCloudyAdditionClient.ChordAction.PEEK_CHAT, event)) return;
         var connection = minecraft.getConnection();
         if (connection == null || !connection.isAcceptingMessages()) return;
         connection.sendCommand("ld");

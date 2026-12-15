@@ -31,6 +31,19 @@ public abstract class KeyboardHandlerMixin {
                 QCloudyAdditionClient.ChordAction.OPEN_SHARD_FUSION, event)) {
             QCloudyAdditionClient.openShardFusionGuide(minecraft, null, "");
             ci.cancel();
+            return;
+        }
+        if (window == 0 || window != minecraft.getWindow().handle()) return;
+        if (ConfigManager.get().chat.chatPeek && QCloudyAdditionClient.matchesChord(
+                QCloudyAdditionClient.ChordAction.PEEK_CHAT, event)) return;
+        if (QCloudyAdditionClient.matchesChord(QCloudyAdditionClient.ChordAction.OPEN_APPEARANCE, event)
+                && QCloudyAdditionClient.tryOpenPlayerAppearance(minecraft)) {
+            ci.cancel();
+            return;
+        }
+        if (QCloudyAdditionClient.matchesChord(QCloudyAdditionClient.ChordAction.TOGGLE_EMPTY_HAND, event)
+                && QCloudyAdditionClient.tryToggleEmptyHand(minecraft)) {
+            ci.cancel();
         }
     }
 }

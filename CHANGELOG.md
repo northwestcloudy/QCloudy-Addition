@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.14-alpha5] - 2026-12-15
+
+- Added **Chibi** and **Small** presets to Player Appearance. Each page can now restore its own defaults without changing the other page, the main switches or your shortcuts.
+- Added a shortcut to open Player Appearance. You can now bind it and **Toggle Empty Hand Visibility** directly on their settings pages. Hiding the empty hand disables the arm size controls.
+- QCA now imports 26 appearance settings and compatible shortcuts from the same game instance. It keeps the original file and skips unchanged settings on later launches.
+- Fixed armor scaling twice, full-size items slipping out of scaled hands and name tags sitting too low while crouching. Scaling other players now leaves mannequins alone.
+
 ## [0.3.14-alpha4] - 2026-12-15
 
 - Added **General → Player Appearance** with independent **Player Proportions** and **First-Person View** controls. Adjust head and body size, held item and armor scaling, and each hand's size, position and rotation.

@@ -124,7 +124,23 @@ English, animations on, Minecraft bitmap font, shadow on, one-pixel cyan border,
 
 ### Show Own Name Tag
 
-`hudStyle.showOwnNameTag` defaults to off. When the rendered entity and the camera target are both the local player, `LivingEntityRendererMixin` relaxes only the camera comparison in `shouldShowName`. It leaves that comparison intact in first person, in container previews, while invisible or spectating, and when the team hides the name from its own members. Vanilla still handles F1, distance, attachment, `getDisplayName()` and the `BELOW_NAME` objective. QCA draws no extra HUD and never substitutes local health for a missing score.
+`hudStyle.showOwnNameTag` defaults to off. When the rendered entity and the camera target are both the local player, `LivingEntityRendererMixin` relaxes only the camera comparison in `shouldShowName`. It leaves that comparison intact in first person, in container previews, while invisible or spectating, and when the team hides the name from its own members. Vanilla still handles F1, distance, the initial attachment point, `getDisplayName()` and the `BELOW_NAME` objective. QCA draws no extra HUD and never substitutes local health for a missing score.
+
+### Player Appearance
+
+In **0.3.14-alpha5+26.3**, `PlayerVisualSettings` stores independent model and first-person switches. Chibi (100% head, 35% body) and Small (65% each) change only the two size values. Each page resets its own secondary settings, preserving both switches and key bindings.
+
+- `PlayerVisuals.scalesPlayer` checks entity type before choosing the local or other-player setting by ID. Mannequins share the player model but fail the type check. `PlayerArmorVisualsMixin` marks the armor models returned by `getArmorModel`. During `setupAnim`, each eligible model scales once around the feet. Marked models skip scaling when armor scaling is off.
+- `PlayerHeldItemMixin` keeps the scaled arm through vanilla grip placement. When item scaling is off, it cancels the body scale just before `ItemStackRenderState.submit`, preserving the grip on either hand.
+- `LivingEntityRendererMixin` adjusts an existing name tag only for an upright standing or crouching player outside spin attacks and death animations. It reads the entity’s crouch state before the avatar fields are populated and subtracts the vanilla 4.2-pixel crouch drop from the head pivot height.
+- `FirstPersonViewMixin` isolates each hand’s transform. Scoping or holding a map in either hand bypasses custom transforms. The map setting can switch a two-handed grip to one hand only when vanilla allows the two-handed grip.
+- The two appearance shortcuts require active gameplay with mouse look and no screen, overlay or open container. Opening the appearance group is independent of the switches. Toggling empty-hand visibility requires QCA’s first-person override and saves the result locally. A handled mouse binding takes priority over `/ld`.
+
+#### Same-instance settings
+
+`PlayerVisualMigration` reads `config/dynamic_player_model.json` in the current instance. If Dynamic Player Model is running, QCA validates the file when present and reads live settings before the other client registers its controls. It normalizes 26 values and saves them with a SHA-256 hash of the normalized settings in `config/qcloudy_addition.json`. A matching hash preserves edits made in QCA. A changed source can trigger another import. QCA leaves the source file intact.
+
+After a successful transfer, QCA handles the controls and rendering and redirects the corresponding Mod Menu entry. If transfer fails, the existing renderer stays active. `scaleme` and `viewmodel` also take precedence for their respective rendering paths. During `Options.load`, QCA imports the two legacy shortcuts from `options.txt` once if present, valid and free. Existing QCA bindings take priority. When taking over the active renderer without a recorded appearance shortcut, QCA inherits its default F8. An explicit unbinding stays unbound. The legacy entries remain in the file without registering duplicate controls.
 
 ## 3. Manual reconnect
 

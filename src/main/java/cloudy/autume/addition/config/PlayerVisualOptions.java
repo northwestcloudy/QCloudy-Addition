@@ -3,6 +3,7 @@ package cloudy.autume.addition.config;
 import cloudy.autume.addition.config.UnifiedModIntegration.NativeSetting;
 import cloudy.autume.addition.config.UnifiedModIntegration.ValueKind;
 import cloudy.autume.addition.i18n.ModText;
+import cloudy.autume.addition.render.PlayerVisuals;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,6 +12,19 @@ import java.util.function.Supplier;
 
 final class PlayerVisualOptions {
     private PlayerVisualOptions() {}
+
+    static boolean managedExternally(ConfigScreen.Feature feature) {
+        return (feature == ConfigScreen.Feature.PLAYER_PROPORTIONS && PlayerVisuals.modelManagedExternally())
+                || (feature == ConfigScreen.Feature.FIRST_PERSON_VIEW && PlayerVisuals.viewManagedExternally());
+    }
+
+    static boolean available(String id, PlayerVisualSettings config) {
+        return switch (id) {
+            case "compact_empty" -> !config.hideEmptyHand;
+            case "empty_scale" -> !config.hideEmptyHand && config.compactEmptyHand;
+            default -> true;
+        };
+    }
 
     static List<NativeSetting> rows(ConfigScreen.Feature feature, PlayerVisualSettings config) {
         if (feature == ConfigScreen.Feature.PLAYER_PROPORTIONS) {

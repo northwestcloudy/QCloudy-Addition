@@ -49,7 +49,9 @@
 | Torrhus shortcut | Explicit local `/th` input | None | Sends exact payload `warp torrhus` |
 | Helia shortcut | Explicit local `/helia` input | None | Sends exact payload `chapter torrhus` |
 | Show Own Name Tag | Camera view, local display name, team visibility and below-name score | Native name tag in third person, off by default | None |
-| Middle Click /ld | Player presses the mouse wheel in confirmed SkyBlock gameplay with no menu open | Off by default. Suppresses Pick Block for that press. | Dispatches `ld` once via the normal command path |
+| Player Appearance | Player type, pose, equipment, visible name tag, local settings and key presses | Changes model and hand rendering only. Reach, hitboxes and camera position are unchanged. A handled appearance shortcut consumes that press before `/ld`. | None |
+| Appearance settings import | The same instance’s appearance file or active settings and two legacy bindings in `options.txt` | Saves 26 settings and a source hash locally. Keeps the original file and existing QCA bindings. | None |
+| Middle Click /ld | Player presses the mouse wheel in confirmed SkyBlock gameplay with no menu open and no active QCA shortcut consuming the press | Off by default. Suppresses Pick Block for that press. | Dispatches `ld` once via the normal command path |
 
 ## Commands and chat
 

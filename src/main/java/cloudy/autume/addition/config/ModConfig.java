@@ -37,6 +37,7 @@ public final class ModConfig {
     public Keybinds keybinds = new Keybinds();
     public HudStyle hudStyle = new HudStyle();
     public PlayerVisualSettings playerVisuals = new PlayerVisualSettings();
+    public String playerVisualSourceHash = "";
 
     public void normalize() {
         if (!"en_us".equals(language) && !"zh_cn".equals(language)) language = "en_us";
@@ -461,11 +462,16 @@ public final class ModConfig {
         public int openConfigModifiers;
         public int peekChatModifiers;
         public int openShardFusionModifiers;
+        public int openAppearanceModifiers;
+        public int toggleEmptyHandModifiers;
+        public boolean playerVisualKeysImported;
 
         private void normalize() {
             openConfigModifiers &= 0x0F;
             peekChatModifiers &= 0x0F;
             openShardFusionModifiers &= 0x0F;
+            openAppearanceModifiers &= 0x0F;
+            toggleEmptyHandModifiers &= 0x0F;
         }
     }
 

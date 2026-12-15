@@ -123,7 +123,23 @@ Feesh 使用 Kotlin 委托设置，而不是可直接修改的公开字段。适
 
 ### 第三人称显示自己的名牌
 
-`hudStyle.showOwnNameTag` 默认为关闭。`LivingEntityRendererMixin` 仅在渲染对象与镜头跟随的实体都是本地玩家时，放宽 `shouldShowName` 中的相机实体比较。第一人称、容器预览、隐身、旁观以及队伍对本人隐藏名牌时保留原判定。原版继续处理 F1、距离、名牌位置、`getDisplayName()` 和 `BELOW_NAME` 计分项。无需额外绘制 HUD，也不会用本地生命值填充缺失的计分项。
+`hudStyle.showOwnNameTag` 默认为关闭。`LivingEntityRendererMixin` 仅在渲染对象与镜头跟随的实体都是本地玩家时，放宽 `shouldShowName` 中的相机实体比较。第一人称、容器预览、隐身、旁观以及队伍对本人隐藏名牌时保留原判定。原版继续处理 F1、距离、名牌初始位置、`getDisplayName()` 和 `BELOW_NAME` 计分项。无需额外绘制 HUD，也不会用本地生命值填充缺失的计分项。
+
+### 玩家外观
+
+在 **0.3.14-alpha5+26.3** 中，`PlayerVisualSettings` 分别保存第三人称模型和第一人称手持视角的开关。大头预设（头部 100%、身体 35%）和小型预设（两者均为 65%）只改这两项比例。每页只重置本页的二级设置，保留两个总开关与快捷键。
+
+- `PlayerVisuals.scalesPlayer` 先检查实体类型，再按实体 ID 区分自己和其他玩家，排除共用玩家模型的人偶。`PlayerArmorVisualsMixin` 标记 `getArmorModel` 返回的盔甲模型。每个符合条件的模型只在 `setupAnim` 中围绕脚底缩放一次。关闭盔甲缩放后，带标记的模型跳过缩放。
+- `PlayerHeldItemMixin` 保留手臂缩放，让原版先确定握点。关闭物品缩放时，直到调用 `ItemStackRenderState.submit` 前才抵消身体缩放，因此左右手的握点都保持不变。
+- `LivingEntityRendererMixin` 只调整站立或下蹲玩家已有的名牌位置，跳过倒立、旋转攻击和死亡动画。此时玩家渲染状态尚未填完，因此直接读取实体是否下蹲。下蹲时从头部旋转中心的高度中扣除原版下移的 4.2 个模型像素。
+- `FirstPersonViewMixin` 分别处理主副手的变换。使用望远镜或任一只手持地图时，跳过自定义变换。只有原版允许双手持地图时，地图选项才能将其改为单手。
+- 两个外观快捷键都要求游戏窗口处于活动状态、鼠标控制视角，且没有打开菜单、覆盖层或容器。打开外观页不受两个总开关限制。切换空手显示需要 QCA 的手持视角已生效，结果会保存到本地。鼠标快捷键生效时优先于 `/ld`。
+
+#### 同一实例的设置迁移
+
+`PlayerVisualMigration` 读取当前实例的 `config/dynamic_player_model.json`。若 Dynamic Player Model 正在运行，QCA 会在其注册快捷键前检查已有文件并读取运行时设置。QCA 将 26 项设置规范化，并将这些值及其 SHA-256 摘要保存到 `config/qcloudy_addition.json`。摘要相同时保留用户后来在 QCA 中的修改，来源设置变化后可再次导入。原文件保持不变。
+
+迁移成功后，QCA 接管渲染和按键，并将对应的 Mod Menu 入口指向玩家外观页。若迁移失败，原有渲染继续生效。`scaleme` 和 `viewmodel` 也各自优先控制对应的渲染。加载 `options.txt` 时，`Options.load` 会检查两项旧快捷键，只导入有效且未占用的按键，且只导入一次，已有 QCA 绑定优先。若接管时没有原外观页按键记录，沿用默认的 F8。手动解绑的按键保持未绑定。旧条目仍保存在文件中，不会重复注册。
 
 ## 3. 手动重新连接
 

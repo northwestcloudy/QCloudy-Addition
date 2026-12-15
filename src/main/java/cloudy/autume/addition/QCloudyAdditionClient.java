@@ -14,6 +14,7 @@ import cloudy.autume.addition.dungeon.DungeonQuickViewManager;
 import cloudy.autume.addition.hud.HudRenderer;
 import cloudy.autume.addition.i18n.ModText;
 import cloudy.autume.addition.input.HotkeyInputs;
+import cloudy.autume.addition.input.PlayerVisualKeyMigration;
 import cloudy.autume.addition.inventory.ItemTimestampTooltip;
 import cloudy.autume.addition.inventory.CenturyCakeEffectsScreen;
 import cloudy.autume.addition.inventory.CenturyCakeManager;
@@ -100,15 +101,18 @@ public final class QCloudyAdditionClient implements ClientModInitializer {
     private static final KeyMapping OPEN_SHARD_FUSION = KeyMappingHelper.registerKeyMapping(new KeyMapping(
             "key.qcloudy_addition.open_shard_fusion", MinecraftInputCompat.KEYBOARD,
             InputConstants.UNKNOWN.getValue(), KEY_CATEGORY));
-    private static final String[] COMMAND_ALIASES = {"qca", "qc"};
+    private static final KeyMapping OPEN_APPEARANCE = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+            "key.qcloudy_addition.open_appearance", MinecraftInputCompat.KEYBOARD,
+            InputConstants.UNKNOWN.getValue(), KEY_CATEGORY));
     private static final KeyMapping TOGGLE_EMPTY_HAND = KeyMappingHelper.registerKeyMapping(new KeyMapping(
             "key.qcloudy_addition.toggle_empty_hand", MinecraftInputCompat.KEYBOARD,
             InputConstants.UNKNOWN.getValue(), KEY_CATEGORY));
+    private static final String[] COMMAND_ALIASES = {"qca", "qc"};
     private int ticks;
 
     @Override
     public void onInitializeClient() {
-        ConfigManager.load();
+        cloudy.autume.addition.config.PlayerVisualMigration.initialize();
         PARTY_AUTO_ACCEPT.load();
         GUILD_ROSTERS.load();
         ShardWarehouseManager.load();
@@ -144,14 +148,6 @@ public final class QCloudyAdditionClient implements ClientModInitializer {
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (TOGGLE_EMPTY_HAND.consumeClick()) {
-                if (client.player != null && MinecraftClientCompat.screen(client) == null
-                        && PlayerVisuals.viewEnabled()) {
-                    var visuals = ConfigManager.get().playerVisuals;
-                    visuals.hideEmptyHand = !visuals.hideEmptyHand;
-                    ConfigManager.save();
-                }
-            }
             ticks++;
             IntegrationScanService.tick();
             if (ticks % 20 == 0) {
@@ -324,6 +320,27 @@ public final class QCloudyAdditionClient implements ClientModInitializer {
 
     public static void clearChord(ChordAction action) {
         setChord(action, InputConstants.UNKNOWN, 0);
+    }
+
+    private static boolean acceptsAppearanceShortcut(Minecraft client) {
+        return client.isWindowActive() && client.mouseHandler.isMouseGrabbed()
+                && !client.isPaused() && client.level != null && client.player != null
+                && client.player.containerMenu == client.player.inventoryMenu
+                && MinecraftClientCompat.screen(client) == null && !MinecraftClientCompat.hasOverlay(client);
+    }
+
+    public static boolean tryOpenPlayerAppearance(Minecraft client) {
+        if (!acceptsAppearanceShortcut(client)) return false;
+        MinecraftClientCompat.setScreen(client, ConfigScreen.playerAppearance(null));
+        return true;
+    }
+
+    public static boolean tryToggleEmptyHand(Minecraft client) {
+        if (!PlayerVisuals.viewEnabled() || !acceptsAppearanceShortcut(client)) return false;
+        var visuals = ConfigManager.get().playerVisuals;
+        visuals.hideEmptyHand = !visuals.hideEmptyHand;
+        ConfigManager.save();
+        return true;
     }
 
     public static boolean openShardFusionGuide(Minecraft client, Screen parent, String initialQuery) {
@@ -571,6 +588,17 @@ public final class QCloudyAdditionClient implements ClientModInitializer {
         return builder.buildFuture();
     }
 
+    // Called once after vanilla loads the user's existing bindings, before its own resetMapping().
+    public static void importAppearanceKeys(String open, String empty) {
+        var bindings = ConfigManager.get().keybinds;
+        PlayerVisualKeyMigration.plan(bindings, open, empty, action -> key(action).saveString()).ifPresent(plan -> {
+            if (plan.open() != null) OPEN_APPEARANCE.setKey(plan.open());
+            if (plan.empty() != null) TOGGLE_EMPTY_HAND.setKey(plan.empty());
+            bindings.playerVisualKeysImported = true;
+            ConfigManager.save();
+        });
+    }
+
     private static void setChord(ChordAction action, InputConstants.Key input, int modifiers) {
         key(action).setKey(input);
         setModifiers(action, MinecraftInputCompat.canonicalModifiers(modifiers));
@@ -583,6 +611,8 @@ public final class QCloudyAdditionClient implements ClientModInitializer {
             case OPEN_CONFIG -> OPEN_CONFIG;
             case PEEK_CHAT -> PEEK_CHAT;
             case OPEN_SHARD_FUSION -> OPEN_SHARD_FUSION;
+            case OPEN_APPEARANCE -> OPEN_APPEARANCE;
+            case TOGGLE_EMPTY_HAND -> TOGGLE_EMPTY_HAND;
         };
     }
 
@@ -592,6 +622,8 @@ public final class QCloudyAdditionClient implements ClientModInitializer {
             case OPEN_CONFIG -> keybinds.openConfigModifiers;
             case PEEK_CHAT -> keybinds.peekChatModifiers;
             case OPEN_SHARD_FUSION -> keybinds.openShardFusionModifiers;
+            case OPEN_APPEARANCE -> keybinds.openAppearanceModifiers;
+            case TOGGLE_EMPTY_HAND -> keybinds.toggleEmptyHandModifiers;
         };
     }
 
@@ -601,6 +633,8 @@ public final class QCloudyAdditionClient implements ClientModInitializer {
             case OPEN_CONFIG -> keybinds.openConfigModifiers = modifiers;
             case PEEK_CHAT -> keybinds.peekChatModifiers = modifiers;
             case OPEN_SHARD_FUSION -> keybinds.openShardFusionModifiers = modifiers;
+            case OPEN_APPEARANCE -> keybinds.openAppearanceModifiers = modifiers;
+            case TOGGLE_EMPTY_HAND -> keybinds.toggleEmptyHandModifiers = modifiers;
         }
     }
 
@@ -613,7 +647,9 @@ public final class QCloudyAdditionClient implements ClientModInitializer {
     public enum ChordAction {
         OPEN_CONFIG,
         PEEK_CHAT,
-        OPEN_SHARD_FUSION
+        OPEN_SHARD_FUSION,
+        OPEN_APPEARANCE,
+        TOGGLE_EMPTY_HAND
     }
 
     private static void resetTrackers() {

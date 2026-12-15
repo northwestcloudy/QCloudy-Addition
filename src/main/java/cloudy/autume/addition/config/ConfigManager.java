@@ -27,10 +27,13 @@ public final class ConfigManager {
     }
 
     public static void load() {
+        tryLoad();
+    }
+
+    static boolean tryLoad() {
         Path source = Files.isRegularFile(FILE) ? FILE : LEGACY_FILE;
         if (!Files.isRegularFile(source)) {
-            save();
-            return;
+            return trySave();
         }
         try {
             ModConfig loaded = GSON.fromJson(Files.readString(source, StandardCharsets.UTF_8), ModConfig.class);
@@ -39,14 +42,20 @@ public final class ConfigManager {
                 loaded.normalize();
                 config = loaded;
                 if (!source.equals(FILE) || previousVersion < loaded.configVersion) save();
+                return true;
             }
         } catch (Exception exception) {
             LOGGER.error("Could not read {}; using safe defaults", source, exception);
             config = new ModConfig();
         }
+        return false;
     }
 
     public static void save() {
+        trySave();
+    }
+
+    static boolean trySave() {
         try {
             config.normalize();
             Files.createDirectories(FILE.getParent());
@@ -57,8 +66,10 @@ public final class ConfigManager {
             } catch (IOException ignored) {
                 Files.move(temporary, FILE, StandardCopyOption.REPLACE_EXISTING);
             }
+            return true;
         } catch (IOException exception) {
             LOGGER.error("Could not save {}", FILE, exception);
+            return false;
         }
     }
 }

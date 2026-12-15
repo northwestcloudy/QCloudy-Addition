@@ -66,7 +66,8 @@ final class FeatureSettingsScreen extends Screen {
                 windowX + 42, windowY + 10, Math.max(1, windowWidth - 54), AcaUiTheme.TEXT);
         AcaUiTheme.button(graphics, font, "‹", windowX + 10, windowY + 8, 24, 18,
                 AcaUiTheme.contains(mouseX, mouseY, windowX + 10, windowY + 8, 24, 18), false);
-        String hint = ModText.get("config.feature_settings_hint");
+        String hint = ModText.get(PlayerVisualOptions.managedExternally(feature)
+                ? "config.player_visuals.paused_hint" : "config.feature_settings_hint");
         drawFittedText(graphics, hint, windowX + 12, windowY + 43,
                 Math.max(1, windowWidth - 24));
 
@@ -154,15 +155,16 @@ final class FeatureSettingsScreen extends Screen {
             SliderLayout slider = sliderLayout(x, rowWidth);
             int trackEnd = slider.trackX() + slider.trackWidth();
             int labelWidth = Math.max(1, slider.trackX() - x - 18);
-            drawFittedText(graphics, setting.label(), x + 10, y + 9, labelWidth);
+            drawFittedText(graphics, Component.literal(setting.label()), x + 10, y + 9, labelWidth,
+                    available ? AcaUiTheme.TEXT : AcaUiTheme.TEXT_DIM);
             int trackY = y + 12;
             int knobX = slider.trackX() + (int) Math.round(setting.sliderFraction() * slider.trackWidth());
             graphics.fill(slider.trackX(), trackY, trackEnd, trackY + 3, 0xFF69747A);
-            graphics.fill(slider.trackX(), trackY, knobX, trackY + 3, AcaUiTheme.ACCENT);
-            graphics.fill(knobX - 4, y + 7, knobX + 5, y + 21, 0xFFBCEEFF);
+            graphics.fill(slider.trackX(), trackY, knobX, trackY + 3, available ? AcaUiTheme.ACCENT : AcaUiTheme.BORDER);
+            graphics.fill(knobX - 4, y + 7, knobX + 5, y + 21, available ? 0xFFBCEEFF : AcaUiTheme.TEXT_DIM);
             graphics.outline(knobX - 4, y + 7, 9, 14, AcaUiTheme.ACCENT_DARK);
             drawFittedTextRight(graphics, value, x + rowWidth - 10, y + 9,
-                    Math.max(1, rowWidth - trackEnd + x - 10), AcaUiTheme.TEXT_MUTED);
+                    Math.max(1, rowWidth - trackEnd + x - 10), available ? AcaUiTheme.TEXT_MUTED : AcaUiTheme.TEXT_DIM);
             return;
         }
         if (setting.dropdown()) {
@@ -286,10 +288,22 @@ final class FeatureSettingsScreen extends Screen {
 
     private List<Setting> settings() {
         List<Setting> rows = new ArrayList<>();
-        if (feature == ConfigScreen.Feature.PLAYER_PROPORTIONS
-                || feature == ConfigScreen.Feature.FIRST_PERSON_VIEW) {
-            return PlayerVisualOptions.rows(feature, ConfigManager.get().playerVisuals)
-                    .stream().map(Setting::new).toList();
+        if (isPlayerVisualPage()) {
+            if (feature == ConfigScreen.Feature.FIRST_PERSON_VIEW) {
+                rows.add(new Setting(Kind.EMPTY_HAND_KEY, "key.qcloudy_addition.toggle_empty_hand"));
+            }
+            for (var option : PlayerVisualOptions.rows(feature, ConfigManager.get().playerVisuals)) {
+                rows.add(new Setting(option));
+            }
+            if (feature == ConfigScreen.Feature.PLAYER_PROPORTIONS) {
+                rows.add(new Setting(Kind.CHIBI_PRESET, "config.player_visuals.chibi"));
+                rows.add(new Setting(Kind.SMALL_PRESET, "config.player_visuals.small"));
+                rows.add(new Setting(Kind.OPEN_APPEARANCE_KEY, "key.qcloudy_addition.open_appearance"));
+                rows.add(new Setting(Kind.RESET_PROPORTIONS, "config.player_visuals.reset_proportions"));
+            } else {
+                rows.add(new Setting(Kind.RESET_FIRST_PERSON, "config.player_visuals.reset_first_person"));
+            }
+            return rows;
         }
         // The death-save alert card is a plain master toggle, not a HUD. Keep a
         // defensive empty settings page so it can never fall through to the
@@ -474,6 +488,10 @@ final class FeatureSettingsScreen extends Screen {
         return rows;
     }
 
+    private boolean isPlayerVisualPage() {
+        return feature == ConfigScreen.Feature.PLAYER_PROPORTIONS || feature == ConfigScreen.Feature.FIRST_PERSON_VIEW;
+    }
+
     static boolean usesHudAppearanceSettings(ConfigScreen.@Nullable Feature feature) {
         return feature != null && feature.hudType() != null;
     }
@@ -635,7 +653,7 @@ final class FeatureSettingsScreen extends Screen {
     private void activate(Setting setting) {
         ModConfig config = ConfigManager.get();
         if (setting.externalSetting != null) {
-            setting.externalSetting.toggleOrCycle();
+            if (setting.externalSetting.toggleOrCycle() && isPlayerVisualPage()) ConfigManager.save();
             return;
         }
         if (setting.huntingOption != null) {
@@ -664,6 +682,12 @@ final class FeatureSettingsScreen extends Screen {
                 contentScrollbar.cancelDrag();
             }
             case EXTERNAL_STATUS -> { }
+            case OPEN_APPEARANCE_KEY -> listeningChord = QCloudyAdditionClient.ChordAction.OPEN_APPEARANCE;
+            case EMPTY_HAND_KEY -> listeningChord = QCloudyAdditionClient.ChordAction.TOGGLE_EMPTY_HAND;
+            case CHIBI_PRESET -> config.playerVisuals.apply(PlayerVisualSettings.Preset.CHIBI);
+            case SMALL_PRESET -> config.playerVisuals.apply(PlayerVisualSettings.Preset.SMALL);
+            case RESET_PROPORTIONS -> config.playerVisuals.resetProportions();
+            case RESET_FIRST_PERSON -> config.playerVisuals.resetFirstPerson();
             case INTEGRATION_SCAN_REFRESH -> {
                 UnifiedModIntegration.ScanView view = integrationScanView();
                 MinecraftClientCompat.setScreen(minecraft, new IntegrationScanConfirmScreen(this, view, () -> {
@@ -927,6 +951,7 @@ final class FeatureSettingsScreen extends Screen {
 
     enum Kind {
         PROVIDER, EXTERNAL_STATUS,
+        OPEN_APPEARANCE_KEY, EMPTY_HAND_KEY, CHIBI_PRESET, SMALL_PRESET, RESET_PROPORTIONS, RESET_FIRST_PERSON,
         INTEGRATION_SCAN_PROGRESS, INTEGRATION_SCAN_CURRENT, INTEGRATION_SCAN_SUMMARY,
         INTEGRATION_SCAN_PROVIDERS, INTEGRATION_SCAN_EVENT_1, INTEGRATION_SCAN_EVENT_2,
         INTEGRATION_SCAN_EVENT_3, INTEGRATION_SCAN_REFRESH,
@@ -1072,7 +1097,12 @@ final class FeatureSettingsScreen extends Screen {
                 case OPEN_DUNGEON_REQUIREMENTS -> onOff(config.dungeons.partyFinderAutoKick.enabled);
                 case OPEN_SHARD_GUIDE, OPEN_SHARD_PLANNER ->
                         ModText.get(available() ? "config.open" : "config.integration.unavailable");
-                case SHARD_GUIDE_KEY, OPEN_CONFIG_KEY, CHAT_PEEK_KEY -> {
+                case CHIBI_PRESET, SMALL_PRESET -> {
+                    var preset = kind == Kind.CHIBI_PRESET ? PlayerVisualSettings.Preset.CHIBI : PlayerVisualSettings.Preset.SMALL;
+                    yield preset.head + "% / " + preset.body + "%";
+                }
+                case RESET_PROPORTIONS, RESET_FIRST_PERSON -> ModText.get("config.player_visuals.reset");
+                case SHARD_GUIDE_KEY, OPEN_CONFIG_KEY, CHAT_PEEK_KEY, EMPTY_HAND_KEY, OPEN_APPEARANCE_KEY -> {
                     QCloudyAdditionClient.ChordAction action = chordAction();
                     yield action == listeningChord ? ModText.get("config.key.waiting")
                             : QCloudyAdditionClient.chordName(action);
@@ -1172,7 +1202,10 @@ final class FeatureSettingsScreen extends Screen {
         }
 
         boolean available() {
-            if (externalSetting != null) return externalSetting.editable() && externalSetting.value() != null;
+            if (externalSetting != null) {
+                return externalSetting.editable() && externalSetting.value() != null
+                        && (!isPlayerVisualPage() || PlayerVisualOptions.available(externalSetting.id, ConfigManager.get().playerVisuals));
+            }
             if (partyCommandOption != null) {
                 return partyCommandChildSettingsAvailable(ConfigManager.get(), localPartyCommand);
             }
@@ -1369,6 +1402,8 @@ final class FeatureSettingsScreen extends Screen {
                 case SHARD_GUIDE_KEY -> QCloudyAdditionClient.ChordAction.OPEN_SHARD_FUSION;
                 case OPEN_CONFIG_KEY -> QCloudyAdditionClient.ChordAction.OPEN_CONFIG;
                 case CHAT_PEEK_KEY -> QCloudyAdditionClient.ChordAction.PEEK_CHAT;
+                case OPEN_APPEARANCE_KEY -> QCloudyAdditionClient.ChordAction.OPEN_APPEARANCE;
+                case EMPTY_HAND_KEY -> QCloudyAdditionClient.ChordAction.TOGGLE_EMPTY_HAND;
                 default -> null;
             };
         }

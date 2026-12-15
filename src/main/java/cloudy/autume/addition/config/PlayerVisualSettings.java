@@ -17,6 +17,44 @@ public final class PlayerVisualSettings {
     public Hand main = new Hand();
     public Hand off = new Hand();
 
+    enum Preset {
+        CHIBI(100, 35), SMALL(65, 65);
+
+        final int head;
+        final int body;
+
+        Preset(int head, int body) {
+            this.head = head;
+            this.body = body;
+        }
+    }
+
+    void apply(Preset preset) {
+        headPercent = preset.head;
+        bodyPercent = preset.body;
+    }
+
+    // Each page owns only its secondary settings. Keep both master switches and key bindings.
+    void resetProportions() {
+        var defaults = new PlayerVisualSettings();
+        ownPlayer = defaults.ownPlayer;
+        otherPlayers = defaults.otherPlayers;
+        scaleHeldItems = defaults.scaleHeldItems;
+        scaleArmor = defaults.scaleArmor;
+        headPercent = defaults.headPercent;
+        bodyPercent = defaults.bodyPercent;
+    }
+
+    void resetFirstPerson() {
+        var defaults = new PlayerVisualSettings();
+        compactEmptyHand = defaults.compactEmptyHand;
+        hideEmptyHand = defaults.hideEmptyHand;
+        twoHandedMaps = defaults.twoHandedMaps;
+        emptyHandPercent = defaults.emptyHandPercent;
+        main = defaults.main;
+        off = defaults.off;
+    }
+
     public void normalize() {
         headPercent = Math.clamp(headPercent, 5, 100);
         bodyPercent = Math.clamp(bodyPercent, 5, 100);

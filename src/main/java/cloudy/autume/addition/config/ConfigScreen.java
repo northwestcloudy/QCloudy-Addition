@@ -68,6 +68,12 @@ public final class ConfigScreen extends Screen {
         this(parent, null);
     }
 
+    public static ConfigScreen playerAppearance(@Nullable Screen parent) {
+        ConfigScreen screen = new ConfigScreen(parent);
+        screen.groupExpansionState.toggle(ModText.get(FeatureGroup.PLAYER_VISUALS.key));
+        return screen;
+    }
+
     public ConfigScreen(@Nullable Screen parent, @Nullable HudFocus focus) {
         super(Component.literal("QCloudy_Addition"));
         this.parent = parent;
@@ -371,10 +377,13 @@ public final class ConfigScreen extends Screen {
         for (int i = 0; i < shown; i++) {
             graphics.text(font, lines.get(i), x + 10, y + 24 + i * 10, AcaUiTheme.TEXT_MUTED, false);
         }
-        String provider = feature.selectedProvider().displayName;
-        String footer = feature.group + " · " + provider;
+        var provider = feature.selectedProvider();
+        boolean paused = enabled && provider == UnifiedModIntegration.Provider.QCLOUDY
+                && PlayerVisualOptions.managedExternally(feature.qcloudyFeature);
+        String footer = paused ? ModText.get("config.player_visuals.paused")
+                : feature.group + " · " + provider.displayName;
         drawFittedText(graphics, Component.literal(footer), x + 10, y + cardHeight - 15,
-                Math.max(1, cardWidth - 20), AcaUiTheme.TEXT_DIM);
+                Math.max(1, cardWidth - 20), paused ? AcaUiTheme.ACCENT : AcaUiTheme.TEXT_DIM);
     }
 
     private void drawCompatibilityReportCard(GuiGraphicsExtractor graphics, int x, int y, int cardWidth,

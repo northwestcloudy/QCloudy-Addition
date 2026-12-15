@@ -1,6 +1,7 @@
 package cloudy.autume.addition.render;
 
 import cloudy.autume.addition.config.ConfigManager;
+import cloudy.autume.addition.config.PlayerVisualMigration;
 import cloudy.autume.addition.config.PlayerVisualSettings;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -11,7 +12,7 @@ import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -20,9 +21,17 @@ public final class PlayerVisuals {
     private static final float BODY_HEIGHT = 12.0f;
     private static final float LEG_HEIGHT = 12.0f;
     private static final float HEAD_HEIGHT = 8.0f;
+    // HumanoidModel.setupAnim lowers the head pivot by this many model pixels when crouching.
+    private static final float CROUCH_HEAD_DROP = 4.2f;
     private static final float AVATAR_BLOCKS_PER_PIXEL = 0.9375f / 16.0f;
-    private static final boolean EXTERNAL_MODEL = installed("dynamic_player_model") || installed("scaleme");
-    private static final boolean EXTERNAL_VIEW = installed("dynamic_player_model") || installed("viewmodel");
+    private static final boolean HAS_SOURCE = installed("dynamic_player_model");
+    private static final boolean EXTERNAL_MODEL = installed("scaleme");
+    private static final boolean EXTERNAL_VIEW = installed("viewmodel");
+
+    /** Armor and skin use separate instances of the same PlayerModel class. */
+    public interface ArmorModel {
+        void qca$markArmor();
+    }
 
     private PlayerVisuals() {}
 
@@ -34,18 +43,28 @@ public final class PlayerVisuals {
         return ConfigManager.get().playerVisuals;
     }
 
-    public static boolean scales(AvatarRenderState state) {
-        return state != null && scalesPlayer(state.id);
+    public static boolean modelManagedExternally() {
+        return EXTERNAL_MODEL || (HAS_SOURCE && !PlayerVisualMigration.takenOver());
     }
 
-    public static boolean scalesPlayer(int entityId) {
-        if (EXTERNAL_MODEL || !settings().modelEnabled) return false;
+    public static boolean viewManagedExternally() {
+        return EXTERNAL_VIEW || (HAS_SOURCE && !PlayerVisualMigration.takenOver());
+    }
+
+    public static boolean scales(AvatarRenderState state) {
+        return state != null && scalesPlayer(state.entityType, state.id);
+    }
+
+    public static boolean scalesPlayer(EntityType<?> type, int entityId) {
+        if (modelManagedExternally() || !settings().modelEnabled) return false;
         var local = Minecraft.getInstance().player;
-        return local != null && (entityId == local.getId() ? settings().ownPlayer : settings().otherPlayers);
+        // Mannequins also use AvatarRenderState and PlayerModel.
+        return local != null && type == local.getType()
+                && (entityId == local.getId() ? settings().ownPlayer : settings().otherPlayers);
     }
 
     public static boolean viewEnabled() {
-        return !EXTERNAL_VIEW && settings().viewEnabled;
+        return !viewManagedExternally() && settings().viewEnabled;
     }
 
     public static boolean twoHandedMaps(boolean vanilla) {
@@ -95,15 +114,20 @@ public final class PlayerVisuals {
         part.zScale *= scale;
     }
 
-    public static void applyArmor(PoseStack pose, EquipmentSlot slot) {
-        float body = settings().bodyPercent / 100.0f;
-        float scale = slot == EquipmentSlot.HEAD ? settings().headPercent / 100.0f : body;
-        pose.translate(0.0f, (BODY_HEIGHT + LEG_HEIGHT) * (1.0f - body) / 16.0f, 0.0f);
-        pose.scale(scale, scale, scale);
+    public static void restoreHeldItemSize(PoseStack pose, PlayerVisualSettings config) {
+        if (config.scaleHeldItems || config.bodyPercent == 100) return;
+        float inverse = 100.0f / config.bodyPercent;
+        pose.scale(inverse, inverse, inverse);
     }
 
     public static Vec3 nameTagAttachment(Vec3 vanilla, float avatarScale, PlayerVisualSettings config) {
-        float missingPixels = ((BODY_HEIGHT + LEG_HEIGHT) * (100 - config.bodyPercent)
+        return nameTagAttachment(vanilla, avatarScale, config, false);
+    }
+
+    public static Vec3 nameTagAttachment(Vec3 vanilla, float avatarScale, PlayerVisualSettings config,
+                                         boolean crouching) {
+        float pivotHeight = BODY_HEIGHT + LEG_HEIGHT - (crouching ? CROUCH_HEAD_DROP : 0.0f);
+        float missingPixels = (pivotHeight * (100 - config.bodyPercent)
                 + HEAD_HEIGHT * (100 - config.headPercent)) / 100.0f;
         return missingPixels == 0.0f ? vanilla
                 : vanilla.add(0.0, -missingPixels * AVATAR_BLOCKS_PER_PIXEL * avatarScale, 0.0);

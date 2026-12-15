@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.scores.Team;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -21,11 +22,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class LivingEntityRendererMixin {
     @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V", at = @At("TAIL"))
     private void qca$anchorNameTag(LivingEntity entity, LivingEntityRenderState state, float tick, CallbackInfo ci) {
-        if (state.nameTag != null && state.nameTagAttachment != null
-                && state instanceof AvatarRenderState && PlayerVisuals.scalesPlayer(entity.getId())) {
-            state.nameTagAttachment = PlayerVisuals.nameTagAttachment(
-                    state.nameTagAttachment, state.scale, PlayerVisuals.settings());
-        }
+        if (!(state instanceof AvatarRenderState) || state.nameTag == null || state.nameTagAttachment == null) return;
+        // A vertical height correction would put the name below a swimming, sleeping or flying player.
+        if ((state.pose != Pose.STANDING && state.pose != Pose.CROUCHING)
+                || state.isUpsideDown || state.isAutoSpinAttack || state.deathTime > 0) return;
+        // AvatarRenderer populates the avatar ID and crouch flag after this superclass call.
+        if (!PlayerVisuals.scalesPlayer(state.entityType, entity.getId())) return;
+        state.nameTagAttachment = PlayerVisuals.nameTagAttachment(
+                state.nameTagAttachment, state.scale, PlayerVisuals.settings(), entity.isCrouching());
     }
 
     // Only change the camera identity comparison. Vanilla still handles F1, distance,
