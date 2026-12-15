@@ -62,6 +62,10 @@ The quick view contacts only `https://api.qcloudy.net`; the mod never contains o
 - **Dwarven Mines Map** — the supplied single-layer overview with 12 individually shaped region blocks and a live red player arrow. One continuous approximate transform maps the local player's real-time X/Z across the complete background; Y and scoreboard sub-location names are deliberately excluded, so bridges above The Mist cannot make the marker jump between regions. Point-of-interest labels remain English.
 - **Glacite Tunnels Layer Map** — low, middle, and high tunnel images share one coordinate system. The displayed layer changes at Y 126 and Y 143; the live arrow remains spatially consistent between layers. Generated English point-of-interest cards use collision avoidance so nearby locations never overlap.
 
+### External resource packs
+
+Starting in **0.3.14-alpha9+26.3**, place a compatible `.qca` file directly in your instance’s `resourcepacks` folder and select it under **Options → Resource Packs**. It applies globally while selected. QCA ships the loader only. See [external resource packs](docs/FEATURES.md#external-resource-packs).
+
 ### Slayer
 
 Under [**SLAYER → Wolf Slayer**](docs/FEATURES.md#wolf-slayer), **Wolf Slayer Helper** controls your boss and possession highlights. From **0.3.14-alpha8+26.3**, you can enable **Hide extra Wolf Slayer tags** independently. It hides summoned wolves’ nameplates and the `SLAYER BOSS` owner lines attached to wolf bosses or summons in SkyBlock. This applies to your encounters and other players’ encounters. You still see each boss’s name and health, including Packmaster Soul in T5. Both settings default to off.

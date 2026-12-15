@@ -2,6 +2,13 @@
 
 Release `0.3.13` 面向 Minecraft 26.2 和 26.3。两个版本的依赖要求见[安装说明](../README_zh_CN.md#安装)。
 
+## 外置资源包
+
+QCA 扩展原版的压缩包后缀检查，仅接受本地资源包目录下的普通 `.qca` 文件。文件采用 ZIP 容器，根目录放置 `pack.mcmeta` 和资源目录。原版负责校验元数据、选择、排序和重载。QCA 不落盘解压，也不执行资源包中的代码。
+
+- 物品定义放在 `assets/qcloudy_addition/items/overrides/minecraft/<物品名>.json` 或 `assets/qcloudy_addition/items/overrides/skyblock/<小写物品ID>.json`，贴图和模型使用独立命名空间。渲染时先排除纸张，随后精确匹配 SkyBlock ID。普通规则只替换与物品基础 ID 一致的原模型，优先级更高的原版物品定义、模型或同名贴图优先。
+- 26.3 的 `assets/qcloudy_addition/sky/overworld.json` 支持最多八层天空。每层读取同一包内的 `assets/qcloudy_addition/textures/sky/<file>.png`，布局为三列两行。`start`、`full`、`fade`、`end` 分别表示开始淡入、完全显示、开始淡出和结束的时刻，以午夜起算的分钟数表示。`rotation` 为每日旋转圈数，`additive` 控制叠加混合。客户端先画天空再画日月，停用后释放网格，重载后重新读取天空和物品规则。
+
 ## 狼 Slayer
 
 **「Slayer → 狼 Slayer」** 下有两个独立开关。「Wolf Slayer辅助」使用 `wolfSlayer.enabled`。旧配置中的 `bossHighlight` 或 `svenP2Solver` 任一启用就会开启全部辅助，旧总开关已关闭时除外。原先只开 Boss 高亮也会启用附身判断。新配置和原先只开 HUD 的配置默认关闭。

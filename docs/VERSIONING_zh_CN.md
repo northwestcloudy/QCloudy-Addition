@@ -10,7 +10,7 @@ QCloudy_Addition 将模组核心版本、Minecraft 目标版本、发布通道�
 - 每一次新的 Alpha 产物交付都必须在构建前把 `alpha_iteration` 精确递增一次。即使只是纠正后重新构建，也不得复用上一份交付的 Alpha 编号。
 - Beta 是公开测试通道，但不是稳定更新候选；Release 是游戏内更新检查追踪的稳定通道。
 
-当前开发版本为 **0.3.14-alpha8+26.3**。稳定版仍为 0.3.13，更新基线为 3。
+当前开发版本为 **0.3.14-alpha9+26.3**。稳定版仍为 0.3.13，更新基线为 3。
 
 ## Alpha 序号重置
 
@@ -23,7 +23,7 @@ Alpha 序号只属于当前核心版本周期，不是跨版本永久累加的�
 
 ## 产物格式
 
-- Alpha：`QCloudy_Addition-0.3.14-alpha8+26.3.jar`。
+- Alpha：`QCloudy_Addition-0.3.14-alpha9+26.3.jar`。
 - Beta：`QCloudy_Addition-0.3.11+26.3-Beta.jar` 或 `QCloudy_Addition-0.3.11+26.2-Beta.jar`。
 - Release：`QCloudy_Addition-0.3.13+26.2-Release.jar` 和 `QCloudy_Addition-0.3.13+26.3-Release.jar`。
 - Sources 使用相同版本，并在 `.jar` 前增加 `-sources`。
@@ -36,7 +36,7 @@ Alpha 序号只属于当前核心版本周期，不是跨版本永久累加的�
 minecraft_version=26.3
 release_channel=Alpha
 mod_version=0.3.14
-alpha_iteration=8
+alpha_iteration=9
 release_baseline_sequence=3
 ```
 
@@ -44,7 +44,7 @@ release_baseline_sequence=3
 
 Fabric 内部元数据使用便于版本比较的格式：
 
-- Alpha：`0.3.14-alpha8+26.3`
+- Alpha：`0.3.14-alpha9+26.3`
 - Beta：`0.3.11-beta+26.3` 或 `0.3.11-beta+26.2`
 - Release：`0.3.13+26.2` 和 `0.3.13+26.3`
 

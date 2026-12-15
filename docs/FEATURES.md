@@ -2,6 +2,12 @@
 
 **Release 0.3.13** targets Minecraft 26.2 and 26.3. See the [installation table](../README.md#installation) for the Java, Fabric Loader and Fabric API requirements.
 
+## External resource packs
+
+With **0.3.14-alpha9+26.3**, install the mod JAR under `mods` and put compatible `.qca` files under `resourcepacks` without extracting them. Use **Options → Resource Packs** to select, order or remove them. No separate QCA switch is needed. Renaming an old Minecraft ZIP does not convert its format.
+
+The selected resources apply in singleplayer and multiplayer, including SkyBlock. A pack may supply day, evening and night skies for the Overworld. Special item rules check the exact SkyBlock ID, so an ordinary blaze rod can keep its original appearance while a Katana uses a diamond sword. Paper stacks retain their incoming models, including menu icons.
+
 ## Player Appearance
 
 Open **General → Player Appearance** and right-click either card to adjust it. **Player Proportions** and **First-Person View** work independently. Both start off in a fresh configuration. These settings change only what you see. Reach, collision and camera position stay the same.

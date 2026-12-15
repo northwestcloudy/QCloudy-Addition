@@ -185,6 +185,17 @@ tasks.named('sourcesJar') {
     from('LICENSES') { into('META-INF/licenses') }
 }
 
+// Only the 26.3 source set uses RenderPearl for custom skies.
+if (targetMinecraftVersion != '26.3') {
+    [tasks.named('processResources'), tasks.named('sourcesJar')].each { task ->
+        task.configure {
+            filesMatching('qcloudy_addition.client.mixins.json') {
+                filter { String line -> line.contains('"ExternalSkyMixin"') ? null : line }
+            }
+        }
+    }
+}
+
 tasks.register('prepareRelease', Copy) {
     dependsOn tasks.named('build')
     from(layout.buildDirectory.dir('libs'))

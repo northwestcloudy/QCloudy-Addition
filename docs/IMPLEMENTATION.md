@@ -2,6 +2,13 @@
 
 Release `0.3.13` targets Minecraft 26.2 and 26.3. See the [installation table](../README.md#installation) for both sets of dependencies.
 
+## External resource packs
+
+QCA extends the vanilla archive check for regular `.qca` files directly inside the local resource pack directory. The archive uses ZIP storage, a root `pack.mcmeta` and normal assets. Minecraft validates pack metadata and manages selection, order and reloads. QCA never unpacks the archive or loads code from it.
+
+- Place client item definitions under `assets/qcloudy_addition/items/overrides/minecraft/<item>.json` or `assets/qcloudy_addition/items/overrides/skyblock/<lowercase_id>.json`. Keep textures and models in the pack’s own namespace. The renderer leaves paper untouched, checks the exact SkyBlock ID, then considers an ordinary item only when its original model matches its base ID. A higher-priority pack’s vanilla item definition, model or texture takes precedence over that ordinary rule.
+- In 26.3, `assets/qcloudy_addition/sky/overworld.json` accepts up to eight layers. Each names a 3 × 2 atlas at `assets/qcloudy_addition/textures/sky/<file>.png` in the same archive. Set `start`, `full`, `fade` and `end` in minutes after midnight, `rotation` in turns per day and `additive` for additive blending. The client draws them before celestial bodies and releases the mesh when disabled. Reloading replaces both the sky and item rules.
+
 ## Wolf Slayer
 
 **SLAYER → Wolf Slayer** has two independent settings. **Wolf Slayer Helper** uses `wolfSlayer.enabled`. On migration, either `bossHighlight` or `svenP2Solver` enables the full helper unless the old master switch was off. This includes possession checks for former boss-only configurations. New and HUD-only configurations default to off.
