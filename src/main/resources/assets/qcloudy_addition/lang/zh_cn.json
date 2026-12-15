@@ -157,7 +157,7 @@
   "config.player_visuals.head": "头部大小 (%)",
   "config.player_visuals.body": "身体大小 (%)",
   "config.player_visuals.held_items": "缩放手持物品",
-  "config.player_visuals.armor": "缩放盔甲",
+  "config.player_visuals.armor": "缩放盔甲厚度",
   "config.player_visuals.hide_empty": "隐藏空手",
   "config.player_visuals.compact_empty": "缩短空手手臂",
   "config.player_visuals.empty_scale": "空手手臂大小 (%)",

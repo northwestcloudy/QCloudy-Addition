@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.3.14-alpha7] - 2026-12-15
+
+- Fixed floating helmets and misaligned chestplates, leggings and boots when armor scaling was off. Armor now follows the player’s proportions in both modes.
+- Renamed **Scale armor** to **Scale armor thickness**. Turn it on for proportional thickness or leave it off to keep thicker sides on smaller players. Your saved choice carries over.
+
 ## [0.3.14-alpha6] - 2026-12-15
 
 - Use `/cave` or `/warp cave` to travel to Restless Cave. Both shortcuts send `/warp restless_cave` once.

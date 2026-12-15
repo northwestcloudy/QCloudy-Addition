@@ -129,7 +129,9 @@ Feesh 使用 Kotlin 委托设置，而不是可直接修改的公开字段。适
 
 在 **0.3.14-alpha5+26.3** 中，`PlayerVisualSettings` 分别保存第三人称模型和第一人称手持视角的开关。大头预设（头部 100%、身体 35%）和小型预设（两者均为 65%）只改这两项比例。每页只重置本页的二级设置，保留两个总开关与快捷键。
 
-- `PlayerVisuals.scalesPlayer` 先检查实体类型，再按实体 ID 区分自己和其他玩家，排除共用玩家模型的人偶。`PlayerArmorVisualsMixin` 标记 `getArmorModel` 返回的盔甲模型。每个符合条件的模型只在 `setupAnim` 中围绕脚底缩放一次。关闭盔甲缩放后，带标记的模型跳过缩放。
+- `PlayerVisuals.scalesPlayer` 先检查实体类型，再按实体 ID 区分自己和其他玩家，排除共用玩家模型的人偶。
+- 在 **0.3.14-alpha7+26.3** 之前，关闭盔甲缩放会让盔甲骨架停留在原版高度，导致头盔悬空、其他盔甲错位。现在 `PlayerArmorVisualsMixin` 会为 `getArmorModel` 返回的模型记录装备槽。`PlayerVisuals.applyModel` 在 `setupAnim` 中以脚底为基准调整皮肤和盔甲。两种模式下，盔甲的旋转中心和纵向比例都与对应的头部、躯干和四肢一致。佩戴的 `PLAYER_HEAD` 通过原版头饰层跟随头部缩放一次。
+- 「缩放盔甲厚度」保留 `scaleArmor` 配置键和旧值。开启时，盔甲随对应部位等比缩放。关闭时，`retainArmorThickness` 只调整 X、Z 轴。设部位比例为 `s`，原版单侧厚度为 `p`，调整后的单侧厚度为 `p × min(1, 2s)`。这样可在比例低于 50% 时限制额外宽度，同时保留高度和旋转中心。
 - `PlayerHeldItemMixin` 保留手臂缩放，让原版先确定握点。关闭物品缩放时，直到调用 `ItemStackRenderState.submit` 前才抵消身体缩放，因此左右手的握点都保持不变。
 - `LivingEntityRendererMixin` 只调整站立或下蹲玩家已有的名牌位置，跳过倒立、旋转攻击和死亡动画。此时玩家渲染状态尚未填完，因此直接读取实体是否下蹲。下蹲时从头部旋转中心的高度中扣除原版下移的 4.2 个模型像素。
 - `FirstPersonViewMixin` 分别处理主副手的变换。使用望远镜或任一只手持地图时，跳过自定义变换。只有原版允许双手持地图时，地图选项才能将其改为单手。

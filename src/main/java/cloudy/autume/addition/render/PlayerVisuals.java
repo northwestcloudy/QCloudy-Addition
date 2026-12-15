@@ -13,6 +13,7 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -30,7 +31,7 @@ public final class PlayerVisuals {
 
     /** Armor and skin use separate instances of the same PlayerModel class. */
     public interface ArmorModel {
-        void qca$markArmor();
+        void qca$markArmor(EquipmentSlot slot);
     }
 
     private PlayerVisuals() {}
@@ -93,9 +94,9 @@ public final class PlayerVisuals {
         }
     }
 
-    public static void applyModel(PlayerModel model) {
-        float bodyScale = settings().bodyPercent / 100.0f;
-        float headScale = settings().headPercent / 100.0f;
+    public static void applyModel(PlayerModel model, EquipmentSlot armorSlot, PlayerVisualSettings config) {
+        float bodyScale = config.bodyPercent / 100.0f;
+        float headScale = config.headPercent / 100.0f;
         if (bodyScale == 1.0f && headScale == 1.0f) return;
         float feetY = Math.max(model.rightLeg.y, model.leftLeg.y) + LEG_HEIGHT;
 
@@ -105,6 +106,33 @@ public final class PlayerVisuals {
         place(model.leftArm, bodyScale, bodyScale, feetY);
         place(model.rightLeg, bodyScale, bodyScale, feetY);
         place(model.leftLeg, bodyScale, bodyScale, feetY);
+
+        // Armor has its own skeleton. Its pivots and lengths must always match the skin.
+        // With thickness scaling off, retain the shell around each limb, never its old height.
+        if (armorSlot == null || config.scaleArmor) return;
+        switch (armorSlot) {
+            case HEAD -> retainArmorThickness(model.head, headScale, 8, 8, 1.0f);
+            case CHEST -> {
+                retainArmorThickness(model.body, bodyScale, 8, 4, 1.0f);
+                retainArmorThickness(model.rightArm, bodyScale, 4, 4, 1.0f);
+                retainArmorThickness(model.leftArm, bodyScale, 4, 4, 1.0f);
+            }
+            case LEGS, FEET -> {
+                // HumanoidModel's inner shell is 0.5 px, outer 1 px, legs inset by 0.1 px.
+                if (armorSlot == EquipmentSlot.LEGS) retainArmorThickness(model.body, bodyScale, 8, 4, 0.5f);
+                float padding = armorSlot == EquipmentSlot.LEGS ? 0.4f : 0.9f;
+                retainArmorThickness(model.rightLeg, bodyScale, 4, 4, padding);
+                retainArmorThickness(model.leftLeg, bodyScale, 4, 4, padding);
+            }
+            default -> { }
+        }
+    }
+
+    private static void retainArmorThickness(ModelPart part, float scale, int width, int depth, float padding) {
+        // Keep vanilla side padding down to half size. Bound the extra width on tiny avatars.
+        float extra = 2 * padding * (Math.min(1.0f, 2 * scale) - scale);
+        part.xScale *= 1 + extra / ((width + 2 * padding) * scale);
+        part.zScale *= 1 + extra / ((depth + 2 * padding) * scale);
     }
 
     private static void place(ModelPart part, float scale, float bodyScale, float feetY) {

@@ -10,7 +10,7 @@ QCloudy_Addition separates the core mod version, Minecraft target, release chann
 - Every new Alpha artifact handoff increments `alpha_iteration` exactly once before building. Never reuse the previous handoff's Alpha number, even when the new output is only a corrected rebuild.
 - Beta is a public test channel but is not a stable-update candidate. Release is the stable channel tracked by the in-game updater.
 
-The current development build is **0.3.14-alpha6+26.3**. The latest stable release remains 0.3.13 with update sequence 3.
+The current development build is **0.3.14-alpha7+26.3**. The latest stable release remains 0.3.13 with update sequence 3.
 
 ## Alpha iteration reset
 
@@ -23,7 +23,7 @@ Project numbering examples supplied by the project owner:
 
 ## Artifact format
 
-- Alpha: `QCloudy_Addition-0.3.14-alpha6+26.3.jar`.
+- Alpha: `QCloudy_Addition-0.3.14-alpha7+26.3.jar`.
 - Beta: `QCloudy_Addition-0.3.11+26.3-Beta.jar` or `QCloudy_Addition-0.3.11+26.2-Beta.jar`.
 - Release: `QCloudy_Addition-0.3.13+26.2-Release.jar` and `QCloudy_Addition-0.3.13+26.3-Release.jar`.
 - Sources use the same version with `-sources` immediately before `.jar`.
@@ -36,7 +36,7 @@ Project numbering examples supplied by the project owner:
 minecraft_version=26.3
 release_channel=Alpha
 mod_version=0.3.14
-alpha_iteration=6
+alpha_iteration=7
 release_baseline_sequence=3
 ```
 
@@ -44,7 +44,7 @@ release_baseline_sequence=3
 
 Fabric metadata uses version-comparison-friendly forms:
 
-- Alpha: `0.3.14-alpha6+26.3`
+- Alpha: `0.3.14-alpha7+26.3`
 - Beta: `0.3.11-beta+26.3` or `0.3.11-beta+26.2`
 - Release: `0.3.13+26.2` and `0.3.13+26.3`
 

@@ -157,7 +157,7 @@
   "config.player_visuals.head": "Head size (%)",
   "config.player_visuals.body": "Body size (%)",
   "config.player_visuals.held_items": "Scale held items",
-  "config.player_visuals.armor": "Scale armor",
+  "config.player_visuals.armor": "Scale armor thickness",
   "config.player_visuals.hide_empty": "Hide empty hand",
   "config.player_visuals.compact_empty": "Shorten empty arm",
   "config.player_visuals.empty_scale": "Empty arm size (%)",
