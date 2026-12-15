@@ -715,6 +715,7 @@ public final class ConfigScreen extends Screen {
 
     enum Feature {
         HUD_ANIMATIONS(FeatureGroup.HUD, "config.setting.animations", "config.desc.animations"),
+        SHOW_OWN_NAME_TAG(FeatureGroup.HUD, "config.show_own_name_tag", "config.desc.show_own_name_tag"),
         HUNTING_ALERT_SOUND(FeatureGroup.HUD, "config.hunting.alert_sound", "config.desc.hunting.alert_sound"),
         UNIFIED_SETTINGS_EDITOR(FeatureGroup.INTEGRATIONS, "config.integration.settings_editor",
                 "config.desc.integration.settings_editor"),
@@ -803,6 +804,7 @@ public final class ConfigScreen extends Screen {
         boolean enabled(ModConfig config) {
             return switch (this) {
                 case HUD_ANIMATIONS -> config.hudStyle.animations;
+                case SHOW_OWN_NAME_TAG -> config.hudStyle.showOwnNameTag;
                 case MANUAL_RECONNECT -> config.manualReconnectButton;
                 case PARTY_AUTO_ACCEPT -> config.chat.partyAutoAccept;
                 case CHAT_CHANNEL_SWITCHER -> config.chat.chatChannelSwitcher;
@@ -865,6 +867,7 @@ public final class ConfigScreen extends Screen {
         void toggle(ModConfig config) {
             switch (this) {
                 case HUD_ANIMATIONS -> config.hudStyle.animations = !config.hudStyle.animations;
+                case SHOW_OWN_NAME_TAG -> config.hudStyle.showOwnNameTag = !config.hudStyle.showOwnNameTag;
                 case MANUAL_RECONNECT -> config.manualReconnectButton = !config.manualReconnectButton;
                 case PARTY_AUTO_ACCEPT -> config.chat.partyAutoAccept = !config.chat.partyAutoAccept;
                 case CHAT_CHANNEL_SWITCHER -> config.chat.chatChannelSwitcher =
@@ -956,7 +959,7 @@ public final class ConfigScreen extends Screen {
                 case SPIRIT_MASK_COOLDOWN_HUD -> ModConfig.HudType.SPIRIT_MASK_COOLDOWN;
                 case BONZO_MASK_COOLDOWN_HUD -> ModConfig.HudType.BONZO_MASK_COOLDOWN;
                 case PHOENIX_COOLDOWN_HUD -> ModConfig.HudType.PHOENIX_COOLDOWN;
-                case HUD_ANIMATIONS, HUNTING_ALERT_SOUND, UNIFIED_SETTINGS_EDITOR, UNIFIED_HUD_EDITOR,
+                case HUD_ANIMATIONS, SHOW_OWN_NAME_TAG, HUNTING_ALERT_SOUND, UNIFIED_SETTINGS_EDITOR, UNIFIED_HUD_EDITOR,
                         MANUAL_RECONNECT, CHAT_CHANNEL_SWITCHER, PARTY_AUTO_ACCEPT, DIRECT_MESSAGE_PARTY_REQUEST,
                         QUICK_PRIVATE_PARTY_REQUEST, FAST_PARTY_COMMANDS, PARTY_COMMANDS, MIDDLE_CLICK_LD,
                         DUNGEON_QUICK_VIEW, TERMINAL_MIDDLE_CLICK,
@@ -985,7 +988,7 @@ public final class ConfigScreen extends Screen {
         }
 
         boolean hasSettings() {
-            if (this == HUD_ANIMATIONS || this == HUNTING_ALERT_SOUND
+            if (this == HUD_ANIMATIONS || this == SHOW_OWN_NAME_TAG || this == HUNTING_ALERT_SOUND
                     || this == MANUAL_RECONNECT || this == DEATH_SAVE_ALERTS
                     || this == TERMINAL_MIDDLE_CLICK || this == MIDDLE_CLICK_LD
                     || this == WOLF_SLAYER_HELPER

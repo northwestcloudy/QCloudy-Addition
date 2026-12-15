@@ -376,6 +376,8 @@
   "config.setting.shadow": "Text shadow",
   "config.setting.scale": "HUD scale",
   "config.setting.animations": "UI animations",
+  "config.show_own_name_tag": "Show Own Name Tag",
+  "config.desc.show_own_name_tag": "Show your name above your head in both third-person views, including server prefixes and any score or health shown below your name.",
   "config.setting.highlight_color": "Highlight color",
   "config.setting.commission_progress": "Task progress display",
   "config.setting.hotm_slot": "Selected HOTM slot",

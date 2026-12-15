@@ -9,6 +9,7 @@
     "ClientPacketListenerMixin",
     "ClientboundPartyInfoPacketMixin",
     "EntityRendererMixin",
+    "LivingEntityRendererMixin",
     "WolfRendererMixin",
     "WolfRenderStateMixin",
     "WolfSoulParticleMixin",

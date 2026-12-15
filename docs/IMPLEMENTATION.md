@@ -122,6 +122,10 @@ A compact dark BLC-inspired—not asset- or code-copied—settings window, blue 
 
 English, animations on, Minecraft bitmap font, shadow on, one-pixel cyan border, partially transparent dark background. QCA UI translations never rename server-provided items, tasks, locations, pets, or HOTM presets. No outbound server action.
 
+### Show Own Name Tag
+
+`hudStyle.showOwnNameTag` defaults to off. When the rendered entity and the camera target are both the local player, `LivingEntityRendererMixin` relaxes only the camera comparison in `shouldShowName`. It leaves that comparison intact in first person, in container previews, while invisible or spectating, and when the team hides the name from its own members. Vanilla still handles F1, distance, attachment, `getDisplayName()` and the `BELOW_NAME` objective. QCA draws no extra HUD and never substitutes local health for a missing score.
+
 ## 3. Manual reconnect
 
 ### Purpose

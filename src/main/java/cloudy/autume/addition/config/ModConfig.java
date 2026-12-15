@@ -1345,6 +1345,7 @@ public final class ModConfig {
 
     public static final class HudStyle {
         public boolean animations = true;
+        public boolean showOwnNameTag;
         public PanelStyle map = new PanelStyle();
         public PanelStyle mining = new PanelStyle();
         public PanelStyle hunting = new PanelStyle();

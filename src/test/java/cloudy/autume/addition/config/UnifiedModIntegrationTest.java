@@ -34,6 +34,7 @@ final class UnifiedModIntegrationTest {
             // These are legacy English selectedProviders keys. Keeping them
             // stable prevents a language switch from losing provider choices.
             assertEquals("general:ui_animations", english.get(ConfigScreen.Feature.HUD_ANIMATIONS));
+            assertEquals("general:show_own_name_tag", english.get(ConfigScreen.Feature.SHOW_OWN_NAME_TAG));
             assertEquals("general:manage_other_mod_settings",
                     english.get(ConfigScreen.Feature.UNIFIED_SETTINGS_EDITOR));
             assertEquals("maps:fairy_souls",

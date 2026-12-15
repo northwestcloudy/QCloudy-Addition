@@ -250,6 +250,12 @@ Broad numeric ranges use draggable sliders: HUD opacity and scale, cursor-memory
 
 **What it does:** the master feature and both teleport types default to original audio. Instant Transmission and Etherwarp can independently switch from the received original sound to one of six local Minecraft presets: Chorus Teleport, Enderman Teleport, Amethyst Chime, Experience Orb, End Portal Fill, or Shulker Teleport. Each custom sound has its own 0–100% volume slider at the 64% default; pitch is not altered. QCA replaces only a recognized nearby sound while the local player is holding `ASPECT_OF_THE_END` or `ASPECT_OF_THE_VOID`; it does not change packets, item use, cooldown, distance, or movement. Version-3 muting settings migrate to original audio.
 
+### 10.2 Show Own Name Tag
+
+Starting with **0.3.14-alpha3+26.3**, turn on **General → HUD → Show Own Name Tag** and switch to either third-person view with the default `F5` key. The option is off by default. Your name follows your character and keeps its server-provided colors, prefix and suffix. If the server displays health or a score below your name, that line updates as the value changes. Otherwise, only the name appears.
+
+Switching to first person or hiding the interface with `F1` hides your tag. This setting only affects your own view.
+
 ## 11. Dungeon Player Quick View and admission rules
 
 ### 11.1 Trigger and presentation

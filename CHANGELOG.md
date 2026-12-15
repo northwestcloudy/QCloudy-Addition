@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.14-alpha3] - 2026-12-15
+
+- Added **Show Own Name Tag**. Both third-person views can now show your name with its colors, level prefix and any health or score the server displays below it.
+
 ## [0.3.14-alpha2] - 2026-12-15
 
 - Added **Middle Click /ld** under **General → Commands**. With the shortcut enabled and all menus and chat closed in Hypixel SkyBlock, press the mouse wheel to run `/ld` once. Holding it down does not repeat the command.

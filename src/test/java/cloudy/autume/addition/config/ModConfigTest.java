@@ -11,6 +11,22 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 final class ModConfigTest {
     @Test
+    void ownNameTagDefaultsOffForExistingHudSettingsAndSurvivesReload() {
+        var gson = new com.google.gson.Gson();
+        ModConfig config = gson.fromJson("""
+                {"configVersion":33,"hudStyle":{"animations":false},"chat":{"middleClickLd":true}}
+                """, ModConfig.class);
+        config.normalize();
+        assertFalse(config.hudStyle.showOwnNameTag);
+        config.hudStyle.showOwnNameTag = true;
+        ModConfig restored = gson.fromJson(gson.toJson(config), ModConfig.class);
+        restored.normalize();
+        assertTrue(restored.hudStyle.showOwnNameTag);
+        assertFalse(restored.hudStyle.animations);
+        assertTrue(restored.chat.middleClickLd);
+    }
+
+    @Test
     void middleClickLdDefaultsOffOnUpgradeAndSurvivesReload() {
         var gson = new com.google.gson.Gson();
         ModConfig config = gson.fromJson("""

@@ -8,6 +8,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 final class ConfigScreenFeatureTest {
@@ -22,6 +23,25 @@ final class ConfigScreenFeatureTest {
         assertFalse(config.hudStyle.animations);
         assertFalse(feature.enabled(config));
         assertFalse(feature.hasSettings());
+    }
+
+    @Test
+    void ownNameTagIsAnIndependentGeneralToggleWithoutAnEditorPanel() {
+        var feature = ConfigScreen.Feature.SHOW_OWN_NAME_TAG;
+        var config = new ModConfig();
+        assertEquals(ConfigScreen.Category.GENERAL, feature.category);
+        assertEquals(ConfigScreen.FeatureGroup.HUD, feature.group);
+        assertFalse(feature.hasSettings());
+        assertNull(feature.hudType());
+        assertFalse(feature.enabled(config));
+        feature.toggle(config);
+        assertTrue(config.hudStyle.showOwnNameTag);
+        assertTrue(feature.enabled(config));
+        ConfigScreen.Feature.HUD_ANIMATIONS.toggle(config);
+        assertTrue(feature.enabled(config));
+        feature.toggle(config);
+        assertFalse(config.hudStyle.showOwnNameTag);
+        assertFalse(config.hudStyle.animations);
     }
 
     @Test

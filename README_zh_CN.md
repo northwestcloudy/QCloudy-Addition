@@ -48,6 +48,7 @@ QCA 可以作为统一的功能与 HUD 编辑入口，直接控制自己的功�
 
 ### 通用
 
+- **第三人称显示自己的名牌**（**0.3.14-alpha3+26.3** 起）默认关闭。在「通用 → HUD」中开启后，两个第三人称视角都会显示自己的名牌，保留服务器提供的前后缀、颜色和下方的血量或分数。
 - **中键执行 /ld**（**0.3.14-alpha2+26.3** 起）默认关闭。打开「通用 → 指令」里的开关后，在 Hypixel SkyBlock 中关闭菜单和聊天框，按下鼠标滚轮即可执行一次 `/ld`，取代原版选取方块。
 - **手动重连**：在连接失败和断线界面加入一个原版尺寸的“重新连接”按钮。正常连接尝试开始时就记录目标，所以首次加入失败后也能使用。只有玩家点击按钮才会重新连接；没有倒计时、循环、重试计数、命令或自动加入。
 - **Dungeon Player Quick View 与入队规则**：当 Dungeon Finder 的精确消息报告新玩家加入 dungeon group 时，只分析这名新成员并输出彩色 Profile 卡。卡片显示 Catacombs 等级、所选 Profile 的 Secrets/一位小数平均 Secrets、五职业等级与 Class Average、当前发布楼层的完成次数/最快时间、四件护甲、Wither Blade/Terminator、Golden Dragon/Ender Dragon 与历史最高 Magical Power。精确左键点击 `Group Builder` 的绿宝石块 `Confirm Group` 时，QCA 捕获同一菜单里的 Catacombs 类型与楼层，最多保留为 15 秒候选；只有收到 Hypixel 精确排队成功消息才生效，并立即在聊天显示识别到的 `F/M/E` 或 `Missing`。之后由取消发布控件证明属于本机的 Party Finder 条目可确认或更新楼层；计分板楼层只作展示回退，不能授权自动操作。创建发布时已在队伍里的玩家与普通/手动加入者不会被检查或踢出，只将职业用于 DUPE；精确 Party Finder 新成员在通过前保持待判定。F1–F7 与 M1–M7 共 14 层分别保存、互不继承，Entrance 没有规则。每层可独立开启最低本层完成次数、禁止重复职业、最快完成时间上限、平均 Secrets 下限、历史最高 Magical Power 下限，以及必须拥有 Wither Blade、Terminator、Golden Dragon、Ender Dragon；数值规则各有开关和值。规则与自动操作总开关均默认关闭，开启总开关必须再次确认。关闭 Dungeon Quick View 会同时停止 Profile 与入队流程；自动操作关闭或本层全部规则关闭时仍照常输出 Profile，Entrance 也始终只显示 Profile。全部通过时只输出 Profile，不显示 PASS；只有 UNKNOWN 而无确认失败时，输出 Profile 与具体原因且不踢人。UNKNOWN 规则本身不能授权失败，但可与其他规则的确认失败并存。确认有失败时先完整列出所有失败项与同时存在的证据错误，然后仅在官方 PartyInfo 新鲜快照仍证明本机是队长、目标 UUID 仍在队内，并且同一自己的发布条目、楼层、规则、会话、世界与单次动作仍有效时，才发送一次 `party kick <已校验玩家>`。多人同时加入时，PartyInfo 回包窗口从各请求实际发送时开始；取消且未发出的请求会移除。总开关旁有“右键打开编辑”提示，Profile 卡保留红色下划线手动踢人操作。

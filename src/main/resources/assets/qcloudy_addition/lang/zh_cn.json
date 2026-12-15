@@ -376,6 +376,8 @@
   "config.setting.shadow": "文字阴影",
   "config.setting.scale": "HUD 缩放",
   "config.setting.animations": "界面动画",
+  "config.show_own_name_tag": "第三人称显示自己的名牌",
+  "config.desc.show_own_name_tag": "在第三人称正面和背面视角显示自己的头顶名牌，保留服务器提供的前后缀、颜色及名字下方的血量或分数。",
   "config.setting.highlight_color": "高亮颜色",
   "config.setting.commission_progress": "任务进度显示",
   "config.setting.hotm_slot": "当前山心配置",
