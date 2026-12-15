@@ -2,7 +2,7 @@
 
 QCloudy_Addition 是纯客户端 Fabric 模组，专注于更清晰的 SkyBlock 地图、简洁的目标 HUD、被动视觉辅助、宠物信息、背包质量优化和可选组队/聊天工具。模组以英文为默认界面，并保留 Hypixel 发来的原始名称。**0.3.12 Release** 支持 Minecraft 26.1.2、26.2 和 26.3，包含计分板天气图标修复和可选 F7/M7 终端中键点击。
 
-**开发版 `0.3.13-alpha13+26.3`** 恢复青色着色，保留原版亮青色轮廓。可选的 Sven T5 P2 功能使用隐身 Boss 的位置推断附身目标，只标出可见的狼。此判断存在服规风险，效果仅经离线验证。见[狼 Slayer 验证记录](docs/WOLF_SLAYER_OVERHAUL_zh_CN.md)。
+在**开发版 `0.3.13-alpha17+26.3`** 中，左栏的**「Slayer → Wolf Slayer辅助」**统一控制本人 Boss 青色高亮、Sven T5 P1 预判及 P1、P2 附身高亮，新配置默认关闭。蜘蛛腰带（The Primordial）连续触发结茧时，辅助会在每次复活后重新确认本人 Boss。原先只启用 Boss 高亮的玩家升级后也会启用附身判断。使用隐身 Boss 的位置判断可见目标有服规风险，使用 Gyro 聚怪可能导致预判不准确。见[狼 Slayer 说明](docs/FEATURES_zh_CN.md#狼-slayer--263-alpha)。
 
 ## 快速入口
 

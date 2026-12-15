@@ -1,5 +1,11 @@
 package cloudy.autume.addition.config;
 
+import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonElement;
+import com.google.gson.annotations.JsonAdapter;
+
+import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
@@ -38,7 +44,6 @@ public final class ModConfig {
         if (fishing == null) fishing = new Fishing();
         if (weather == null) weather = new Weather();
         if (wolfSlayer == null) wolfSlayer = new WolfSlayer();
-        wolfSlayer.migrateLegacySwitch();
         if (hunting == null) hunting = new Hunting();
         if (crimsonIsle == null) crimsonIsle = new CrimsonIsle();
         if (combat == null) combat = new Combat();
@@ -238,6 +243,10 @@ public final class ModConfig {
             // retains the authoritative petInfo tier instead of guessing from
             // formatting colors (which cannot represent SPECIAL tiers).
             configVersion = 32;
+        }
+        if (configVersion < 33) {
+            // Rewrite the previous Wolf Slayer switches as a single setting.
+            configVersion = 33;
         }
         hudStyle.map.normalize();
         hudStyle.mining.normalize();
@@ -489,24 +498,32 @@ public final class ModConfig {
         public boolean taskTracker = true;
     }
 
+    @JsonAdapter(WolfSlayer.Reader.class)
     public static final class WolfSlayer {
-        public boolean bossHighlight;
-        public boolean svenP2Solver;
-
-        // Only read the pre-alpha7 master flag once. Gson omits null fields on save.
-        @com.google.gson.annotations.SerializedName("enabled")
-        private Boolean legacyEnabled;
-
-        private void migrateLegacySwitch() {
-            if (Boolean.FALSE.equals(legacyEnabled)) {
-                bossHighlight = false;
-                svenP2Solver = false;
-            }
-            legacyEnabled = null;
-        }
+        public boolean enabled;
 
         public boolean anyHighlight() {
-            return bossHighlight || svenP2Solver;
+            return enabled;
+        }
+
+        // Before Alpha 7, "enabled" was a master switch shared with the retired HUD.
+        // Later versions wrote only the two highlight flags. Read both formats once.
+        private static final class Reader implements JsonDeserializer<WolfSlayer> {
+            private record Flags(Boolean enabled, Boolean bossHighlight, Boolean svenP2Solver,
+                                 Boolean spawnProgress, Boolean bossStatus) {}
+
+            @Override
+            public WolfSlayer deserialize(JsonElement json, Type type, JsonDeserializationContext context) {
+                Flags flags = context.deserialize(json, Flags.class);
+                WolfSlayer result = new WolfSlayer();
+                boolean legacy = flags.bossHighlight != null || flags.svenP2Solver != null
+                        || flags.spawnProgress != null || flags.bossStatus != null;
+                result.enabled = legacy
+                        ? !Boolean.FALSE.equals(flags.enabled)
+                            && (Boolean.TRUE.equals(flags.bossHighlight) || Boolean.TRUE.equals(flags.svenP2Solver))
+                        : Boolean.TRUE.equals(flags.enabled);
+                return result;
+            }
         }
     }
 

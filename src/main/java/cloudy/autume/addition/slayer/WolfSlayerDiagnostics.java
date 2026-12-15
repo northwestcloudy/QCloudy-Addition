@@ -106,7 +106,7 @@ final class WolfSlayerDiagnostics {
     void possession(String details, long now) {
         if (details.equals(lastPossession)) return;
         lastPossession = details;
-        append(now, "P2 " + details);
+        append(now, details.startsWith("P1_") ? details : "P2 " + details);
     }
 
     void readiness(WolfSlayerClient.Health health, long now) {

@@ -20,12 +20,17 @@ final class WolfBossBodyTracker {
     private volatile Target target;
 
     void observe(WolfSlayerEvidence.Mark label, List<Body> nearby, long now) {
-        Body body = unambiguousBody(label, nearby);
+        observeCandidate(label, unambiguousBody(label, nearby), now);
+    }
+
+    void observeCandidate(WolfSlayerEvidence.Mark label, Body body, long now) {
         if (body == null || (confirmedBody != null && !confirmedBody.equals(body.id()))) {
             suspend();
             return;
         }
-        if (!label.identity().equals(pendingLabel) || !body.id().equals(pendingBody)) {
+        // A reveal may restore the very same, already confirmed body on the
+        // first unambiguous scan. New encounters still require two samples.
+        if (confirmedBody == null && (!label.identity().equals(pendingLabel) || !body.id().equals(pendingBody))) {
             suspend();
             pendingLabel = label.identity();
             pendingBody = body.id();
@@ -52,7 +57,7 @@ final class WolfBossBodyTracker {
         confirmedBody = null;
     }
 
-    private static Body unambiguousBody(WolfSlayerEvidence.Mark label, List<Body> nearby) {
+    static Body unambiguousBody(WolfSlayerEvidence.Mark label, List<Body> nearby) {
         if (label == null || !label.visible() || label.label() == null) return null;
         Body found = null;
         for (Body body : nearby) {

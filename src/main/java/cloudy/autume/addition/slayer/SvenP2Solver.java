@@ -29,8 +29,8 @@ final class SvenP2Solver {
     enum Evidence { NONE, NAME, OWNER, SOUL, MOTION_SOUL, MOTION_ANGRY, SOUND, SOUL_ASSIST, SOUL_BURST, OVERLAP }
     record Cue(Chief type, Vec3 point) {}
 
-    // Position continuity and live cues have different lifetimes. Only a position baseline
-    // survives the visible -> hidden edge. No observation belongs to a different UUID.
+    // Position continuity and live cues have different lifetimes. No observation
+    // belongs to a different UUID.
     private record Motion(Vec3 delta, boolean start, boolean burst, boolean jump) {}
     private record Frame(Candidate wolf, Motion motion, long angryAt, long soulAt, boolean teleport) {}
     private final EnumMap<Chief, Frame> previous = new EnumMap<>(Chief.class);
@@ -47,6 +47,9 @@ final class SvenP2Solver {
     private static final double ACQUIRE_SQ = 1.0;
     private static final double RETAIN_SQ = 2.0 * 2.0;
     private static final double JITTER_SQ = 1.0 / (16 * 16);
+    private static final int LANDING_WINDOW = 2;
+    private UUID visibleContact;
+    private int landingTicks;
     private boolean trackingEndpoint;
 
     static Chief chief(String text) {
@@ -72,51 +75,99 @@ final class SvenP2Solver {
         return dy >= .35 && dy <= 3.5 && dx * dx + dz * dz <= radius * radius;
     }
 
+    private static Candidate uniqueContact(Vec3 destination, List<Candidate> confirmed) {
+        Candidate contact = null;
+        for (Candidate wolf : confirmed) {
+            if (destination.distanceToSqr(wolf.endpoint()) > ACQUIRE_SQ) continue;
+            if (contact != null) return null;
+            contact = wolf;
+        }
+        return contact;
+    }
+
+    // The new body destination can precede the invisibility metadata. Remember
+    // only a fresh, unique entry, never refresh it just for staying together.
+    void observeVisibleLanding(Vec3 from, Vec3 destination, List<Candidate> confirmed) {
+        Candidate contact = uniqueContact(destination, confirmed);
+        if (contact == null) {
+            clearVisibleLanding();
+            return;
+        }
+        if (from == null) landingTicks = 0;
+        else if (contact.id().equals(visibleContact)) landingTicks = Math.max(0, landingTicks - 1);
+        else landingTicks = from.distanceToSqr(contact.endpoint()) > ACQUIRE_SQ ? LANDING_WINDOW : 0;
+        visibleContact = contact.id();
+    }
+
+    private void clearVisibleLanding() {
+        visibleContact = null;
+        landingTicks = 0;
+    }
+
+    // The tracker bounds the HP wait. Keep only an uninterrupted, already
+    // observed arrival. No selection or public cue can survive this gap.
+    void awaitHealth(Vec3 destination, List<Candidate> confirmed) {
+        Candidate contact = landingTicks > 0 ? uniqueContact(destination, confirmed) : null;
+        if (contact == null || !contact.id().equals(visibleContact)) clearVisibleLanding();
+        clearTracking();
+    }
+
     /**
-     * While the client still has the pre-hide position, leave public cues available.
+     * A stationary pre-hide position only counts on the first hidden sample
+     * when the very same Chief still uniquely matches a fresh visible landing.
      * Once the bound body moves, its latest destination takes precedence for the
      * rest of this possession, including travel, occlusion and conflicting cues.
      * Never compare an interpolated body in flight to an already updated Chief.
      */
     boolean trackOverlap(Vec3 beforeHide, Vec3 destination, List<Candidate> confirmed, String absence) {
-        if (!trackingEndpoint) {
-            if (beforeHide == null || beforeHide.equals(destination)) return false;
-            // Tiny corrections at the departure point are not a landing. A real
-            // crossing into contact still counts on its first sample.
-            if (beforeHide.distanceToSqr(destination) < JITTER_SQ && confirmed.stream().noneMatch(w ->
-                    beforeHide.distanceToSqr(w.endpoint()) > ACQUIRE_SQ
-                            && destination.distanceToSqr(w.endpoint()) <= ACQUIRE_SQ)) return false;
-            clear();
-            trackingEndpoint = true;
-        }
         Candidate match = null;
+        Candidate held = null;
         boolean ambiguous = false;
+        boolean entered = false;
         for (Candidate wolf : confirmed) {
             double distance = destination.distanceToSqr(wolf.endpoint());
-            if (target != null && target.id().equals(wolf.id()) && distance <= RETAIN_SQ) {
-                select(wolf, Evidence.OVERLAP);
-                return true;
-            }
+            if (trackingEndpoint && target != null && target.id().equals(wolf.id())) held = wolf;
             if (distance <= ACQUIRE_SQ) {
+                entered |= !trackingEndpoint && beforeHide != null && beforeHide.distanceToSqr(wolf.endpoint()) > ACQUIRE_SQ;
                 ambiguous |= match != null;
                 match = wolf;
             }
         }
-        if (match != null && !ambiguous) {
+        if (!trackingEndpoint) {
+            boolean landed = landingTicks > 0 && match != null && !ambiguous && match.id().equals(visibleContact);
+            clearVisibleLanding();
+            if (beforeHide == null) return false;
+            // Tiny corrections at the departure point are not a landing. A real
+            // crossing into contact still counts on its first sample.
+            if (!landed && !entered && beforeHide.distanceToSqr(destination) < JITTER_SQ) return false;
+            clear();
+            trackingEndpoint = true;
+        }
+        boolean retained = held != null && destination.distanceToSqr(held.endpoint()) <= RETAIN_SQ;
+        // A returning host may use the wider hold radius only in the absence
+        // of a new landing. Never draw the previous target during a gap.
+        if (retained && (missingTicks == 0 || match == null)) {
+            select(held, Evidence.OVERLAP);
+        } else if (match != null && !ambiguous) {
             select(match, Evidence.OVERLAP);
         } else {
-            boolean missing = target != null && confirmed.stream().noneMatch(w -> target.id().equals(w.id()));
-            clearSelection();
+            boolean missing = target != null && held == null;
+            if (ambiguous || !missing || !temporaryGap(absence) || ++missingTicks > MAX_GAP) clearSelection();
             reason = ambiguous ? "CONFLICT" : missing ? absence
                     : confirmed.isEmpty() ? "NO_CANDIDATE" : "NO_OVERLAP";
         }
         return true;
     }
 
+    private static boolean temporaryGap(String absence) {
+        return "LABEL_GAP".equals(absence) || "OCCLUDED".equals(absence);
+    }
+
     void update(BossLabel boss, Vec3 name, boolean bodyVisible, boolean vulnerable,
                 List<Candidate> visible, List<Vec3> souls) {
         if (bodyVisible || vulnerable) {
             trackingEndpoint = false;
+            if (vulnerable) clearVisibleLanding();
             clearSelection();
             spits.clear();
             sample = 0;
@@ -244,8 +295,7 @@ final class SvenP2Solver {
             // Never render through a wall. Only a short gap with the SAME still-bound
             // wolf may resume. Death, a changed owner or a new entity cancels the lock.
             reason = absence;
-            if (!("LABEL_GAP".equals(absence) || "OCCLUDED".equals(absence))
-                    || ++missingTicks > MAX_GAP) clearSelection();
+            if (!temporaryGap(absence) || ++missingTicks > MAX_GAP) clearSelection();
         } else if (held != null) {
             target = held;
             missingTicks = 0;
@@ -394,6 +444,11 @@ final class SvenP2Solver {
     Candidate target() { return missingTicks == 0 ? target : null; }
 
     void clear() {
+        clearVisibleLanding();
+        clearTracking();
+    }
+
+    private void clearTracking() {
         trackingEndpoint = false;
         clearSelection();
         previous.clear();

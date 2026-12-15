@@ -7,7 +7,7 @@ import static cloudy.autume.addition.slayer.SvenP2Solver.Evidence;
 
 /** One local encounter summary. Never stores names, identifiers, coordinates or chat. */
 final class SvenP2Report {
-    enum End { SIDEBAR, COMPLETE, SLAIN, CANCELLED, FAILED, DEATH, RESTART }
+    enum End { SIDEBAR, COMPLETE, SLAIN, CANCELLED, FAILED, DEATH, RESTART, COCOON }
 
     private static final int MAX_SEGMENTS = 4;
     private final ArrayDeque<Segment> recent = new ArrayDeque<>(MAX_SEGMENTS);

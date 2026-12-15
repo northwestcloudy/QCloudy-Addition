@@ -2,13 +2,19 @@
 
 ## Wolf Slayer · 26.3 Alpha
 
-**Combat → Wolf Slayer** contains two independent options, both off by default for new configurations. The Wolf Slayer master switch, HUD and layout entries have been removed. Use `/qcawolf status` to check the quest stage and highlight status. See the [verification guide](WOLF_SLAYER_OVERHAUL_zh_CN.md).
+Open **SLAYER → Wolf Slayer Helper** in the left sidebar. One switch controls all three highlights. New configurations start with the helper off. There is no separate Wolf Slayer HUD or layout entry.
 
-**Cyan boss highlight** tints and outlines your visible boss after its nameplate and your owner tag form a unique pair. Repeated tags on Chiefs cannot establish ownership alone. During kill progress such as `11/45 Kills`, nearby wolves stay unmarked.
+**Upgrading** enables the entire helper if either of the old highlights was active. If you used only the boss highlight, this also enables possession checks. A disabled legacy master switch or a HUD-only setup keeps the helper off.
 
-**Sven T5 P2 Solver** compares the bound invisible boss’s position with visible, owner-confirmed Chiefs every tick at 20M < HP ≤ 40M. It marks the uniquely matching wolf without displaying the hidden boss or coordinates. Visible cues remain available until the boss moves. Using hidden position data may violate server rules. Gyrokinetic Wand grouping may cause incorrect predictions. Tested offline only.
+- **Your boss** gets a cyan tint and bright cyan outline when its nameplate and your owner tag form a unique pair and its body is visible. Repeated tags on Chiefs cannot establish ownership alone. Nearby wolves stay unmarked during kill progress such as `11/45 Kills`.
+- **Sven T5 P1** (40M < HP ≤ 60M) shows an outline alone when the visible Packmaster Soul glides toward one clear, eligible Chief. When the boss disappears, a unique landing takes priority over the prediction. The confirmed host gets the cyan tint and outline.
+- **Sven T5 P2** (20M < HP ≤ 40M) keeps its own per-tick checks for a unique match between the bound boss and your visible Chiefs, alongside visible cues. P1 predictions cannot choose the P2 host. At 20M HP or below, only the visible boss can be highlighted.
 
-Both options combine cyan tint with a vanilla bright cyan outline. When partial cover is detected the outline pauses and exposed fur can remain tinted. Use `/qcawolf status` in the same world after the fight to inspect the last four rounds. Confirming another fight or changing worlds clears the report.
+**The Primordial** can cocoon your boss repeatedly. Each time, the helper clears the old highlights and `/qcawolf status` shows `COCOON_WAIT`. For up to 15 seconds, the helper checks for a new boss even if the quest skips the kill requirement. Tracking resumes as soon as ownership is confirmed. A normal kill keeps the old boss unmarked.
+
+**Using the invisible boss’s position may violate server rules.** Grouping wolves with Gyro (Gyrokinetic Wand) can cause incorrect predictions. QCA never displays the invisible boss or its coordinates. When partial cover is detected the vanilla outline pauses and exposed fur can remain tinted.
+
+Use `/qcawolf status` to check the quest stage and current P1 and P2 states. After the fight, the same command in the same world shows the last four P2 rounds. Confirming another fight or changing worlds clears the report. See the [verification guide](WOLF_SLAYER_OVERHAUL_zh_CN.md).
 
 ## Unified settings and HUD control — Release 0.3.12
 

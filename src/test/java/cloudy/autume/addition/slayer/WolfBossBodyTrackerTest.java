@@ -71,10 +71,12 @@ final class WolfBossBodyTrackerTest {
         tracker.observe(label(true), substitute, 5);
         assertNull(tracker.target(5));
         tracker.observe(label(true), original, 6);
+        assertEquals(bossId, tracker.target(6));
         tracker.observe(label(true), original, 7);
         assertEquals(bossId, tracker.target(7));
         tracker.reset();
         tracker.observe(label(true), substitute, 8);
+        assertNull(tracker.target(8));
         tracker.observe(label(true), substitute, 9);
         assertEquals(unrelatedId, tracker.target(9));
     }

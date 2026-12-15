@@ -6,6 +6,8 @@ import net.minecraft.client.gui.components.PlayerTabOverlay;
 import net.minecraft.client.gui.components.toasts.ToastManager;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.TeamColor;
@@ -13,6 +15,12 @@ import net.minecraft.world.scores.TeamColor;
 /** Minecraft 26.2 client GUI access points used by shared QCA code. */
 public final class MinecraftClientCompat {
     private MinecraftClientCompat() {
+    }
+
+    /** Most recent movement destination, before visual interpolation finishes. */
+    public static Vec3 clientDestination(Entity entity) {
+        var interpolation = entity.getInterpolation();
+        return interpolation == null ? entity.position() : interpolation.position();
     }
 
     public static DisplaySlot teamSidebarSlot(PlayerTeam team) {

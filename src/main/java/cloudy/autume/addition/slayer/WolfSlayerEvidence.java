@@ -37,7 +37,7 @@ final class WolfSlayerEvidence {
     private static final Pattern OWNER = Pattern.compile("([a-zA-Z0-9_]{1,16})['’]s? SLAYER BOSS");
     private static final Pattern HEALTH = Pattern.compile("(" + NUMBER + ")(?:\\s*/\\s*(" + NUMBER + "))?\\s*[❤♥\uE010][\\p{So}\\p{Co} ]*");
 
-    enum Phase { QUEST_ACTIVE, SPAWNING, BOSS_DETECTED, BOSS_ACTIVE, COMPLETED, FAILED, UNKNOWN }
+    enum Phase { QUEST_ACTIVE, SPAWNING, BOSS_DETECTED, BOSS_ACTIVE, COCOONED, COMPLETED, FAILED, UNKNOWN }
     enum Variant { SVEN_RULES_UNKNOWN, PACKMASTER_SOUL, UNKNOWN }
     enum Confidence { CONFIRMED, ESTIMATED, UNKNOWN, STALE }
     enum Source { SIDEBAR, TAB, NONE }
@@ -53,24 +53,36 @@ final class WolfSlayerEvidence {
         }
     }
     record Boss(UUID labelId, UUID ownerId) {}
-    record Reading(Sidebar wolf, Source source) {}
-    private record Section(Sidebar wolf, boolean explicitOther) {}
+    record Reading(Sidebar wolf, Source source, boolean otherQuest) {
+        Reading(Sidebar wolf, Source source) { this(wolf, source, false); }
+    }
+    private record Section(Sidebar wolf, boolean explicitOther, boolean ambiguous) {
+        Section(Sidebar wolf, boolean explicitOther) { this(wolf, explicitOther, false); }
+    }
 
     static Sidebar sidebar(List<String> lines) {
         return section(lines, false).wolf();
     }
 
     static Reading selectQuest(List<String> sidebar, Supplier<List<String>> tab) {
+        return selectQuest(sidebar, tab, false);
+    }
+
+    static Reading selectQuest(List<String> sidebar, Supplier<List<String>> tab, boolean cocoon) {
         Section primary = section(sidebar, false);
-        if (primary.explicitOther()) return new Reading(null, Source.NONE);
+        if (primary.ambiguous()) return new Reading(null, Source.NONE);
+        if (primary.explicitOther()) return new Reading(null, Source.NONE, true);
         Sidebar wolf = primary.wolf();
-        if (wolf != null && wolf.phase() != Phase.QUEST_ACTIVE) return new Reading(wolf, Source.SIDEBAR);
-        Sidebar alternate = section(tab.get(), true).wolf();
+        if (wolf != null && (cocoon || wolf.phase() != Phase.QUEST_ACTIVE)) return new Reading(wolf, Source.SIDEBAR);
+        Section secondary = section(tab.get(), true);
+        Sidebar alternate = secondary.wolf();
+        // A stale Tab kill count during the egg animation is not a normal restart.
+        if (cocoon && alternate != null && alternate.phase() == Phase.SPAWNING) return new Reading(null, Source.NONE);
         if (alternate != null && (wolf == null
                 || wolf.quest().equals(alternate.quest()) && alternate.phase() != Phase.QUEST_ACTIVE)) {
             return new Reading(alternate, Source.TAB);
         }
-        return new Reading(wolf, wolf == null ? Source.NONE : Source.SIDEBAR);
+        return new Reading(wolf, wolf == null ? Source.NONE : Source.SIDEBAR, wolf == null && secondary.explicitOther());
     }
 
     private static String questText(String value) {
@@ -84,7 +96,7 @@ final class WolfSlayerEvidence {
             String row = questText(lines.get(i));
             if (!(row.equalsIgnoreCase("Slayer Quest") || row.equalsIgnoreCase("Slayer Quest:")
                     || tab && row.equalsIgnoreCase("Slayer:"))) continue;
-            if (header >= 0) return new Section(null, true);
+            if (header >= 0) return new Section(null, false, true);
             header = i;
         }
         if (header < 0) return new Section(null, false);

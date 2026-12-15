@@ -83,7 +83,7 @@ final class ModConfigTest {
         assertEquals(1, config.hudStyle.pet.borderThickness);
         assertEquals(1.0f, config.hudStyle.pet.scale);
         assertEquals(1.75f, config.hudStyle.map.scale);
-        assertEquals(32, config.configVersion);
+        assertEquals(33, config.configVersion);
         assertEquals(true, config.manualReconnectButton);
         assertEquals(true, config.pets.showMaxProgress);
         assertEquals(true, config.pets.showOverflowLevel);
@@ -230,7 +230,7 @@ final class ModConfigTest {
 
         migrated.normalize();
 
-        assertEquals(32, migrated.configVersion);
+        assertEquals(33, migrated.configVersion);
         assertEquals("VANILLA", migrated.inventory.instantTransmissionSoundMode);
         assertEquals("VANILLA", migrated.inventory.etherwarpSoundMode);
         assertEquals(false, migrated.hunting.safariShards);
@@ -289,7 +289,7 @@ final class ModConfigTest {
 
         migrated.normalize();
 
-        assertEquals(32, migrated.configVersion);
+        assertEquals(33, migrated.configVersion);
         assertEquals(true, migrated.combat.deathSaveAlerts);
         assertEquals(true, migrated.combat.spiritMaskCooldownHud);
         assertEquals(true, migrated.combat.bonzoMaskCooldownHud);
@@ -317,7 +317,7 @@ final class ModConfigTest {
 
         migrated.normalize();
 
-        assertEquals(32, migrated.configVersion);
+        assertEquals(33, migrated.configVersion);
         assertEquals(true, migrated.combat.deathSaveAlerts);
         assertEquals(true, migrated.chat.partyAutoAccept);
         assertEquals(false, migrated.chat.directMessagePartyRequest);
@@ -370,7 +370,7 @@ final class ModConfigTest {
 
         config.normalize();
 
-        assertEquals(32, config.configVersion);
+        assertEquals(33, config.configVersion);
         assertEquals(ModConfig.PartyCommandPermission.PARTY_MEMBERS,
                 config.chat.fastPartyWarpPermission);
         assertEquals(ModConfig.PartyCommandPermission.NONE,
@@ -438,7 +438,7 @@ final class ModConfigTest {
 
         config.normalize();
 
-        assertEquals(32, config.configVersion);
+        assertEquals(33, config.configVersion);
         assertFalse(config.dungeons.partyFinderAutoKick.enabled);
         assertEquals(1, config.dungeons.partyFinderAutoKick.rulesVersion);
         assertEquals(14, config.dungeons.partyFinderAutoKick.floors.size());
@@ -463,7 +463,7 @@ final class ModConfigTest {
 
         config.normalize();
 
-        assertEquals(32, config.configVersion);
+        assertEquals(33, config.configVersion);
         assertTrue(config.chat.chatChannelSwitcher);
         assertTrue(config.chat.chatChannelShowOfficer);
     }

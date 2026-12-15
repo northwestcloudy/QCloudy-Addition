@@ -234,7 +234,7 @@ class WolfSlayerTest {
     }
 
     @Test
-    void oldConfigurationDropsHudKeysAndPreservesIndependentSettings() {
+    void oldConfigurationDropsHudKeysAndConsolidatesWolfSwitches() {
         var gson = new Gson();
         var config = gson.fromJson("""
                 {"configVersion":32,"manualReconnectButton":false,"wolfSlayer":{"enabled":true,"spawnProgress":true,
@@ -242,10 +242,9 @@ class WolfSlayerTest {
                 """, ModConfig.class);
         config.normalize();
         assertFalse(config.manualReconnectButton);
-        assertTrue(config.wolfSlayer.bossHighlight);
-        assertTrue(config.wolfSlayer.svenP2Solver);
+        assertTrue(config.wolfSlayer.enabled);
         var json = gson.toJsonTree(config).getAsJsonObject();
-        assertEquals(java.util.Set.of("bossHighlight", "svenP2Solver"), json.getAsJsonObject("wolfSlayer").keySet());
+        assertEquals(java.util.Set.of("enabled"), json.getAsJsonObject("wolfSlayer").keySet());
         assertFalse(json.getAsJsonObject("hudStyle").has("wolfSlayerX"));
         config.wolfSlayer = null;
         config.normalize();

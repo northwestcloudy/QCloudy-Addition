@@ -233,7 +233,7 @@ public final class ConfigScreen extends Screen {
         }
         int featureWidth = Math.max(1, contentWidth - CONTENT_SCROLLBAR_GUTTER);
         int columns = contentWidth >= 360 ? 2 : 1;
-        int cardWidth = Math.max(1, (featureWidth - CARD_GAP * (columns - 1)) / columns);
+        int columnWidth = Math.max(1, (featureWidth - CARD_GAP * (columns - 1)) / columns);
         // Measure the full warning at the actual font width. Its row, hit box and
         // scroll extent must all grow together, including in filtered results.
         int solverHeight = CARD_HEIGHT;
@@ -243,7 +243,8 @@ public final class ConfigScreen extends Screen {
             totalHeight += featureGroupBlockHeight(block.expanded(), itemCount, columns);
             if (block.expanded()) {
                 for (var feature : block.features()) {
-                    if (feature.qcloudyFeature != Feature.WOLF_SVEN_P2) continue;
+                    if (feature.qcloudyFeature != Feature.WOLF_SLAYER_HELPER) continue;
+                    int cardWidth = block.cardWidth(columnWidth, featureWidth);
                     solverHeight = solverCardHeight(font.split(Component.literal(feature.description),
                             Math.max(1, cardWidth - 20)).size());
                     totalHeight += solverHeight - CARD_HEIGHT;
@@ -262,6 +263,7 @@ public final class ConfigScreen extends Screen {
             y += GROUP_HEADER_HEIGHT + 5;
             if (block.expanded()) {
                 int itemCount = block.features().size() + (block.compatibilityReport() ? 1 : 0);
+                int cardWidth = block.cardWidth(columnWidth, featureWidth);
                 int rowHeight = CARD_HEIGHT;
                 for (int index = 0; index < itemCount; index++) {
                     int column = index % columns;
@@ -280,7 +282,7 @@ public final class ConfigScreen extends Screen {
                     }
                     int featureIndex = index - (block.compatibilityReport() ? 1 : 0);
                     UnifiedModIntegration.UnifiedFeature feature = block.features().get(featureIndex);
-                    int height = feature.qcloudyFeature == Feature.WOLF_SVEN_P2 ? solverHeight : CARD_HEIGHT;
+                    int height = feature.qcloudyFeature == Feature.WOLF_SLAYER_HELPER ? solverHeight : CARD_HEIGHT;
                     rowHeight = Math.max(rowHeight, height);
                     drawFeatureCard(graphics, feature, x, cardY, cardWidth, height, mouseX, mouseY);
                     if (intersectsContent(cardY, height)) {
@@ -365,7 +367,7 @@ public final class ConfigScreen extends Screen {
         drawFittedText(graphics, title, x + 10, y + 8, Math.max(1, cardWidth - 20), AcaUiTheme.TEXT);
         List<FormattedCharSequence> lines = font.split(Component.literal(feature.description),
                 Math.max(1, cardWidth - 20));
-        int shown = feature.qcloudyFeature == Feature.WOLF_SVEN_P2 ? lines.size() : Math.min(2, lines.size());
+        int shown = feature.qcloudyFeature == Feature.WOLF_SLAYER_HELPER ? lines.size() : Math.min(2, lines.size());
         for (int i = 0; i < shown; i++) {
             graphics.text(font, lines.get(i), x + 10, y + 24 + i * 10, AcaUiTheme.TEXT_MUTED, false);
         }
@@ -692,7 +694,7 @@ public final class ConfigScreen extends Screen {
         CRIMSON_OBJECTIVES(Category.COMBAT, "config.group.crimson_objectives"),
         COMBAT_DEATH_SAVES(Category.COMBAT, "config.group.death_saves"),
         COMBAT_DEPLOYABLES(Category.COMBAT, "config.group.deployables"),
-        WOLF_SLAYER(Category.COMBAT, "config.group.wolf_slayer"),
+        WOLF_SLAYER(Category.SLAYER, "config.group.wolf_slayer"),
         COMBAT_VISIBILITY(Category.COMBAT, "config.group.combat_visibility"),
         DUNGEON_PARTY(Category.DUNGEONS, "config.group.dungeon_party"),
         DUNGEON_TERMINALS(Category.DUNGEONS, "config.group.dungeon_terminals"),
@@ -735,8 +737,7 @@ public final class ConfigScreen extends Screen {
                 "config.desc.dungeon.quick_view"),
         TERMINAL_MIDDLE_CLICK(FeatureGroup.DUNGEON_TERMINALS, "config.dungeon.terminal_middle_click",
                 "config.desc.dungeon.terminal_middle_click"),
-        WOLF_HIGHLIGHT(FeatureGroup.WOLF_SLAYER, "config.wolf.highlight", "config.desc.wolf.highlight"),
-        WOLF_SVEN_P2(FeatureGroup.WOLF_SLAYER, "config.wolf.sven_p2", "config.desc.wolf.sven_p2"),
+        WOLF_SLAYER_HELPER(FeatureGroup.WOLF_SLAYER, "config.wolf.helper", "config.desc.wolf.helper"),
         WEATHER_HUD(FeatureGroup.WEATHER_EVENTS, "config.weather.hud", "config.desc.weather.hud"),
         FISHING_BITE_ALERT(FeatureGroup.FISHING, "config.fishing.bite_alert", "config.desc.fishing.bite_alert"),
         DWARVEN_MAP(FeatureGroup.MAPS, "config.dwarven_map", "config.desc.dwarven_map"),
@@ -809,8 +810,7 @@ public final class ConfigScreen extends Screen {
                 case PARTY_COMMANDS -> config.chat.partyCommands;
                 case DUNGEON_QUICK_VIEW -> config.dungeons.playerQuickView;
                 case TERMINAL_MIDDLE_CLICK -> config.dungeons.terminalMiddleClick;
-                case WOLF_HIGHLIGHT -> config.wolfSlayer.bossHighlight;
-                case WOLF_SVEN_P2 -> config.wolfSlayer.svenP2Solver;
+                case WOLF_SLAYER_HELPER -> config.wolfSlayer.enabled;
                 case WEATHER_HUD -> config.weather.hud;
                 case FISHING_BITE_ALERT -> config.fishing.biteAlert;
                 case DWARVEN_MAP -> config.maps.dwarvenMines;
@@ -878,8 +878,7 @@ public final class ConfigScreen extends Screen {
                 }
                 case TERMINAL_MIDDLE_CLICK -> config.dungeons.terminalMiddleClick =
                         !config.dungeons.terminalMiddleClick;
-                case WOLF_HIGHLIGHT -> config.wolfSlayer.bossHighlight = !config.wolfSlayer.bossHighlight;
-                case WOLF_SVEN_P2 -> config.wolfSlayer.svenP2Solver = !config.wolfSlayer.svenP2Solver;
+                case WOLF_SLAYER_HELPER -> config.wolfSlayer.enabled = !config.wolfSlayer.enabled;
                 case WEATHER_HUD -> config.weather.hud = !config.weather.hud;
                 case FISHING_BITE_ALERT -> config.fishing.biteAlert = !config.fishing.biteAlert;
                 case DWARVEN_MAP -> config.maps.dwarvenMines = !config.maps.dwarvenMines;
@@ -949,7 +948,7 @@ public final class ConfigScreen extends Screen {
                         FLOOR_QUEST_ASSISTANT, WUMPA_HUD -> ModConfig.HudType.HUNTING;
                 case PET_HUD -> ModConfig.HudType.PET;
                 case WEATHER_HUD -> ModConfig.HudType.WEATHER;
-                case WOLF_HIGHLIGHT, WOLF_SVEN_P2 -> null;
+                case WOLF_SLAYER_HELPER -> null;
                 case SPIRIT_MASK_COOLDOWN_HUD -> ModConfig.HudType.SPIRIT_MASK_COOLDOWN;
                 case BONZO_MASK_COOLDOWN_HUD -> ModConfig.HudType.BONZO_MASK_COOLDOWN;
                 case PHOENIX_COOLDOWN_HUD -> ModConfig.HudType.PHOENIX_COOLDOWN;
@@ -985,7 +984,7 @@ public final class ConfigScreen extends Screen {
             if (this == HUD_ANIMATIONS || this == HUNTING_ALERT_SOUND
                     || this == MANUAL_RECONNECT || this == DEATH_SAVE_ALERTS
                     || this == TERMINAL_MIDDLE_CLICK
-                    || this == WOLF_HIGHLIGHT || this == WOLF_SVEN_P2
+                    || this == WOLF_SLAYER_HELPER
                     || this == DIRECT_MESSAGE_PARTY_REQUEST
                     || this == QUICK_PRIVATE_PARTY_REQUEST) return false;
             if (this == FAIRY_SOUL_WAYPOINTS) return false;
@@ -995,7 +994,13 @@ public final class ConfigScreen extends Screen {
     }
 
     private record GroupBlock(String group, List<UnifiedModIntegration.UnifiedFeature> features,
-                              boolean expanded, boolean compatibilityReport) { }
+                              boolean expanded, boolean compatibilityReport) {
+        int cardWidth(int columnWidth, int fullWidth) {
+            // Give the warnings the entire row without changing other mods' grids.
+            return !compatibilityReport && features.size() == 1
+                    && features.getFirst().qcloudyFeature == Feature.WOLF_SLAYER_HELPER ? fullWidth : columnWidth;
+        }
+    }
 
     static final class GroupExpansionState {
         private final Set<String> expandedGroups = new HashSet<>();

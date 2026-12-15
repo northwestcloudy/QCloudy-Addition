@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.3.13-alpha17] - 2026-12-15
+
+- Pause the bundled End resource pack and restore Minecraft's usual block model loading. Wolf Slayer settings, possession highlights and recovery after repeated cocoons are unchanged.
+
+## [0.3.13-alpha16] - 2026-12-15
+
+- Fix Wolf Slayer highlights getting stuck after repeated cocoons from The Primordial. The helper verifies your boss after each respawn, even when the quest skips the kill requirement.
+
+## [0.3.13-alpha15] - 2026-12-15
+
+- Find **Wolf Slayer Helper** in the **SLAYER** sidebar. One switch controls the cyan boss highlight and Sven T5 P1 and P2 possession highlights. New configurations default to off.
+- In P1, a bright cyan outline previews the wolf in the path of a clear glide. A confirmed landing takes priority and adds a cyan tint. P2 keeps its own selection logic.
+- Upgrading with either highlight active enables the whole helper, including possession checks for players who previously enabled only the boss tint. A disabled legacy master switch or HUD-only setup stays off. Using the invisible boss’s position may violate server rules. Grouping wolves with Gyro can cause incorrect predictions.
+
+## [0.3.13-alpha14] - 2026-12-14
+
+- Recover Sven T5 P2 landings when position updates arrive before invisibility or health confirmation. Reset the movement baseline on reveal and recheck the same visible Chief after brief gaps. The position check still carries a server rules risk. Tested offline.
+
 ## [0.3.13-alpha13] - 2026-12-14
 
 - Compare your bound invisible Sven T5 boss and eligible visible Chiefs on every P2 tick. A unique landing takes priority immediately. No invisible model or coordinates are shown. Using hidden position data may violate server rules.

@@ -2,7 +2,7 @@
 
 QCloudy_Addition is a client-only Fabric mod focused on readable SkyBlock maps, compact objective HUDs, client-side visual helpers, pet information, inventory quality-of-life tools, and opt-in party/chat utilities. The mod is bilingual, English-first, and keeps Hypixel-provided names in their original form. Release **0.3.12** supports Minecraft 26.1.2, 26.2 and 26.3 and includes the scoreboard weather-icon repair and opt-in F7/M7 Terminal Middle Click.
 
-**Development Alpha `0.3.13-alpha13+26.3`** combines cyan coats and vanilla outlines. The optional Sven T5 solver checks the invisible boss’s position to identify a visible host. This may violate server rules. Tested offline only. See the [verification guide](docs/WOLF_SLAYER_OVERHAUL_zh_CN.md).
+In **development build `0.3.13-alpha17+26.3`**, **SLAYER → Wolf Slayer Helper** combines your cyan boss highlight, Sven T5 P1 preview and possession highlights in P1 and P2. It defaults to off for new configurations. Each time The Primordial cocoons your boss, the helper checks ownership again when the boss respawns. If you had only the boss highlight active, upgrading also enables possession checks. Using the invisible boss’s position to identify a visible host may violate server rules. Grouping wolves with Gyro can cause incorrect predictions. [Wolf Slayer details](docs/FEATURES.md#wolf-slayer--263-alpha).
 
 ## Quick links
 

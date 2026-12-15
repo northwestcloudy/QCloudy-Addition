@@ -4,6 +4,7 @@ import cloudy.autume.addition.slayer.SvenP2Tint;
 import cloudy.autume.addition.slayer.WolfBossTintAccess;
 import cloudy.autume.addition.slayer.WolfOutline;
 import cloudy.autume.addition.slayer.WolfSlayerClient;
+import cloudy.autume.addition.slayer.WolfSlayerClient.Highlight;
 import net.minecraft.client.renderer.entity.WolfRenderer;
 import net.minecraft.client.renderer.entity.state.WolfRenderState;
 import net.minecraft.util.ARGB;
@@ -20,11 +21,12 @@ public class WolfRendererMixin {
     @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/animal/wolf/Wolf;Lnet/minecraft/client/renderer/entity/state/WolfRenderState;F)V",
             at = @At("TAIL"))
     private void qcloudy$captureTint(Wolf entity, WolfRenderState state, float delta, CallbackInfo ci) {
-        boolean tint = !state.isInvisible && WolfSlayerClient.shouldTint(entity);
-        boolean outlined = tint && WolfOutline.apply(entity, state, delta);
-        long token = tint ? WolfSlayerClient.captureP2(entity, outlined) : 0;
-        ((WolfBossTintAccess) state).qcloudy$setBossTint(tint, token);
-        if (token != 0) SvenP2Tint.brighten(state);
+        Highlight mark = state.isInvisible ? Highlight.NONE : WolfSlayerClient.highlight(entity);
+        boolean outlined = mark != Highlight.NONE && WolfOutline.apply(entity, state, delta);
+        boolean host = mark == Highlight.P1_HOST || mark == Highlight.P2_HOST;
+        long token = mark == Highlight.P2_HOST ? WolfSlayerClient.captureP2(entity, outlined) : 0;
+        ((WolfBossTintAccess) state).qcloudy$setBossTint(host || mark == Highlight.BODY, host, token);
+        if (host) SvenP2Tint.brighten(state);
     }
 
     @Inject(method = "getModelTint(Lnet/minecraft/client/renderer/entity/state/WolfRenderState;)I",
@@ -34,7 +36,7 @@ public class WolfRendererMixin {
         if (!mark.qcloudy$hasBossTint() || state.isInvisible) return;
         long token = mark.qcloudy$p2Token();
         int base = cir.getReturnValueI();
-        cir.setReturnValue(token == 0 ? ARGB.multiply(base, WolfOutline.CYAN)
+        cir.setReturnValue(!mark.qcloudy$isHost() ? ARGB.multiply(base, WolfOutline.CYAN)
                 : ARGB.color(ARGB.alpha(base), WolfOutline.CYAN));
         if (token > 0 && state.outlineColor == WolfOutline.CYAN) WolfSlayerClient.onP2Tint(token);
     }

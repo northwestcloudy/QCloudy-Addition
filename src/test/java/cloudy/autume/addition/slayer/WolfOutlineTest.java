@@ -57,15 +57,21 @@ final class WolfOutlineTest {
     @Test
     void reusedStateCannotCarryPossessionIntoTheBossOrAnUnselectedWolf() {
         var tint = assertInstanceOf(WolfBossTintAccess.class, new WolfRenderState());
-        tint.qcloudy$setBossTint(true, 7);
+        tint.qcloudy$setBossTint(true, true, 7);
+        assertTrue(tint.qcloudy$isHost());
         assertEquals(7, tint.qcloudy$p2Token());
+        tint.qcloudy$setBossTint(true, true, 0);
+        assertTrue(tint.qcloudy$isHost(), "P1 also brightens the host without P2 diagnostics");
+        assertEquals(0, tint.qcloudy$p2Token());
         tint.qcloudy$setBossTint(true);
         assertTrue(tint.qcloudy$hasBossTint());
+        assertFalse(tint.qcloudy$isHost());
         assertEquals(0, tint.qcloudy$p2Token());
-        tint.qcloudy$setBossTint(true, -1);
+        tint.qcloudy$setBossTint(true, true, -1);
         assertEquals(-1, tint.qcloudy$p2Token());
         tint.qcloudy$setBossTint(false);
         assertFalse(tint.qcloudy$hasBossTint());
+        assertFalse(tint.qcloudy$isHost());
         assertEquals(0, tint.qcloudy$p2Token());
     }
 }

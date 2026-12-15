@@ -23,15 +23,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 
+import static cloudy.autume.addition.compat.MinecraftClientCompat.clientDestination;
 import static cloudy.autume.addition.slayer.WolfSlayerEvidence.*;
 
-/** Slow quest/ownership discovery and a per-tick P2 check on the confirmed encounter. */
+/** Slow quest/ownership discovery and per-tick P1/P2 checks on the confirmed encounter. */
 public final class WolfSlayerClient {
     private static final WolfSlayerState STATE = new WolfSlayerState();
     private static final WolfBossBodyTracker TINT = new WolfBossBodyTracker();
     private static final SvenP2Report REPORT = new SvenP2Report();
     private static final SvenP2Tracker P2 = new SvenP2Tracker(REPORT);
-    // Adds are excluded from the original boss tint, even when the solver is disabled.
+    // Adds are never eligible for the original boss tint.
     private static final Pattern ADD_NAME = Pattern.compile(
             "\\b(?:Warrior Wolf|Ranger Wolf|Howling Wolf|Explosive Wolf|Sven Pup|Alpha Pup|Alpha Chief)\\b",
             Pattern.CASE_INSENSITIVE);
@@ -49,8 +50,8 @@ public final class WolfSlayerClient {
 
     enum Stage {
         NO_WORLD, ALL_HIGHLIGHTS_OFF, EXCLUDED_MODE, SKYBLOCK_NOT_CONFIRMED,
-        NO_WOLF_QUEST, QUEST_PHASE_UNREADABLE, SPAWN_PROGRESS, BOSS_OWNER_NOT_CONFIRMED,
-        BOSS_BODY_NOT_CONFIRMED, BOSS_CONFIRMED, CYAN_ACTIVE, P2_TRACKING, ENDED
+        NO_WOLF_QUEST, QUEST_PHASE_UNREADABLE, SPAWN_PROGRESS, COCOON_WAIT, BOSS_OWNER_NOT_CONFIRMED,
+        BOSS_BODY_NOT_CONFIRMED, BOSS_CONFIRMED, CYAN_ACTIVE, P1_TRACKING, P2_TRACKING, ENDED
     }
 
     record Health(Stage stage, Context context, Source source) {}
@@ -95,10 +96,10 @@ public final class WolfSlayerClient {
         if (!client.player.isAlive()) {
             TINT.reset();
             P2.reset();
-            if (STATE.snapshot(now).visible()) {
+            if (STATE.snapshot(now).visible() || STATE.waitingForCocoon()) {
                 STATE.endCurrent(Phase.FAILED, now);
                 DEBUG.event(WolfSlayerDiagnostics.Signal.DEATH, now);
-            }
+            } else STATE.invalidateCocoon(now);
             REPORT.finish(SvenP2Report.End.DEATH);
             report(Stage.ENDED, health.context(), health.source(), now);
             return;
@@ -106,10 +107,10 @@ public final class WolfSlayerClient {
         // A completed sidebar can arrive before the entity removal or game message.
         // On a live possession, consume that boundary before another selection or draw.
         // New public name metadata can also request early acquisition.
-        if (++interval >= 5 || refreshPair || P2.trackingPossession() && sidebarEnded(client)) scanQuest(client, config, now);
+        if (++interval >= 5 || refreshPair || (P2.trackingPossession() || P2.flight().armed()) && sidebarEnded(client)) scanQuest(client, config, now);
         checkedNamePacket = false;
         checkedOwnerPacket = false;
-        if (config.svenP2Solver && active) {
+        if (config.enabled && active) {
             P2.tick(client);
             if (DEBUG.active(now)) DEBUG.possession(P2.details(), now);
         } else P2.reset();
@@ -135,11 +136,12 @@ public final class WolfSlayerClient {
             return;
         }
         active = true;
-        Reading reading = selectQuest(rows, () -> TabListTracker.liveDisplayLines(client));
+        Reading reading = selectQuest(rows, () -> TabListTracker.liveDisplayLines(client), STATE.waitingForCocoon());
+        if (reading.otherQuest()) STATE.invalidateCocoon(now);
         // A Tab progress widget can lag behind the sidebar during a spawn. Do not let an
         // old kill count erase a confirmed local pair when only the phase line changed.
         BossScan preliminary = null;
-        if (reading.source() == Source.TAB && reading.wolf().phase() == Phase.SPAWNING && config.svenP2Solver) {
+        if (reading.source() == Source.TAB && reading.wolf().phase() == Phase.SPAWNING && config.enabled) {
             Sidebar current = sidebar(rows);
             if (current != null && current.phase() == Phase.QUEST_ACTIVE
                     && current.quest().variant() == Variant.PACKMASTER_SOUL
@@ -149,39 +151,44 @@ public final class WolfSlayerClient {
             }
         }
         Sidebar sidebar = reading.wolf();
-        boolean solve = config.svenP2Solver && sidebar != null && sidebar.quest().variant() == Variant.PACKMASTER_SOUL;
+        boolean solve = config.enabled && sidebar != null && sidebar.quest().variant() == Variant.PACKMASTER_SOUL;
         watchingT5 = solve && sidebar.phase() != Phase.COMPLETED;
         BossScan scan = null;
         if (sidebar != null && (sidebar.phase() == Phase.BOSS_DETECTED || sidebar.phase() == Phase.QUEST_ACTIVE)
-                && (config.bossHighlight || solve || DEBUG.active(now))) {
+                && (config.enabled || DEBUG.active(now))) {
             scan = preliminary != null ? preliminary : observeBoss(client, sidebar.quest(), solve);
         }
-        binding = scan == null ? "WAIT_QUEST" : scan.binding();
-        var state = STATE.observe(sidebar, scan == null ? null : scan.boss(), now);
-        if (!config.bossHighlight || state.phase() == Phase.COMPLETED || state.phase() == Phase.FAILED
-                || state.phase() == Phase.SPAWNING) {
+        var candidate = config.enabled && scan != null && scan.boss() != null ? bossBody(client, scan) : null;
+        var state = STATE.observe(sidebar, scan == null ? null : scan.boss(),
+                candidate == null ? null : candidate.id(), now, id -> client.level.getEntity(id) == null);
+        if (!config.enabled) STATE.invalidateCocoon(now);
+        binding = STATE.waitingForCocoon() ? "WAIT_NEW_BOSS" : scan == null ? "WAIT_QUEST" : scan.binding();
+        if (!config.enabled || state.phase() == Phase.COMPLETED || state.phase() == Phase.FAILED
+                || state.phase() == Phase.SPAWNING || state.phase() == Phase.COCOONED) {
             TINT.reset();
         } else if (scan == null || state.boss() == null) {
             TINT.suspend();
         } else {
-            observeBossBody(client, scan, now);
+            TINT.observeCandidate(scan.label(), candidate, now);
         }
         if (state.phase() == Phase.COMPLETED) REPORT.finish(SvenP2Report.End.SIDEBAR);
         if (state.phase() == Phase.SPAWNING) REPORT.finish(SvenP2Report.End.RESTART);
         if (solve && scan != null && (state.phase() == Phase.BOSS_ACTIVE
                 || state.phase() == Phase.BOSS_DETECTED || state.phase() == Phase.QUEST_ACTIVE)) {
-            if (scan.boss() != null) REPORT.begin();
-            P2.scan(client, scan.boss(), scan.marks(), scan.addStands(), TINT.target(now));
+            if (state.boss() != null) REPORT.begin();
+            P2.scan(client, state.boss(), scan.marks(), scan.addStands(), TINT.target(now));
             for (ArmorStand status : scan.statuses()) P2.observeStatus(status);
         } else {
             P2.reset();
         }
-        Stage stage = P2.trackingPossession() ? Stage.P2_TRACKING : switch (state.phase()) {
+        Stage stage = P2.trackingPossession() ? Stage.P2_TRACKING
+                : P2.flight().armed() ? Stage.P1_TRACKING : switch (state.phase()) {
             case UNKNOWN -> Stage.NO_WOLF_QUEST;
             case QUEST_ACTIVE -> Stage.QUEST_PHASE_UNREADABLE;
             case SPAWNING -> Stage.SPAWN_PROGRESS;
+            case COCOONED -> Stage.COCOON_WAIT;
             case BOSS_DETECTED -> Stage.BOSS_OWNER_NOT_CONFIRMED;
-            case BOSS_ACTIVE -> !config.bossHighlight ? Stage.BOSS_CONFIRMED
+            case BOSS_ACTIVE -> !config.enabled ? Stage.BOSS_CONFIRMED
                     : TINT.target(now) == null ? Stage.BOSS_BODY_NOT_CONFIRMED : Stage.CYAN_ACTIVE;
             case COMPLETED, FAILED -> Stage.ENDED;
         };
@@ -208,9 +215,7 @@ public final class WolfSlayerClient {
             BossLabel label = owner == null ? bossLabel(text) : null;
             if (solve && mobText(text).startsWith("Packmaster Soul")) sawTitle = true;
             if (owner == null && label == null) {
-                if ((solve || ConfigManager.get().wolfSlayer.bossHighlight) && isAddName(text)) {
-                    adds.add(stand);
-                }
+                if (isAddName(text)) adds.add(stand);
                 if (solve && SvenP2Solver.vulnerable(text)) statuses.add(stand);
                 continue;
             }
@@ -219,7 +224,7 @@ public final class WolfSlayerClient {
             if (visible && label != null && label.name().equals(quest.name())) sawName = true;
             if (visible && player.equalsIgnoreCase(owner)) sawOwner = true;
             // Two visible stands may still be at different points along their client interpolation.
-            var point = solve && visible ? stand.getClientPosition() : stand.position();
+            var point = solve && visible ? clientDestination(stand) : stand.position();
             marks.add(new Mark(stand.getUUID(), stand.getX(), stand.getY(), stand.getZ(), owner, label, visible, point));
         }
         Boss boss = resolveBoss(quest, player, marks);
@@ -236,7 +241,7 @@ public final class WolfSlayerClient {
         return ADD_NAME.matcher(mobText(text)).find();
     }
 
-    private static void observeBossBody(Minecraft client, BossScan scan, long now) {
+    private static WolfBossBodyTracker.Body bossBody(Minecraft client, BossScan scan) {
         Mark label = scan.label();
         var box = new AABB(label.x() - 1, label.y() - 3.25, label.z() - 1,
                 label.x() + 1, label.y() + 1, label.z() + 1);
@@ -256,19 +261,31 @@ public final class WolfSlayerClient {
             boolean visible = !wolf.isInvisible() && client.player.hasLineOfSight(wolf);
             bodies.add(new WolfBossBodyTracker.Body(wolf.getUUID(), wolf.getX(), topY, wolf.getZ(), visible, isAdd));
         }
-        TINT.observe(label, bodies, now);
+        return WolfBossBodyTracker.unambiguousBody(label, bodies);
+    }
+
+    public enum Highlight { NONE, BODY, PREVIEW, P1_HOST, P2_HOST }
+
+    // Pick exactly one visible entity. Only a confirmed possession changes a Chief's coat.
+    public static Highlight highlight(Wolf wolf) {
+        if (!ConfigManager.get().wolfSlayer.enabled || wolf.isInvisible() || !wolf.isAlive()
+                || wolf.level() != currentLevel) return Highlight.NONE;
+        var id = wolf.getUUID();
+        if (P2.matches(id)) return Highlight.P2_HOST;
+        var flight = P2.flight();
+        if (flight.target() != null) return flight.target().id().equals(id) ? Highlight.P1_HOST : Highlight.NONE;
+        if (flight.preview() != null) return flight.preview().id().equals(id) ? Highlight.PREVIEW : Highlight.NONE;
+        return id.equals(TINT.target(System.nanoTime())) ? Highlight.BODY : Highlight.NONE;
     }
 
     public static boolean shouldTint(Wolf wolf) {
-        var config = ConfigManager.get().wolfSlayer;
-        if (!config.anyHighlight() || wolf.isInvisible() || !wolf.isAlive()) return false;
-        return config.bossHighlight && wolf.getUUID().equals(TINT.target(System.nanoTime()))
-                || config.svenP2Solver && wolf.level() == currentLevel && P2.matches(wolf.getUUID());
+        var mark = highlight(wolf);
+        return mark != Highlight.NONE && mark != Highlight.PREVIEW;
     }
 
     // The render state can outlive a possession. Never charge an old outline to the next round.
     public static long captureP2(Wolf wolf, boolean outlined) {
-        if (!ConfigManager.get().wolfSlayer.svenP2Solver || wolf.level() != currentLevel
+        if (!ConfigManager.get().wolfSlayer.enabled || wolf.level() != currentLevel
                 || !P2.matches(wolf.getUUID())) return 0;
         long token = REPORT.captureP2(outlined);
         return token == 0 ? -1 : token;
@@ -279,7 +296,7 @@ public final class WolfSlayerClient {
     }
 
     public static void onStandChanged(ArmorStand stand) {
-        if (!active || stand.level() != currentLevel || !ConfigManager.get().wolfSlayer.svenP2Solver) return;
+        if (!active || stand.level() != currentLevel || !ConfigManager.get().wolfSlayer.enabled) return;
         P2.observeStatus(stand);
         if (!watchingT5 || !stand.isCustomNameVisible() || !stand.hasCustomName()) return;
         Minecraft client = Minecraft.getInstance();
@@ -321,6 +338,12 @@ public final class WolfSlayerClient {
         String line = clean(message.getString());
         if (line.isEmpty()) return;
         if (!overlay && STATE.onPublicGame(line, now)) {
+            if (STATE.waitingForCocoon()) {
+                REPORT.finish(SvenP2Report.End.COCOON);
+                binding = "WAIT_NEW_BOSS";
+                refreshPair = true;
+                report(Stage.COCOON_WAIT, health.context(), health.source(), now);
+            }
             switch (line) {
                 case "SLAYER QUEST STARTED!" -> REPORT.finish(SvenP2Report.End.RESTART);
                 case "SLAYER QUEST COMPLETE!" -> REPORT.finish(SvenP2Report.End.COMPLETE);
@@ -373,8 +396,8 @@ public final class WolfSlayerClient {
                             .map(mod -> mod.getMetadata().getVersion().getFriendlyString()).orElse("unknown");
                     ctx.getSource().sendFeedback(ModText.component("wolf.status",
                             version, health.stage(), health.context(), health.source(),
-                            config.bossHighlight,
-                            config.svenP2Solver ? REPORT.status(P2.details()) + " bind="
+                            config.enabled,
+                            config.enabled ? "P1=" + P2.flight().details() + " P2=" + REPORT.status(P2.p2Details()) + " bind="
                                     + (P2.hasBody() ? "BOUND" : binding) : "OFF"));
                     return 1;
                 }))
