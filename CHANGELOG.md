@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.14-alpha16] - 2026-12-16
+
+- **Hide regular mob nameplates** now works for ordinary mobs with new names. It checks active boss bars and keeps quest markers visible. A nearby starred mob no longer prevents a regular nameplate from being hidden.
+
 ## [0.3.14-alpha15] - 2026-12-16
 
 - Fixed **Hide regular mob nameplates** missing ordinary enemies such as Graveyard Zombies and Crypt Ghouls when type icons appeared before their names.

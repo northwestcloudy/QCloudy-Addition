@@ -9,6 +9,7 @@
     "AppearanceModMenuMixin",
     "AppearanceSourceConfigMixin",
     "AppearanceSourceScaleMixin",
+    "BossHealthOverlayAccessor",
     "ChatComponentMixin",
     "ChatScreenMixin",
     "ClientPacketListenerMixin",

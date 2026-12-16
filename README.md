@@ -119,7 +119,7 @@ Foraging and Hunting are separate top-level settings categories, while Safari is
 
 ### Combat
 
-- **0.3.14-alpha12+26.3** Turn on **Hide regular mob nameplates** under **Combat → Combat Visibility** to reduce clutter from mob names and health in SkyBlock. It defaults to off. Bosses, minibosses, special mobs, recognized quest targets and unknown labels keep their original appearance. **0.3.14-alpha15+26.3** also recognizes regular mobs with type icons before their names.
+- **0.3.14-alpha16+26.3** Turn on **Hide regular mob nameplates** under **Combat → Combat Visibility**. QCA recognizes regular mobs by their name and health format even when it has never seen the name before. Bosses, minibosses, special encounters, starred enemies and recognized quest targets remain visible. The option defaults to off.
 
 - **Ender Dragon Highlight** — puts Hypixel Ender Dragons in the vanilla outline pipeline while the scoreboard location is The End or Dragon's Nest. The outline color is selectable from red, yellow, cyan, green, purple, and white.
 - **Power Orb & SOS Despawn Alert** — the four Power Orbs use exact player-owned despawn chat lines. Warning/Alert/SOS Flares use exact item IDs plus the successful placement sound to start a three-minute local lifecycle. Replacing a Flare resets the complete three-minute timer and invalidates the old expiry. Failed uses, entity unload, distance, and buff range do not trigger an alert. Power Orb, Flare, center text, sound, and volume are independently configurable; sound defaults to 64%.

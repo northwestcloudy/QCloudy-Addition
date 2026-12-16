@@ -1,6 +1,7 @@
 package cloudy.autume.addition.compat;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.BossHealthOverlay;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.components.PlayerTabOverlay;
 import net.minecraft.client.gui.components.toasts.ToastManager;
@@ -44,6 +45,10 @@ public final class MinecraftClientCompat {
 
     public static ChatComponent chat(Minecraft client) {
         return client.gui.hud.getChat();
+    }
+
+    public static BossHealthOverlay bossOverlay(Minecraft client) {
+        return client.gui.hud.getBossOverlay();
     }
 
     public static PlayerTabOverlay tabList(Minecraft client) {

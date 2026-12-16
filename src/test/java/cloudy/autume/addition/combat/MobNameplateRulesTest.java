@@ -62,13 +62,52 @@ final class MobNameplateRulesTest {
     }
 
     @Test
-    void bossesAndUnlistedCreaturesAreProtectedEvenWithPlainHealth() {
+    void bossesAndSpecialCreaturesAreProtectedEvenWithPlainHealth() {
         keep("Ashfang", "Barbarian Duke X", "Mage Outlaw", "Bladesoul", "Magma Boss", "Vanquisher",
                 "Kada Knight", "Kuudra", "Apex Dragon", "Power Dragon", "Soul Dragon", "Ice Dragon",
                 "Flame Dragon", "The Wither King", "Necron", "Maxor", "Goldor", "Storm", "The Watcher",
                 "Shadow Assassin", "Lost Adventurer", "Frozen Adventurer", "Angry Archaeologist", "King Midas",
                 "Superior Dragon", "Endstone Protector", "Special Zealot", "Scatha", "Thunder", "Lord Jawbus",
-                "Golden Ghoul", "Key Guardian", "Broodmother", "Shiny Pig", "Uncatalogued Creature");
+                "Golden Ghoul", "Key Guardian", "Broodmother", "Shiny Pig", "Littlefoot", "Beeheemoth",
+                "Revenant Horror V", "Atoned Champion", "Conjoined Brood", "Mutant Tarantula", "Sven Follower",
+                "Healthy Shadow Assassin", "Holy Lost Adventurer", "Redstone Warrior", "Woke Golem",
+                "Mutant Giant", "The Diamond Giant", "Real Livid", "Spirit Bear", "Scarf", "Bonzo",
+                "End Stone Protector", "Arachne's Keeper", "Bacte", "Chickzilla", "Water Snake",
+                "Minos Inquisitor", "Bat Piñata", "Blue Shark", "Scary Jerry", "Blue Ringed Octopus",
+                "Cloudy's Tank Zombie", "Cloudy’s Wolf", "Wumpa");
+    }
+
+    @Test
+    void noNameCatalogueIsRequiredForOrdinaryHealthLabels() {
+        assertEquals("uncatalogued creature", ordinaryName("[Lv41] Uncatalogued Creature 12k❤", IslandArea.NONE));
+        assertEquals("frozen steve", ordinaryName("[Lv7] \uE079 Frozen Steve 8k/9k❤", IslandArea.HUB));
+        assertEquals("cheeky tiki", ordinaryName("[Lv65] \uE075\uE086 Cheeky Tiki 750❤", IslandArea.TORRHUS_CANYON));
+        assertEquals("tunnel-mite 2", ordinaryName("[Lv1,024] \uE083 Tunnel-Mite 2 88/200❤", IslandArea.GOLEMFORGE));
+        assertEquals("寒霜甲虫", ordinaryName("[Lv42] 寒霜甲虫 1.2M❤", IslandArea.HUB));
+        assertEquals("wither husk", ordinaryName("Wither Husk 500M\uE010", IslandArea.NONE));
+        for (int i = 0; i < 128; i++) {
+            assertEquals("crawler-" + i, ordinaryName("[Lv5] Crawler-" + i + " 150/200❤", IslandArea.HUB));
+        }
+    }
+
+    @Test
+    void unidentifiedTextPetsAndSpecialTypeGlyphsStayVisible() {
+        for (String text : List.of("[Lv20] Horse", "[Lvl 100] Unknown 250❤", "[Lv99] Ammonite",
+                "Unknown", "Health 250❤", "Max Health 40❤", "[NPC] Frank 100❤", "﴾ Wing 123❤ ﴿",
+                "[Lv40] Cloudy's Creature 10❤", "Target 50❤", "Ash ✯ 2k❤", "Unknown 200❤\nCLICK"))
+            assertNull(ordinaryName(text, IslandArea.HUB), text);
+        for (char glyph : new char[]{'\uE077', '\uE07E', '\uE07F', '\uE080', '\uE082', '\uE087', '\uE088'})
+            assertNull(ordinaryName("[Lv50] " + glyph + " New Encounter 5k❤", IslandArea.HUB));
+        assertNull(ordinaryName("[Lv25] Guardian 100❤", IslandArea.NONE, true));
+        assertEquals("guardian", ordinaryName("[Lv25] Guardian 100❤", IslandArea.HUB, false));
+    }
+
+    @Test
+    void bossTitlesMatchTheWholeNameAfterHealthOrLevelChanges() {
+        assertEquals("forest herald", bossTitle("§e﴾ [Lv108] \uE086 Forest Herald 5M/5M❤ ﴿"));
+        assertEquals("forest herald", bossTitle("Boss: Forest Herald 82%"));
+        assertNotEquals("forest", bossTitle("Forest Herald"));
+        assertEquals("tunnel-mite 2", bossTitle("Tunnel-Mite 2"));
     }
 
     @Test
@@ -91,7 +130,8 @@ final class MobNameplateRulesTest {
     @Test
     void specialDecorationsAreNotStrippedToMakeAnOrdinaryName() {
         for (String text : List.of("✯ Zombie", "Zombie ✪", "Runic Zombie", "☠ Zombie", "Corrupted Zombie",
-                "❗ Zombie", "Golden Zombie", "Quest Zombie", "Zombie Boss", "Zombie ➊", "Sparkling Zombie")) {
+                "❗ Zombie", "Golden Zombie", "Quest Zombie", "Zombie Boss", "Zombie ➊", "Zombie ①",
+                "Zombie ❶", "Sparkling Zombie")) {
             assertNull(ordinaryName("[Lv10] " + text + " 100❤", IslandArea.HUB), text);
         }
         for (String text : List.of("Zombie", "[Lv10] Zombie", "[Lvl 100] Zombie 2❤", "[Lv1] Zombie 100❤ CLICK",
@@ -117,7 +157,24 @@ final class MobNameplateRulesTest {
     void separateQuestLinesAndEliteMarkersAreProtected() {
         for (String marker : List.of("§eCLICK", "!", "❗", "Talk to Baker", "Quest Target", "✯", "SLAYER BOSS"))
             assertTrue(isMarker(marker), marker);
-        for (String line : List.of("100/100❤", "[Lv1] Zombie 100❤", "PlayerName"))
+        for (String line : List.of("100/100❤", "[Lv1] Zombie 100❤", "PlayerName",
+                "[Lv50] ✯ Zombie 100❤", "[Lv500] ☠ Packmaster Soul 30M/40M❤"))
             assertFalse(isMarker(line), line);
+    }
+
+    @Test
+    void completedQuestsAndNearbyWidgetNamesDoNotProtectUnrelatedMobs() {
+        var goals = objectives(List.of("Objective", "⏣ Spider's Den"),
+                List.of("Commissions:", "Goblin Slayer: DONE", "Sludge Slayer: 100%", "Yog Slayer: 13/13",
+                        "Pet:", "[Lvl 100] Wolf", "Faction Quests:", "✔ Wither Spectres x5", "✖ Meadow Beetles x3"));
+        for (String name : List.of("spider", "goblin", "sludge", "yog", "old wolf", "wither spectre"))
+            assertFalse(targeted(name, goals), name);
+        assertTrue(targeted("meadow beetle", goals));
+        assertTrue(targeted("graveyard zombie", objectives(List.of("Kill 10 Zombies (2/10)"), List.of())));
+        var specific = objectives(List.of("Kill 10 Lapis Zombies"), List.of());
+        assertTrue(targeted("lapis zombie", specific));
+        assertFalse(targeted("graveyard zombie", specific));
+        assertFalse(targeted("zombie knight", specific));
+        assertTrue(targeted("tunnel-mite", objectives(List.of("Slay 3 Tunnel-Mites"), List.of())));
     }
 }

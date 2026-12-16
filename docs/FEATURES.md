@@ -4,7 +4,7 @@
 
 ## External resource packs
 
-With **0.3.14-alpha15+26.3**, place the mod JAR in `mods` and the compatible `.qca.zip` or `.qca` file directly in the same instance’s `resourcepacks` folder. Use **Options → Resource Packs** to enable, reorder or disable it. No separate QCA switch is needed.
+With **0.3.14-alpha16+26.3**, place the mod JAR in `mods` and the compatible `.qca.zip` or `.qca` file directly in the same instance’s `resourcepacks` folder. Use **Options → Resource Packs** to enable, reorder or disable it. No separate QCA switch is needed.
 
 Keep the full filename and leave the archive packed. A file manager that hides known extensions shows `Example.qca.zip` as `Example.qca` with the ZIP icon. Minecraft can list the ZIP without QCA, but the resources inside its `qca/` folder require the mod. Renaming an old ZIP does not convert its contents.
 
@@ -33,11 +33,11 @@ QCA can import 26 appearance settings from the same game instance. It keeps the 
 
 ## Hide regular mob nameplates
 
-Turn on **Hide regular mob nameplates** under **Combat → Combat Visibility** to reduce clutter from mob names and health in SkyBlock. It defaults to off. Bosses, minibosses, special mobs, recognized quest targets and unknown labels keep their original appearance.
+Enable **Hide regular mob nameplates** under **Combat → Combat Visibility**. This option defaults to off. QCA recognizes regular SkyBlock mob labels by their name and health, so it can hide newly introduced mobs too. The level and recognized regular type icons are optional.
 
-Graveyard Zombie and Crypt Ghoul labels can now be hidden even with the Undead icon before the name. A matching objective in the sidebar or Tab list keeps the label visible.
+Slayer bosses and minibosses, Crimson Isle minibosses, M7 dragons, special encounters, starred enemies and recognized quest targets keep their labels. QCA checks active boss bars, sidebar and Tab objectives, and separate markers on the same target. A nearby starred enemy’s full label no longer keeps an adjacent regular mob visible.
 
-This changes local rendering only. Slayer bosses and minibosses, Crimson Isle minibosses, M7 dragons, starred mobs, players and NPCs retain their existing labels. QCA checks received sidebar and Tab objectives and nearby markers. An ordinary mob involved in a quest without a visible clue may be indistinguishable from other mobs of that kind. The Wolf Slayer option still controls summoned wolves and ownership lines separately.
+Player names, NPCs, pet prompts and ambiguous text stay visible. A special target that looks exactly like an ordinary mob may be indistinguishable if the game supplies no boss or quest clues. This feature affects local rendering only. **Hide extra Wolf Slayer tags** still controls summoned wolves and owner lines independently.
 
 ## Wolf Slayer
 

@@ -4,7 +4,7 @@ Release `0.3.13` targets Minecraft 26.2 and 26.3. See the [installation table](.
 
 ## External resource packs
 
-**0.3.14-alpha15+26.3** supports two ZIP layouts for local files directly inside `resourcepacks`. Both use a root `pack.mcmeta` and an optional root `pack.png`. Minecraft validates the metadata and manages pack selection, order and reloads. QCA reads resources directly from the archive without extracting files to disk or executing code.
+**0.3.14-alpha16+26.3** supports two ZIP layouts for local files directly inside `resourcepacks`. Both use a root `pack.mcmeta` and an optional root `pack.png`. Minecraft validates the metadata and manages pack selection, order and reloads. QCA reads resources directly from the archive without extracting files to disk or executing code.
 
 - Original `.qca` packs keep `assets/` at the root. QCA extends vanilla pack discovery to recognize the suffix.
 - For `.qca.zip`, move the resource tree under `qca/assets/`, preserving all paths below `assets/`. Minecraft can list the ZIP from its root metadata. QCA reads the `qca/` overlay when the pack is selected. Without QCA, the overlay is inactive.
@@ -27,9 +27,11 @@ The following paths are relative to the resource root, which is `qca/` in the ne
 
 ## Hide regular mob nameplates
 
-The independent `combat.hideOrdinaryMobTags` switch runs only in SkyBlock. Mob, armor stand and single-line text display labels must match an exact regular mob name and health format. Special modifiers, multiline text, unknown labels and nearby interaction or elite markers prevent hiding. The filter also checks sidebar and Tab objectives. Only render state changes. Entity data, player names, hitboxes, outlines and Slayer tracking are preserved.
+The independent `combat.hideOrdinaryMobTags` switch runs only in SkyBlock. Mobs, armor stands and text displays share one parser for single-line names with health. The name need not be known in advance. Levels, regular type glyphs and abbreviated health values are supported. Unrecognized symbols, stars, skulls, quest numbers, multiline text and incomplete prompts stay visible.
 
-The parser accepts up to three known regular mob type icons immediately before the name, with or without spaces. It compares the name alone against objectives. Unknown symbols, stars, skulls and quest markers still protect the label.
+`ProtectedMobNames` covers bosses, minibosses, special encounters, summons and location-specific exceptions even without decorations. QCA reads active boss bar titles through `BossHealthOverlayAccessor` and compares whole names after removing levels and health. It checks sidebar and Tab objectives, skipping completed targets and locations. A separate quest or elite marker protects a matching name stack. A neighboring mob’s full health line does not count as a marker.
+
+Only render state changes. Original names, entities, hitboxes, outlines and Slayer tracking are preserved.
 
 ## Wolf Slayer
 
