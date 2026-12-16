@@ -1,13 +1,5 @@
 # Changelog
 
-## [0.3.14-alpha10] - 2026-12-16
-
-- External packs now match items by their Minecraft ID even if the server supplies a different model. Paper, arrows and drills keep their incoming appearance. Existing Katana mappings still use the diamond sword texture.
-
-## [0.3.14-alpha9] - 2026-12-15
-
-- Added support for separate `.qca` files in the Minecraft 26.3 Resource Packs screen. Selected packs can provide custom Overworld skies, item models and exact SkyBlock item appearances. QCA skips all paper stacks when selecting item models.
-
 ## [0.3.14-alpha8] - 2026-12-15
 
 - Added **Hide extra Wolf Slayer tags** under **SLAYER → Wolf Slayer**. Hide summoned wolves’ nameplates and matching `SLAYER BOSS` owner lines in your own and other players’ fights while keeping boss names and health visible. It defaults to off and works independently of Wolf Slayer Helper.
