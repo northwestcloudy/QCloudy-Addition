@@ -114,6 +114,7 @@ public final class QCloudyAdditionClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         cloudy.autume.addition.pack.ExternalItemModels.register();
+        cloudy.autume.addition.pack.ExternalMenus.register();
         cloudy.autume.addition.pack.ExternalSky.register();
         cloudy.autume.addition.config.PlayerVisualMigration.initialize();
         PARTY_AUTO_ACCEPT.load();

@@ -4,7 +4,16 @@ Release `0.3.13` targets Minecraft 26.2 and 26.3. See the [installation table](.
 
 ## External resource packs
 
-QCA extends the vanilla archive check for regular `.qca` files directly inside the local resource pack directory. The archive uses ZIP storage, a root `pack.mcmeta` and normal assets. Minecraft validates pack metadata and manages selection, order and reloads. QCA never unpacks the archive or loads code from it.
+**0.3.14-alpha11+26.3** supports two ZIP layouts for local files directly inside `resourcepacks`. Both use a root `pack.mcmeta` and an optional root `pack.png`. Minecraft validates the metadata and manages pack selection, order and reloads. QCA reads resources directly from the archive without extracting files to disk or executing code.
+
+- Original `.qca` packs keep `assets/` at the root. QCA extends vanilla pack discovery to recognize the suffix.
+- For `.qca.zip`, move the resource tree under `qca/assets/`, preserving all paths below `assets/`. Minecraft can list the ZIP from its root metadata. QCA reads the `qca/` overlay when the pack is selected. Without QCA, the overlay is inactive.
+
+The following paths are relative to the resource root, which is `qca/` in the new layout.
+
+- Optional `assets/qcloudy_addition/menus/skyblock.json` specifies which background column to sample and whether to hide decorative panes and unused slots. For example, the full path in a `.qca.zip` archive is `qca/assets/qcloudy_addition/menus/skyblock.json`. The rules affect only the upper panel of SkyBlock button menus. They preserve button icons, input slots, the player inventory, click handling and dungeon terminals.
+  - The same pack must supply `minecraft:textures/gui/container/generic_54.png`. Set `backgroundColumn` to a clear column from 1 to 6 in its left margin.
+  - `navigation` maps item IDs to exact button names. At least one pair must match. `fillerPanes` lists stained glass pane IDs eligible for hiding when the pane has a blank name and no meaningful lore. Only a matching title and row count in `displayOnly` also hides empty frames.
 
 - Place base definitions in `assets/qcloudy_addition/items/overrides/minecraft/<item>.json` and special definitions in `assets/qcloudy_addition/items/overrides/skyblock/<lowercase_id>.json`. Keep models and textures in the pack’s own namespace.
 - Only the local render key changes. Paper, the three vanilla arrow types, SkyBlock arrows and drills keep their incoming model. QCA checks the drill ID or, if absent, the drill type line in lore. Remaining stacks use an exact SkyBlock match (such as a Katana), then the Minecraft registry ID. With base mappings active, unmapped items use their own default models and higher-priority vanilla overrides still win. Special-only packs leave ordinary items alone.

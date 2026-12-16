@@ -64,7 +64,9 @@ Quick View 只连接固定的 `https://api.qcloudy.net`；模组不包含也不�
 
 ### 外置资源包
 
-从 **0.3.14-alpha9+26.3** 起，将适配当前游戏版本的 `.qca` 文件直接放入该实例的 `resourcepacks` 文件夹，在「选项 → 资源包」中启用即可全局生效。QCA 只提供加载功能，材质包单独安装。详见[外置资源包](docs/FEATURES_zh_CN.md#外置资源包)。
+**0.3.14-alpha11+26.3** 新增 `.qca.zip` 支持，继续兼容 **0.3.14-alpha9+26.3** 引入的 `.qca` 格式。将文件原样放入游戏实例的 `resourcepacks` 文件夹，在「选项 → 资源包」中启用。系统隐藏已知扩展名时，`Example.qca.zip` 显示为 `Example.qca`，保留 ZIP 压缩包图标。
+
+资源包单独安装，选中后全局生效。资源包还可隐藏 SkyBlock 菜单中的装饰玻璃板和多余空格，保留按钮图标、输入格和玩家背包。详见[外置资源包](docs/FEATURES_zh_CN.md#外置资源包)。
 
 **0.3.14-alpha10+26.3** 按实际 Minecraft 物品 ID 匹配材质。纸张、箭和钻头保留原外观，Katana 仍支持单独指定材质。
 

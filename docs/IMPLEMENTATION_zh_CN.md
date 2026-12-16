@@ -4,7 +4,16 @@ Release `0.3.13` 面向 Minecraft 26.2 和 26.3。两个版本的依赖要求见
 
 ## 外置资源包
 
-QCA 扩展原版的压缩包后缀检查，仅接受本地资源包目录下的普通 `.qca` 文件。文件采用 ZIP 容器，根目录放置 `pack.mcmeta` 和资源目录。原版负责校验元数据、选择、排序和重载。QCA 不落盘解压，也不执行资源包中的代码。
+**0.3.14-alpha11+26.3** 支持直接放在本地 `resourcepacks` 文件夹中的两种 ZIP 布局。两种格式都在根目录放置 `pack.mcmeta`，可选图标为根目录的 `pack.png`。原版负责校验元数据、选择、排序和重载。QCA 直接读取压缩包内的资源，不落盘解压，也不执行包内代码。
+
+- 原有 `.qca` 包继续在根目录放置 `assets/`。QCA 扩展原版的资源包后缀检查以识别该格式。
+- 新的 `.qca.zip` 包将资源放在 `qca/assets/`，保留 `assets/` 下的相对路径。原版通过根目录的元数据列出压缩包。选中后由 QCA 读取 `qca/` 覆盖层。未安装 QCA 时，这一层的资源不生效。
+
+以下路径均相对于资源根目录。新格式的资源根目录为 `qca/`。
+
+- 可选的 `assets/qcloudy_addition/menus/skyblock.json` 指定背景采样列，以及是否隐藏装饰玻璃板和纯菜单中的闲置空位。在 `.qca.zip` 中，完整路径为 `qca/assets/qcloudy_addition/menus/skyblock.json`。这些规则只影响 SkyBlock 按钮菜单的上半部分，保留按钮图标、实际输入格、玩家背包、原有点击逻辑和地牢终端。
+  - 同一个资源包还需提供 `minecraft:textures/gui/container/generic_54.png`。将 `backgroundColumn` 设为左边距中没有图案的一列，取值为 1 到 6。
+  - `navigation` 将物品 ID 对应到完整的按钮名称，至少要匹配一组才能生效。`fillerPanes` 列出允许隐藏的染色玻璃板 ID，仅处理名称为空白且没有有效描述的装饰板。只有标题和行数同时匹配 `displayOnly` 的菜单才额外隐藏空格边框。
 
 - 在 `assets/qcloudy_addition/items/overrides/minecraft/<物品名>.json` 中定义基础模型，在 `assets/qcloudy_addition/items/overrides/skyblock/<小写物品ID>.json` 中定义专用模型。贴图和模型使用独立命名空间。
 - 渲染时仅更换本地模型键。纸张、三种原版箭、SkyBlock 箭矢与钻头保留传入模型。钻头按工具 ID 识别，缺少 ID 时检查物品说明中的钻头类型行。其余物品先查 SkyBlock 精确映射（如 Katana），再按注册表中的 Minecraft ID 查基础模型。启用基础映射时，未映射的物品使用本身的默认模型，优先级更高的普通资源包仍然生效。仅含专用规则的包不会改变普通物品。

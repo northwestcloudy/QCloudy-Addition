@@ -64,7 +64,9 @@ The quick view contacts only `https://api.qcloudy.net`; the mod never contains o
 
 ### External resource packs
 
-Starting in **0.3.14-alpha9+26.3**, place a compatible `.qca` file directly in your instance’s `resourcepacks` folder and select it under **Options → Resource Packs**. It applies globally while selected. QCA ships the loader only. See [external resource packs](docs/FEATURES.md#external-resource-packs).
+**0.3.14-alpha11+26.3** supports `.qca.zip` packs and keeps support for the original `.qca` format introduced in **0.3.14-alpha9+26.3**. Put the pack directly in your instance’s `resourcepacks` folder and enable it under **Options → Resource Packs**. Keep the file intact. If your file manager hides known extensions, `Example.qca.zip` appears as `Example.qca` with the ZIP icon.
+
+Packs are distributed separately and apply globally while selected. A pack can also hide decorative panes and unused slots in SkyBlock menus while keeping button icons, input slots and the player inventory visible. See [external resource packs](docs/FEATURES.md#external-resource-packs).
 
 **0.3.14-alpha10+26.3** matches textures by Minecraft item ID. Paper, arrows and drills keep their original models, and Katana mappings still apply.
 

@@ -15,8 +15,10 @@ import static org.junit.jupiter.api.Assertions.*;
 final class ExternalPackTest {
     @Test
     void onlyDirectResourcePackChildrenAndTheExactExtensionAreEligible(@TempDir Path dir) throws IOException {
-        for (var name : List.of("Wallie.qca", "My Pack.QCA", "材质包.qca")) assertTrue(ExternalPack.hasSuffix(name));
-        for (var name : List.of(".qca", "a.zip", "a.qca.zip", "a.qca.disabled", "notes.qca1")) assertFalse(ExternalPack.hasSuffix(name));
+        for (var name : List.of("Wallie.qca", "My Pack.QCA", "材质包.qca", "a.qca.zip", "file/ICE.QCA.ZIP"))
+            assertTrue(ExternalPack.hasSuffix(name));
+        for (var name : List.of(".qca", ".qca.zip", "file/.qca.zip", "a.zip", "a.qca.zip.zip", "a.qca.disabled", "notes.qca1"))
+            assertFalse(ExternalPack.hasSuffix(name));
         Path root = Files.createDirectory(dir.resolve("resourcepacks"));
         var file = Files.createFile(root.resolve("Wallie.qca"));
         assertTrue(ExternalPack.inPackDirectory(file, root));
@@ -25,6 +27,23 @@ final class ExternalPackTest {
         assertFalse(ExternalPack.inPackDirectory(file, null));
         if (System.getProperty("os.name").contains("Mac")) {
             assertFalse(ExternalPack.inPackDirectory(Files.createSymbolicLink(root.resolve("link.qca"), file), root));
+        }
+    }
+
+    @Test
+    void onlyLocalDoubleExtensionPacksMountTheAdditionalLayer(@TempDir Path root) throws IOException {
+        List<String> original = List.of("overlay_1");
+        var zip = Files.createFile(root.resolve("Test.qca.zip"));
+        assertEquals(List.of("overlay_1", "qca"), ExternalPack.overlays(zip, root, original));
+        assertEquals(List.of("overlay_1"), original);
+        assertEquals(List.of("qca"), ExternalPack.overlays(zip, root, List.of("qca")));
+        for (String file : List.of("Other.zip", "Old.qca", "sub/Test.qca.zip", "Test.qca.zip.bak")) {
+            assertSame(original, ExternalPack.overlays(root.resolve(file), root, original));
+        }
+        assertSame(original, ExternalPack.overlays(zip, null, original));
+        if (System.getProperty("os.name").contains("Mac")) {
+            var link = Files.createSymbolicLink(root.resolve("Link.qca.zip"), zip);
+            assertSame(original, ExternalPack.overlays(link, root, original));
         }
     }
 

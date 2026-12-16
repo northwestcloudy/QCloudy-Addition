@@ -59,6 +59,10 @@ public final class TerminalMiddleClick {
                 && isSeventhFloor(context.scoreboardLines());
     }
 
+    public static boolean isTerminal(String title, int containerSlots) {
+        return terminalType(title, containerSlots) != TerminalType.NONE;
+    }
+
     static TerminalType terminalType(String rawTitle, int containerSlots) {
         String title = plain(rawTitle);
         TerminalType type = switch (title) {

@@ -4,9 +4,13 @@
 
 ## External resource packs
 
-With **0.3.14-alpha10+26.3**, install the mod JAR under `mods` and put compatible `.qca` files under `resourcepacks` without extracting them. Use **Options → Resource Packs** to select, order or remove them. No separate QCA switch is needed. Renaming an old Minecraft ZIP does not convert its format.
+With **0.3.14-alpha11+26.3**, place the mod JAR in `mods` and the compatible `.qca.zip` or `.qca` file directly in the same instance’s `resourcepacks` folder. Use **Options → Resource Packs** to enable, reorder or disable it. No separate QCA switch is needed.
+
+Keep the full filename and leave the archive packed. A file manager that hides known extensions shows `Example.qca.zip` as `Example.qca` with the ZIP icon. Minecraft can list the ZIP without QCA, but the resources inside its `qca/` folder require the mod. Renaming an old ZIP does not convert its contents.
 
 Selected resources apply in singleplayer and multiplayer, including SkyBlock. A pack may supply day, evening and night skies for the Overworld.
+
+Packs with SkyBlock menu rules can hide decorative glass panes and unused slot borders in the upper panel of menus such as **SkyBlock Menu** and **Bank**. Button icons and click targets stay in place. Item input slots, the player inventory and dungeon terminals keep their usual behavior and layout.
 
 With base item mappings active, QCA matches textures by the actual Minecraft item ID. For example, a Dark Claymore backed by `minecraft:stone_sword` uses the pack’s stone sword. Unmapped items use their base model in the current resource pack order.
 
