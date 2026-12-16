@@ -4,7 +4,7 @@
 
 ## External resource packs
 
-With **0.3.14-alpha12+26.3**, place the mod JAR in `mods` and the compatible `.qca.zip` or `.qca` file directly in the same instance’s `resourcepacks` folder. Use **Options → Resource Packs** to enable, reorder or disable it. No separate QCA switch is needed.
+With **0.3.14-alpha13+26.3**, place the mod JAR in `mods` and the compatible `.qca.zip` or `.qca` file directly in the same instance’s `resourcepacks` folder. Use **Options → Resource Packs** to enable, reorder or disable it. No separate QCA switch is needed.
 
 Keep the full filename and leave the archive packed. A file manager that hides known extensions shows `Example.qca.zip` as `Example.qca` with the ZIP icon. Minecraft can list the ZIP without QCA, but the resources inside its `qca/` folder require the mod. Renaming an old ZIP does not convert its contents.
 
@@ -15,6 +15,8 @@ Compatible packs can detect decoration and unused slots in SkyBlock chest menus 
 With base item mappings active, QCA matches textures by the actual Minecraft item ID. For example, a Dark Claymore backed by `minecraft:stone_sword` uses the pack’s stone sword. Unmapped items use their base model in the current resource pack order.
 
 Paper, standard arrows, spectral arrows, tipped arrows, SkyBlock ammunition arrows and drills retain their incoming models. Packs can still assign a diamond sword to specific Katanas without changing ordinary blaze rods.
+
+Rune icons and SkyBlock cosmetic effects keep their own models. This prevents the flowers in Flowing Fall from turning into boots. Attaching a rune to a piece of equipment does not disable its regular texture.
 
 ## Player Appearance
 

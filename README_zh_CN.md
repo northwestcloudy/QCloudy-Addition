@@ -70,6 +70,8 @@ Quick View 只连接固定的 `https://api.qcloudy.net`；模组不包含也不�
 
 **0.3.14-alpha10+26.3** 按实际 Minecraft 物品 ID 匹配材质。纸张、箭和钻头保留原外观，Katana 仍支持单独指定材质。
 
+从 **0.3.14-alpha13+26.3** 起，Flowing Fall 的花朵等符文特效保留原模型，镶有符文的装备仍使用所选资源包的材质。
+
 ### Slayer
 
 [**「Slayer → 狼 Slayer」**](docs/FEATURES_zh_CN.md#狼-slayer) 中的「Wolf Slayer辅助」控制本人 Boss 和附身狼的高亮。从 **0.3.14-alpha8+26.3** 起，可单独开启「隐藏狼 Slayer 多余名牌」。在 SkyBlock 中，它会隐藏自己和其他玩家的召唤狼名牌，以及匹配到狼 Boss 或召唤狼的 `SLAYER BOSS` 归属行。各阶 Boss 的名称和血量都会保留，包括 T5 的 Packmaster Soul。两项默认关闭。

@@ -4,7 +4,7 @@ Release `0.3.13` targets Minecraft 26.2 and 26.3. See the [installation table](.
 
 ## External resource packs
 
-**0.3.14-alpha12+26.3** supports two ZIP layouts for local files directly inside `resourcepacks`. Both use a root `pack.mcmeta` and an optional root `pack.png`. Minecraft validates the metadata and manages pack selection, order and reloads. QCA reads resources directly from the archive without extracting files to disk or executing code.
+**0.3.14-alpha13+26.3** supports two ZIP layouts for local files directly inside `resourcepacks`. Both use a root `pack.mcmeta` and an optional root `pack.png`. Minecraft validates the metadata and manages pack selection, order and reloads. QCA reads resources directly from the archive without extracting files to disk or executing code.
 
 - Original `.qca` packs keep `assets/` at the root. QCA extends vanilla pack discovery to recognize the suffix.
 - For `.qca.zip`, move the resource tree under `qca/assets/`, preserving all paths below `assets/`. Minecraft can list the ZIP from its root metadata. QCA reads the `qca/` overlay when the pack is selected. Without QCA, the overlay is inactive.
@@ -19,6 +19,7 @@ The following paths are relative to the resource root, which is `qca/` in the ne
 
 - Place base definitions in `assets/qcloudy_addition/items/overrides/minecraft/<item>.json` and special definitions in `assets/qcloudy_addition/items/overrides/skyblock/<lowercase_id>.json`. Keep models and textures in the pack’s own namespace.
 - Only the local render key changes. Paper, the three vanilla arrow types, SkyBlock arrows and drills keep their incoming model. QCA checks the drill ID or, if absent, the drill type line in lore. Remaining stacks use an exact SkyBlock match (such as a Katana), then the Minecraft registry ID. With base mappings active, unmapped items use their own default models and higher-priority vanilla overrides still win. Special-only packs leave ordinary items alone.
+- Before matching either a special or base item, QCA preserves incoming `hypixel_skyblock:item/cosmetic/` models and the standalone item IDs `RUNE` and `UNIQUE_RUNE`. A visual effect may use a dyed item with no SkyBlock ID. A `runes` attribute on gear does not exempt it from texture matching.
 - In 26.3, `assets/qcloudy_addition/sky/overworld.json` accepts up to eight layers. Each names a 3 × 2 atlas at `assets/qcloudy_addition/textures/sky/<file>.png` in the same archive. Set `start`, `full`, `fade` and `end` in minutes after midnight, `rotation` in turns per day and `additive` for additive blending. The client draws them before celestial bodies and releases the mesh when disabled. Reloading replaces both the sky and item rules.
 
 ## Hide regular mob nameplates

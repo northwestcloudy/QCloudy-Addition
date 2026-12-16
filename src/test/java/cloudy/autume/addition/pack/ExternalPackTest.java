@@ -108,6 +108,49 @@ final class ExternalPackTest {
     }
 
     @Test
+    void cosmeticModelsSurviveBothFallbackAndExplicitMappingsWithoutNeedingARuneId() {
+        var leather = Identifier.parse("minecraft:leather_boots");
+        var diamond = Identifier.parse("minecraft:diamond_boots");
+        var pack = new ExternalItemModels.Rules(Map.of("diamond_boots", SWORD), Map.of("BOOTS", STONE));
+        for (String effect : List.of("taylor/fall26/flower_petal_3_tintable", "taylor/fall26/flower_leaf_maple_aut",
+                "taylor/fall26/candy_choc_cube", "bundles/halloween26/pumpkin_1_tintable",
+                "bundles/blackfriday26/elven_flame", "future/another_effect")) {
+            var model = Identifier.parse("hypixel_skyblock:item/cosmetic/" + effect);
+            for (Identifier item : List.of(leather, diamond, ROD, STONE_SWORD)) {
+                for (String id : List.of("", "LEATHER_BOOTS", "BOOTS", "RUNE", "UNIQUE_RUNE"))
+                    assertSame(model, pack.resolve(model, item, id), effect);
+            }
+        }
+    }
+
+    @Test
+    void standaloneRunesKeepTheirIconsEvenIfAPackOverridesPlayerHeads() {
+        var head = Identifier.parse("minecraft:player_head");
+        var pack = new ExternalItemModels.Rules(Map.of("player_head", STONE), Map.of("RUNE", SWORD, "UNIQUE_RUNE", SWORD));
+        for (String id : List.of("RUNE", "UNIQUE_RUNE")) {
+            assertSame(head, pack.resolve(head, head, id));
+            assertSame(CUSTOM, pack.resolve(CUSTOM, head, id));
+            assertNull(pack.resolve(null, head, id));
+        }
+        for (String id : List.of("", "RUNE_PEDESTAL", "RUNIC_BOOTS", "UNIQUE_RUNE_FRAGMENT"))
+            assertEquals(STONE, pack.resolve(CUSTOM, head, id));
+    }
+
+    @Test
+    void ordinaryGearAndLookalikePathsStillMatchThePack() {
+        var boots = Identifier.parse("minecraft:diamond_boots");
+        var texture = Identifier.parse("qcloudy_addition:overrides/minecraft/diamond_boots");
+        var pack = new ExternalItemModels.Rules(Map.of("diamond_boots", texture), RULES.skyBlock());
+        for (String key : List.of("minecraft:diamond_boots", "hypixel_skyblock:item/uncategorized/dark_claymore",
+                "hypixel_skyblock:item/cosmetic_armor/test", "example:item/cosmetic/flower",
+                "hypixel_skyblock:item/decoration/statue/snake")) {
+            var model = Identifier.parse(key);
+            assertEquals(texture, pack.resolve(model, boots, "NECRON_BOOTS"));
+            assertEquals(SWORD, pack.resolve(model, ROD, "ATOMSPLIT_KATANA"));
+        }
+    }
+
+    @Test
     void disablingOrUsingASpecialOnlyPackLeavesOrdinaryStacksAlone() {
         for (var specials : List.of(Map.<String, Identifier>of(), RULES.skyBlock())) {
             var rules = new ExternalItemModels.Rules(Map.of(), specials);

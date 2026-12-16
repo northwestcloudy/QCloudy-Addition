@@ -70,6 +70,8 @@ Packs are distributed separately and apply globally while selected. In **0.3.14-
 
 **0.3.14-alpha10+26.3** matches textures by Minecraft item ID. Paper, arrows and drills keep their original models, and Katana mappings still apply.
 
+In **0.3.14-alpha13+26.3**, rune effects such as the flowers from Flowing Fall keep their original models. Equipment with a rune still uses the selected pack.
+
 ### Slayer
 
 Under [**SLAYER → Wolf Slayer**](docs/FEATURES.md#wolf-slayer), **Wolf Slayer Helper** controls your boss and possession highlights. From **0.3.14-alpha8+26.3**, you can enable **Hide extra Wolf Slayer tags** independently. It hides summoned wolves’ nameplates and the `SLAYER BOSS` owner lines attached to wolf bosses or summons in SkyBlock. This applies to your encounters and other players’ encounters. You still see each boss’s name and health, including Packmaster Soul in T5. Both settings default to off.

@@ -106,9 +106,21 @@ public final class ExternalItemModels {
     }
 
     private static boolean preserveSkyBlockItem(String id) {
-        // Exclude tools and ammunition, but not e.g. DRILL_ENGINE or ARROW_SWAPPER.
-        return id.equals("ARROW") || id.endsWith("_ARROW")
+        // A socketed item has its own ID. Its runes attribute does not make it a rune.
+        return id.equals("RUNE") || id.equals("UNIQUE_RUNE")
+                || id.equals("ARROW") || id.endsWith("_ARROW")
                 || (id.contains("DRILL") && DRILL_ID.matcher(id).matches());
+    }
+
+    private static boolean preserveModel(Identifier model) {
+        if (model == null) return false;
+        // These stacks carry a visual, not the item to draw. Rune effects can arrive
+        // without a SkyBlock ID and use dyed leather boots for the model's tint.
+        return switch (model.getNamespace()) {
+            case "hypixel_skyblock" -> model.getPath().startsWith("item/cosmetic/");
+            case NS -> model.getPath().startsWith("shards/");
+            default -> false;
+        };
     }
 
     record Rules(Map<String, Identifier> base, Map<String, Identifier> skyBlock) {
@@ -118,8 +130,7 @@ public final class ExternalItemModels {
 
         Identifier resolve(Identifier original, Identifier item, String id) {
             if (!"minecraft".equals(item.getNamespace()) || preserveItem(item.getPath()) || preserveSkyBlockItem(id)) return original;
-            // Local guide icons use a player head only as a carrier.
-            if (original != null && NS.equals(original.getNamespace()) && original.getPath().startsWith("shards/")) return original;
+            if (preserveModel(original)) return original;
             Identifier special = skyBlock.get(id);
             if (special != null) return special;
             // A pack with only special definitions must not change other stacks.
