@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -70,15 +71,57 @@ final class ExternalPackTest {
     }
 
     @Test
-    void theActualItemWinsEvenWhenTheServerSelectsAnUnrelatedModel() {
+    void realGearStillUsesTheMappedMaterialButUnmappedItemsKeepTheirModels() {
         for (var key : List.of(STONE_SWORD, DIAMOND_SWORD, CUSTOM, PAPER)) {
             assertEquals(STONE, RULES.resolve(key, STONE_SWORD, "DARK_CLAYMORE"));
             assertEquals(SWORD, RULES.resolve(key, DIAMOND_SWORD, "DARK_CLAYMORE"));
-            assertEquals(STONE, RULES.resolve(key, STONE_SWORD, ""));
-            assertEquals(ROD, RULES.resolve(key, ROD, "UNLISTED"));
+            assertEquals(key.equals(STONE_SWORD) ? STONE : key, RULES.resolve(key, STONE_SWORD, ""));
+            assertSame(key, RULES.resolve(key, ROD, "UNLISTED"));
         }
-        assertEquals(STONE, RULES.resolve(null, STONE_SWORD, ""));
-        assertEquals(ROD, RULES.resolve(CUSTOM, ROD, ""));
+        assertNull(RULES.resolve(null, STONE_SWORD, ""));
+        assertNull(RULES.resolve(null, ROD, "ATOMSPLIT_KATANA"));
+        assertSame(CUSTOM, RULES.resolve(CUSTOM, ROD, ""));
+        assertSame(ROD, RULES.resolve(ROD, ROD, ""));
+    }
+
+    @Test
+    void distinctModelsOnVisualEntitiesAndParticlesAreNotOrdinaryGear() {
+        for (Identifier model : List.of(CUSTOM, Identifier.parse("minecraft:poppy"))) {
+            assertSame(model, RULES.resolve(model, STONE_SWORD, "", false, false));
+            assertSame(model, RULES.resolve(model, STONE_SWORD, "DARK_CLAYMORE", true, false));
+            assertEquals(STONE, RULES.resolve(model, STONE_SWORD, "DARK_CLAYMORE", false, false));
+            assertEquals(SWORD, RULES.resolve(model, ROD, "ATOMSPLIT_KATANA", true, false));
+        }
+        assertEquals(STONE, RULES.resolve(STONE_SWORD, STONE_SWORD, "", true, false));
+        var other = Identifier.parse("example:item/cosmetic/flower");
+        assertSame(other, RULES.resolve(other, STONE_SWORD, "OTHER"));
+    }
+
+    @Test
+    void iconsAndProfileHeadsStayDistinctEvenWhenThePackDefinesTheirCarrier() {
+        for (String name : List.of("player_head", "armor_stand", "filled_map", "map", "carrot_on_a_stick",
+                "book", "polar_bear_spawn_egg", "music_disc_blocks", "barrier", "item_frame")) {
+            var pack = new ExternalItemModels.Rules(Map.of(name, SWORD), Map.of("CUSTOM", STONE));
+            var carrier = Identifier.withDefaultNamespace(name);
+            assertSame(CUSTOM, pack.resolve(CUSTOM, carrier, "ITEM"));
+            assertEquals(SWORD, pack.resolve(carrier, carrier, "ITEM"));
+            assertEquals(STONE, pack.resolve(CUSTOM, carrier, "CUSTOM"));
+        }
+        var head = Identifier.parse("minecraft:player_head");
+        var pack = new ExternalItemModels.Rules(Map.of("player_head", STONE), Map.of());
+        assertSame(head, pack.resolve(head, head, "PET", false, true));
+        assertEquals(STONE, pack.resolve(head, head, "HEAD", false, false));
+    }
+
+    @Test
+    void baseModelsCannotDiscardFunctionalStatesOrShadowAnExactRule() {
+        var states = Set.of("selected", "cooldown");
+        var partial = new ExternalItemModels.Rules(RULES.base(), RULES.skyBlock(),
+                Map.of(CUSTOM, states, STONE, Set.of("using_item", "use_duration"), SWORD, states));
+        assertSame(CUSTOM, partial.resolve(CUSTOM, STONE_SWORD, "TEST"));
+        assertEquals(SWORD, partial.resolve(CUSTOM, DIAMOND_SWORD, "TEST"));
+        assertEquals(SWORD, partial.resolve(CUSTOM, STONE_SWORD, "ATOMSPLIT_KATANA"));
+        assertEquals(STONE, RULES.resolve(CUSTOM, STONE_SWORD, "TEST"));
     }
 
     @Test
@@ -88,7 +131,8 @@ final class ExternalPackTest {
             assertEquals(SWORD, RULES.resolve(CUSTOM, STONE_SWORD, id));
         }
         for (var id : List.of("", "KATANA", "VOIDEDGE_KATANA_FAKE", "BLAZE_ROD", "Atomsplit Katana")) {
-            assertEquals(ROD, RULES.resolve(CUSTOM, ROD, id));
+            assertSame(CUSTOM, RULES.resolve(CUSTOM, ROD, id));
+            assertSame(ROD, RULES.resolve(ROD, ROD, id));
         }
     }
 
@@ -133,7 +177,7 @@ final class ExternalPackTest {
             assertNull(pack.resolve(null, head, id));
         }
         for (String id : List.of("", "RUNE_PEDESTAL", "RUNIC_BOOTS", "UNIQUE_RUNE_FRAGMENT"))
-            assertEquals(STONE, pack.resolve(CUSTOM, head, id));
+            assertEquals(STONE, pack.resolve(head, head, id));
     }
 
     @Test
@@ -142,7 +186,7 @@ final class ExternalPackTest {
         var texture = Identifier.parse("qcloudy_addition:overrides/minecraft/diamond_boots");
         var pack = new ExternalItemModels.Rules(Map.of("diamond_boots", texture), RULES.skyBlock());
         for (String key : List.of("minecraft:diamond_boots", "hypixel_skyblock:item/uncategorized/dark_claymore",
-                "hypixel_skyblock:item/cosmetic_armor/test", "example:item/cosmetic/flower",
+                "hypixel_skyblock:item/cosmetic_armor/test",
                 "hypixel_skyblock:item/decoration/statue/snake")) {
             var model = Identifier.parse(key);
             assertEquals(texture, pack.resolve(model, boots, "NECRON_BOOTS"));

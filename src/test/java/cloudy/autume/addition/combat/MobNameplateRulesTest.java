@@ -10,6 +10,39 @@ import static org.junit.jupiter.api.Assertions.*;
 
 final class MobNameplateRulesTest {
     @Test
+    void mobTypeIconsDoNotTurnAnOrdinaryNameIntoASpecialName() {
+        assertEquals("graveyard zombie", ordinaryName("[Lv1] \uE084 Graveyard Zombie 100/100❤", IslandArea.HUB));
+        assertEquals("crypt ghoul", ordinaryName("§8[§7Lv30§8] §2\uE084 §cCrypt Ghoul §a2,000/2,000❤", IslandArea.HUB));
+        assertEquals("zombie villager", ordinaryName("[Lv1] \uE084 Zombie Villager 120/120❤", IslandArea.HUB));
+        assertEquals("sea guardian", ordinaryName("[Lv10] ⚓♃ Sea Guardian 4,250/5,000\uE010", IslandArea.HUB));
+        assertEquals("old wolf", ordinaryName("♧ Old Wolf 15k❤", IslandArea.HUB));
+        assertEquals("howling spirit", ordinaryName("[Lv35] \uE071\uE073 Howling Spirit 2k❤", IslandArea.NONE));
+        assertEquals("wither spectre", ordinaryName("[Lv70]\u00a0\uE085 \uE073\u200B Wither Spectre 1.2M❤\uFE0F", IslandArea.CRIMSON_ISLE));
+        assertEquals("withermancer", ordinaryName("\uE085\uE081\uE073 Withermancer 1M/2M\uE010", IslandArea.NONE));
+        assertEquals("super tank zombie", ordinaryName("\uE084 Super Tank Zombie 2M❤", IslandArea.NONE));
+        assertEquals("zealot", ordinaryName("[Lv55] \uE078Zealot 13k❤", IslandArea.THE_END));
+        assertEquals("nest endermite", ordinaryName("[Lv37] \uE074\uE078 Nest Endermite 1k❤", IslandArea.THE_END));
+    }
+
+    @Test
+    void typeGlyphsDoNotOverrideProtectedMarkersOrObjectives() {
+        for (String prefix : List.of("✯ ", "☠", "❗", "★", "➊", "\uE222", "\uE07F", "\uE087", "\uE088",
+                "\uE084 ✯", "✯ \uE084", "\uE084 ☠", "\uE084 ❗", "\uE084\uE084\uE084\uE084")) {
+            assertNull(ordinaryName("[Lv1] " + prefix + " Zombie 100❤", IslandArea.HUB), prefix);
+        }
+        for (String name : List.of("Revenant Champion", "Revenant Horror", "Power Dragon", "Packmaster Soul",
+                "Bladesoul", "Special Zealot", "Golden Ghoul", "Runic Zombie", "Zombie \uE084", "Zombie ✯")) {
+            assertNull(ordinaryName("[Lv150] \uE084 " + name + " 100k❤", IslandArea.NONE), name);
+        }
+        assertNull(ordinaryName("[Lv10] \uE07C Blaze 200❤", IslandArea.CRIMSON_ISLE));
+        assertNull(ordinaryName("[Lv10] \uE085\uE081 Wither Guard 200❤", IslandArea.NONE));
+        String name = ordinaryName("[Lv1] \uE084 Graveyard Zombie 100❤", IslandArea.HUB);
+        assertEquals("graveyard zombie", name);
+        assertTrue(targeted(name, objectives(List.of("Objective", "Kill 10 Zombies"), List.of())));
+        assertFalse(targeted(name, objectives(List.of(), List.of("Slay 2 Wolves"))));
+    }
+
+    @Test
     void completeOrdinaryLabelsSupportRealHealthFormats() {
         assertEquals("zombie", ordinaryName("§8[§7Lv1§8] §cZombie §a99§f/§a100§c❤", IslandArea.HUB));
         assertEquals("crypt ghoul", ordinaryName("[Lv. 33]  Crypt Ghoul 1,700 / 2,000 ♥", IslandArea.HUB));

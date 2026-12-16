@@ -10,7 +10,13 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
+import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.ItemOwner;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
@@ -18,6 +24,7 @@ import net.minecraft.world.item.component.ItemLore;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 /** Resolve local visuals by registry ID without rewriting the incoming stack or its components. */
@@ -36,10 +43,20 @@ public final class ExternalItemModels {
 
     public static void register() {
         ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(
-                Identifier.fromNamespaceAndPath(NS, "external_items"), (ResourceManagerReloadListener) ExternalItemModels::reload);
+                Identifier.fromNamespaceAndPath(NS, "external_items"), new SimplePreparableReloadListener<Rules>() {
+                    @Override
+                    protected Rules prepare(ResourceManager manager, ProfilerFiller profiler) {
+                        return load(manager);
+                    }
+
+                    @Override
+                    protected void apply(Rules rules, ResourceManager manager, ProfilerFiller profiler) {
+                        active = rules;
+                    }
+                });
     }
 
-    private static void reload(ResourceManager manager) {
+    private static Rules load(ResourceManager manager) {
         Map<String, Identifier> base = new HashMap<>(), skyBlock = new HashMap<>();
         Map<String, Integer> order = new HashMap<>();
         manager.listPacks().forEachOrdered(p -> order.put(p.packId(), order.size()));
@@ -69,12 +86,12 @@ public final class ExternalItemModels {
                         base.put(name, model);
                     }
                 });
-        active = new Rules(Map.copyOf(base), Map.copyOf(skyBlock));
+        return new Rules(Map.copyOf(base), Map.copyOf(skyBlock), ItemModelStates.load(manager, base));
     }
 
-    public static Identifier resolve(Identifier original, ItemStack stack) {
+    public static Identifier resolve(Identifier original, ItemStack stack, ItemDisplayContext context, ItemOwner owner) {
         Rules rules = active;
-        if (rules.empty() || stack.isEmpty()) return original;
+        if (original == null || rules.empty() || stack.isEmpty()) return original;
         Identifier item = BuiltInRegistries.ITEM.getKey(stack.getItem());
         // Menu icons often carry large metadata blobs. Skip them before parsing any NBT.
         if (preserveItem(item.getPath())) return original;
@@ -84,7 +101,10 @@ public final class ExternalItemModels {
             var lore = stack.get(DataComponents.LORE);
             if (lore != null && DRILL_LORE.asMap().computeIfAbsent(lore, ExternalItemModels::hasDrillType)) return original;
         }
-        return rules.resolve(original, item, id);
+        // BreakingItemParticle uses GROUND without an owner. A dropped ItemEntity has an owner here.
+        boolean effect = owner instanceof Display.ItemDisplay || owner instanceof ArmorStand
+                || owner instanceof Projectile || context == ItemDisplayContext.GROUND && owner == null;
+        return rules.resolve(original, item, id, effect, stack.has(DataComponents.PROFILE));
     }
 
     private static boolean hasDrillType(ItemLore lore) {
@@ -123,19 +143,46 @@ public final class ExternalItemModels {
         };
     }
 
-    record Rules(Map<String, Identifier> base, Map<String, Identifier> skyBlock) {
+    record Rules(Map<String, Identifier> base, Map<String, Identifier> skyBlock,
+                 Map<Identifier, Set<String>> states) {
+        Rules(Map<String, Identifier> base, Map<String, Identifier> skyBlock) {
+            this(base, skyBlock, Map.of());
+        }
+
         boolean empty() {
             return base.isEmpty() && skyBlock.isEmpty();
         }
 
         Identifier resolve(Identifier original, Identifier item, String id) {
+            return resolve(original, item, id, false, false);
+        }
+
+        Identifier resolve(Identifier original, Identifier item, String id, boolean effect, boolean profile) {
+            if (original == null) return null;
             if (!"minecraft".equals(item.getNamespace()) || preserveItem(item.getPath()) || preserveSkyBlockItem(id)) return original;
             if (preserveModel(original)) return original;
             Identifier special = skyBlock.get(id);
             if (special != null) return special;
-            // A pack with only special definitions must not change other stacks.
-            if (base.isEmpty()) return original;
-            return base.getOrDefault(item.getPath(), item);
+            Identifier replacement = base.get(item.getPath());
+            if (replacement == null || profile && item.getPath().equals("player_head")) return original;
+            if (!original.equals(item)) {
+                // An ID-less stack can be a map, menu icon or particle. Never infer its
+                // appearance from the material used to carry the explicit model.
+                if (id.isEmpty() || effect || isCarrier(item.getPath())) return original;
+                if (!original.getNamespace().equals("minecraft") && !original.getNamespace().equals("hypixel_skyblock"))
+                    return original;
+                Set<String> needed = states.get(original);
+                if (needed != null && !states.getOrDefault(replacement, Set.of()).containsAll(needed)) return original;
+            }
+            return replacement;
+        }
+
+        private static boolean isCarrier(String item) {
+            return switch (item) {
+                case "player_head", "armor_stand", "carrot_on_a_stick", "warped_fungus_on_a_stick",
+                        "map", "filled_map", "book", "barrier", "item_frame", "glow_item_frame" -> true;
+                default -> item.endsWith("_spawn_egg") || item.startsWith("music_disc_");
+            };
         }
     }
 }

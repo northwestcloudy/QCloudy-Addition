@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.14-alpha15] - 2026-12-16
+
+- Fixed **Hide regular mob nameplates** missing ordinary enemies such as Graveyard Zombies and Crypt Ghouls when type icons appeared before their names.
+
 ## [0.3.14-alpha12] - 2026-12-16
 
 - Added **Hide regular mob nameplates** under **Combat → Combat Visibility**. This optional filter keeps bosses, minibosses, special mobs and recognized quest targets visible.

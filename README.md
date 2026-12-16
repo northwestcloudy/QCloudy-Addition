@@ -72,6 +72,8 @@ Packs are distributed separately and apply globally while selected. In **0.3.14-
 
 In **0.3.14-alpha13+26.3**, rune effects such as the flowers from Flowing Fall keep their original models. Equipment with a rune still uses the selected pack.
 
+In **0.3.14-alpha15+26.3**, menu icons, explorer maps and item particles keep their distinct models. Shortbows show cooldowns, daggers show their attunement and watering cans show when they are empty.
+
 ### Slayer
 
 Under [**SLAYER → Wolf Slayer**](docs/FEATURES.md#wolf-slayer), **Wolf Slayer Helper** controls your boss and possession highlights. From **0.3.14-alpha8+26.3**, you can enable **Hide extra Wolf Slayer tags** independently. It hides summoned wolves’ nameplates and the `SLAYER BOSS` owner lines attached to wolf bosses or summons in SkyBlock. This applies to your encounters and other players’ encounters. You still see each boss’s name and health, including Packmaster Soul in T5. Both settings default to off.
@@ -117,7 +119,7 @@ Foraging and Hunting are separate top-level settings categories, while Safari is
 
 ### Combat
 
-- **0.3.14-alpha12+26.3** Turn on **Hide regular mob nameplates** under **Combat → Combat Visibility** to reduce clutter from mob names and health in SkyBlock. It defaults to off. Bosses, minibosses, special mobs, recognized quest targets and unknown labels keep their original appearance.
+- **0.3.14-alpha12+26.3** Turn on **Hide regular mob nameplates** under **Combat → Combat Visibility** to reduce clutter from mob names and health in SkyBlock. It defaults to off. Bosses, minibosses, special mobs, recognized quest targets and unknown labels keep their original appearance. **0.3.14-alpha15+26.3** also recognizes regular mobs with type icons before their names.
 
 - **Ender Dragon Highlight** — puts Hypixel Ender Dragons in the vanilla outline pipeline while the scoreboard location is The End or Dragon's Nest. The outline color is selectable from red, yellow, cyan, green, purple, and white.
 - **Power Orb & SOS Despawn Alert** — the four Power Orbs use exact player-owned despawn chat lines. Warning/Alert/SOS Flares use exact item IDs plus the successful placement sound to start a three-minute local lifecycle. Replacing a Flare resets the complete three-minute timer and invalidates the old expiry. Failed uses, entity unload, distance, and buff range do not trigger an alert. Power Orb, Flare, center text, sound, and volume are independently configurable; sound defaults to 64%.

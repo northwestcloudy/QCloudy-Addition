@@ -9,12 +9,16 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-/** Only complete, unadorned names of repeatable mobs are candidates. Unknown names stay visible. */
+/** Only complete names of repeatable mobs are candidates. Unknown names and markers stay visible. */
 final class MobNameplateRules {
     private static final String HP = "(?:[0-9]{1,12}|[0-9]{1,3}(?:,[0-9]{3}){1,3})(?:\\.[0-9]{1,3})?[kKmMbB]?";
+    // Only allow type glyphs seen on regular mobs, in the prefix position. Other glyphs in
+    // the same font can identify special encounters, pests or critters. Never trim all symbols.
+    private static final String TYPES = "(?:[\uE070-\uE076\uE078\uE07A-\uE07D\uE081\uE083-\uE085⚓♃♧] ?){0,3}";
     private static final Pattern LABEL = Pattern.compile(
-            "^(?:\\[Lv\\.? *[0-9]{1,4}] *)?([a-zA-Z][a-zA-Z '-]{0,50}?) +"
-                    + HP + "(?: */ *" + HP + ")? *[❤♥\uE010]\uFE0F?$");
+            "^(?:\\[Lv\\.? *[0-9]{1,4}] *)?" + TYPES + "([a-zA-Z][a-zA-Z '-]{0,50}?) +"
+                    + HP + "(?: */ *" + HP + ")? *[❤♥\uE010]$");
+    private static final Pattern FORMAT_MARKS = Pattern.compile("[\u200B\u2060\uFE0E\uFE0F\uFEFF]");
     private static final Pattern SPACES = Pattern.compile("[\\p{Z}\\t]+");
     private static final Pattern NON_WORD = Pattern.compile("[^a-z0-9]+");
     private static final Pattern OBJECTIVE = Pattern.compile(
@@ -49,12 +53,15 @@ final class MobNameplateRules {
         "lonely spider", "fels", "wither miner", "wither husk", "splitter spider silverfish", "rain slime",
         "wither guard", "goblin fireslinger", "goblin knifethrower", "fel", "terracotta", "crypt souleater",
         "goblin pitfighter", "glacite walker", "glacite skeleton", "glacite zombie", "pig zombie",
-        "charged creeper", "mooshroom cow");
+        "charged creeper", "mooshroom cow", "flint skeleton", "nest endermite", "creeperlobber",
+        "goblin flamethrower", "glacite bowman", "glacite caver", "glacite mage", "glacite mutt",
+        "super tank zombie", "withermancer");
 
     private MobNameplateRules() {}
 
     static String clean(String raw) {
-        return SPACES.matcher(ChatFormatting.stripFormatting(raw)).replaceAll(" ").strip();
+        String text = FORMAT_MARKS.matcher(ChatFormatting.stripFormatting(raw)).replaceAll("");
+        return SPACES.matcher(text).replaceAll(" ").strip();
     }
 
     static String ordinaryName(String raw, IslandArea area) {

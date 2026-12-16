@@ -4,7 +4,7 @@
 
 ## External resource packs
 
-With **0.3.14-alpha13+26.3**, place the mod JAR in `mods` and the compatible `.qca.zip` or `.qca` file directly in the same instance’s `resourcepacks` folder. Use **Options → Resource Packs** to enable, reorder or disable it. No separate QCA switch is needed.
+With **0.3.14-alpha15+26.3**, place the mod JAR in `mods` and the compatible `.qca.zip` or `.qca` file directly in the same instance’s `resourcepacks` folder. Use **Options → Resource Packs** to enable, reorder or disable it. No separate QCA switch is needed.
 
 Keep the full filename and leave the archive packed. A file manager that hides known extensions shows `Example.qca.zip` as `Example.qca` with the ZIP icon. Minecraft can list the ZIP without QCA, but the resources inside its `qca/` folder require the mod. Renaming an old ZIP does not convert its contents.
 
@@ -12,7 +12,7 @@ Selected resources apply in singleplayer and multiplayer, including SkyBlock. A 
 
 Compatible packs can detect decoration and unused slots in SkyBlock chest menus with one to six rows, including new titles, paginated views, shops and pages without a back button. Buttons appear in their original positions as contents change. The player inventory, storage and dungeon terminals keep their grids. Input screens such as reforging, anvils and crafting keep their empty slots. When evidence is insufficient, only explicit decorations with hidden tooltips are removed.
 
-With base item mappings active, QCA matches textures by the actual Minecraft item ID. For example, a Dark Claymore backed by `minecraft:stone_sword` uses the pack’s stone sword. Unmapped items use their base model in the current resource pack order.
+With base item mappings active, QCA matches textures by the actual Minecraft item ID. For example, a Dark Claymore backed by `minecraft:stone_sword` uses the pack’s stone sword. Items without a matching rule keep their incoming models. Menu icons, explorer maps and item particles can share a base item and still look different. QCA keeps the original model when a generic replacement lacks the conditions needed to show shortbow cooldowns, dagger attunements or watering can levels.
 
 Paper, standard arrows, spectral arrows, tipped arrows, SkyBlock ammunition arrows and drills retain their incoming models. Packs can still assign a diamond sword to specific Katanas without changing ordinary blaze rods.
 
@@ -34,6 +34,8 @@ QCA can import 26 appearance settings from the same game instance. It keeps the 
 ## Hide regular mob nameplates
 
 Turn on **Hide regular mob nameplates** under **Combat → Combat Visibility** to reduce clutter from mob names and health in SkyBlock. It defaults to off. Bosses, minibosses, special mobs, recognized quest targets and unknown labels keep their original appearance.
+
+Graveyard Zombie and Crypt Ghoul labels can now be hidden even with the Undead icon before the name. A matching objective in the sidebar or Tab list keeps the label visible.
 
 This changes local rendering only. Slayer bosses and minibosses, Crimson Isle minibosses, M7 dragons, starred mobs, players and NPCs retain their existing labels. QCA checks received sidebar and Tab objectives and nearby markers. An ordinary mob involved in a quest without a visible clue may be indistinguishable from other mobs of that kind. The Wolf Slayer option still controls summoned wolves and ownership lines separately.
 
