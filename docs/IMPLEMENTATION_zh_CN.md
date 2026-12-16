@@ -6,7 +6,8 @@ Release `0.3.13` 面向 Minecraft 26.2 和 26.3。两个版本的依赖要求见
 
 QCA 扩展原版的压缩包后缀检查，仅接受本地资源包目录下的普通 `.qca` 文件。文件采用 ZIP 容器，根目录放置 `pack.mcmeta` 和资源目录。原版负责校验元数据、选择、排序和重载。QCA 不落盘解压，也不执行资源包中的代码。
 
-- 物品定义放在 `assets/qcloudy_addition/items/overrides/minecraft/<物品名>.json` 或 `assets/qcloudy_addition/items/overrides/skyblock/<小写物品ID>.json`，贴图和模型使用独立命名空间。渲染时先排除纸张，随后精确匹配 SkyBlock ID。普通规则只替换与物品基础 ID 一致的原模型，优先级更高的原版物品定义、模型或同名贴图优先。
+- 在 `assets/qcloudy_addition/items/overrides/minecraft/<物品名>.json` 中定义基础模型，在 `assets/qcloudy_addition/items/overrides/skyblock/<小写物品ID>.json` 中定义专用模型。贴图和模型使用独立命名空间。
+- 渲染时仅更换本地模型键。纸张、三种原版箭、SkyBlock 箭矢与钻头保留传入模型。钻头按工具 ID 识别，缺少 ID 时检查物品说明中的钻头类型行。其余物品先查 SkyBlock 精确映射（如 Katana），再按注册表中的 Minecraft ID 查基础模型。启用基础映射时，未映射的物品使用本身的默认模型，优先级更高的普通资源包仍然生效。仅含专用规则的包不会改变普通物品。
 - 26.3 的 `assets/qcloudy_addition/sky/overworld.json` 支持最多八层天空。每层读取同一包内的 `assets/qcloudy_addition/textures/sky/<file>.png`，布局为三列两行。`start`、`full`、`fade`、`end` 分别表示开始淡入、完全显示、开始淡出和结束的时刻，以午夜起算的分钟数表示。`rotation` 为每日旋转圈数，`additive` 控制叠加混合。客户端先画天空再画日月，停用后释放网格，重载后重新读取天空和物品规则。
 
 ## 狼 Slayer

@@ -4,6 +4,7 @@ import cloudy.autume.addition.inventory.SkyBlockItemData;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -11,19 +12,24 @@ import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.ItemLore;
 
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Pattern;
 
-/** Opt-in item definitions live in the external pack's namespace, never over vanilla paper. */
+/** Resolve local visuals by registry ID without rewriting the incoming stack or its components. */
 public final class ExternalItemModels {
     private static final String FOLDER = "items/overrides/";
     private static final String NS = "qcloudy_addition";
     // Stack data is immutable. Avoid copying a large bag of SkyBlock attributes on every draw.
     private static final Cache<CustomData, String> IDS = CacheBuilder.newBuilder().weakKeys().maximumSize(512).build();
+    private static final Cache<ItemLore, Boolean> DRILL_LORE = CacheBuilder.newBuilder().weakKeys().maximumSize(512).build();
+    private static final Pattern DRILL_TYPE = Pattern.compile(
+            "(?:[a-z] )?(?:COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|(?:VERY )?SPECIAL) DRILL(?: [a-z])?");
+    private static final Pattern DRILL_ID = Pattern.compile("(?:[A-Z0-9_]+_)?DRILL(?:_[0-9]+)?");
     private static volatile Rules active = new Rules(Map.of(), Map.of());
 
     private ExternalItemModels() {}
@@ -48,13 +54,17 @@ public final class ExternalItemModels {
                     Identifier model = Identifier.fromNamespaceAndPath(NS, "overrides/" + path);
                     if ("skyblock".equals(parts[0])) {
                         skyBlock.put(name.toUpperCase(Locale.ROOT), model);
-                    } else if ("minecraft".equals(parts[0]) && !"paper".equals(name)) {
+                    } else if ("minecraft".equals(parts[0]) && !preserveItem(name)) {
                         // A higher-priority normal pack can still own this item.
                         for (String key : new String[]{"items/" + name + ".json", "models/item/" + name + ".json",
                                 "textures/item/" + name + ".png"}) {
                             var winner = manager.getResource(Identifier.withDefaultNamespace(key));
                             if (winner.isPresent() && order.getOrDefault(winner.get().sourcePackId(), -1)
-                                    > order.getOrDefault(source, -1)) return;
+                                    > order.getOrDefault(source, -1)) {
+                                // Let Minecraft resolve the higher pack by the actual item ID, too.
+                                model = Identifier.withDefaultNamespace(name);
+                                break;
+                            }
                         }
                         base.put(name, model);
                     }
@@ -64,13 +74,41 @@ public final class ExternalItemModels {
 
     public static Identifier resolve(Identifier original, ItemStack stack) {
         Rules rules = active;
-        if (original == null || rules.empty() || stack.is(Items.PAPER)) return original;
+        if (rules.empty() || stack.isEmpty()) return original;
         Identifier item = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        if (!"minecraft".equals(item.getNamespace())) return original;
+        // Menu icons often carry large metadata blobs. Skip them before parsing any NBT.
+        if (preserveItem(item.getPath())) return original;
         var data = stack.get(DataComponents.CUSTOM_DATA);
-        String id = data != null && !rules.skyBlock().isEmpty()
-                ? IDS.asMap().computeIfAbsent(data, ignored -> SkyBlockItemData.itemId(stack)) : "";
-        return rules.resolve(original, item.getPath(), id);
+        String id = data == null ? "" : IDS.asMap().computeIfAbsent(data, ignored -> SkyBlockItemData.itemId(stack));
+        if (id.isEmpty()) {
+            var lore = stack.get(DataComponents.LORE);
+            if (lore != null && DRILL_LORE.asMap().computeIfAbsent(lore, ExternalItemModels::hasDrillType)) return original;
+        }
+        return rules.resolve(original, item, id);
+    }
+
+    private static boolean hasDrillType(ItemLore lore) {
+        var lines = lore.lines();
+        for (int i = lines.size() - 1; i >= 0; i--) {
+            String line = lines.get(i).getString();
+            if (line.contains("DRILL") && DRILL_TYPE.matcher(ChatFormatting.stripFormatting(line).strip()).matches()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean preserveItem(String name) {
+        return switch (name) {
+            case "paper", "arrow", "spectral_arrow", "tipped_arrow" -> true;
+            default -> false;
+        };
+    }
+
+    private static boolean preserveSkyBlockItem(String id) {
+        // Exclude tools and ammunition, but not e.g. DRILL_ENGINE or ARROW_SWAPPER.
+        return id.equals("ARROW") || id.endsWith("_ARROW")
+                || (id.contains("DRILL") && DRILL_ID.matcher(id).matches());
     }
 
     record Rules(Map<String, Identifier> base, Map<String, Identifier> skyBlock) {
@@ -78,12 +116,15 @@ public final class ExternalItemModels {
             return base.isEmpty() && skyBlock.isEmpty();
         }
 
-        Identifier resolve(Identifier original, String item, String id) {
-            if ("paper".equals(item)) return original;
+        Identifier resolve(Identifier original, Identifier item, String id) {
+            if (!"minecraft".equals(item.getNamespace()) || preserveItem(item.getPath()) || preserveSkyBlockItem(id)) return original;
+            // Local guide icons use a player head only as a carrier.
+            if (original != null && NS.equals(original.getNamespace()) && original.getPath().startsWith("shards/")) return original;
             Identifier special = skyBlock.get(id);
             if (special != null) return special;
-            if (!"minecraft".equals(original.getNamespace()) || !original.getPath().equals(item)) return original;
-            return base.getOrDefault(item, original);
+            // A pack with only special definitions must not change other stacks.
+            if (base.isEmpty()) return original;
+            return base.getOrDefault(item.getPath(), item);
         }
     }
 }

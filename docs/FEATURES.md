@@ -4,9 +4,13 @@
 
 ## External resource packs
 
-With **0.3.14-alpha9+26.3**, install the mod JAR under `mods` and put compatible `.qca` files under `resourcepacks` without extracting them. Use **Options → Resource Packs** to select, order or remove them. No separate QCA switch is needed. Renaming an old Minecraft ZIP does not convert its format.
+With **0.3.14-alpha10+26.3**, install the mod JAR under `mods` and put compatible `.qca` files under `resourcepacks` without extracting them. Use **Options → Resource Packs** to select, order or remove them. No separate QCA switch is needed. Renaming an old Minecraft ZIP does not convert its format.
 
-The selected resources apply in singleplayer and multiplayer, including SkyBlock. A pack may supply day, evening and night skies for the Overworld. Special item rules check the exact SkyBlock ID, so an ordinary blaze rod can keep its original appearance while a Katana uses a diamond sword. Paper stacks retain their incoming models, including menu icons.
+Selected resources apply in singleplayer and multiplayer, including SkyBlock. A pack may supply day, evening and night skies for the Overworld.
+
+With base item mappings active, QCA matches textures by the actual Minecraft item ID. For example, a Dark Claymore backed by `minecraft:stone_sword` uses the pack’s stone sword. Unmapped items use their base model in the current resource pack order.
+
+Paper, standard arrows, spectral arrows, tipped arrows, SkyBlock ammunition arrows and drills retain their incoming models. Packs can still assign a diamond sword to specific Katanas without changing ordinary blaze rods.
 
 ## Player Appearance
 

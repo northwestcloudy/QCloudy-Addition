@@ -29,29 +29,75 @@ final class ExternalPackTest {
     }
 
     private static final Identifier SWORD = Identifier.parse("qcloudy_addition:overrides/minecraft/diamond_sword");
+    private static final Identifier STONE = Identifier.parse("qcloudy_addition:overrides/minecraft/stone_sword");
     private static final Identifier PAPER = Identifier.parse("minecraft:paper");
     private static final Identifier ROD = Identifier.parse("minecraft:blaze_rod");
-    private static final Identifier CUSTOM = Identifier.parse("other:menu");
+    private static final Identifier CUSTOM = Identifier.parse("hypixel_skyblock:item/example");
+    private static final Identifier DIAMOND_SWORD = Identifier.parse("minecraft:diamond_sword");
+    private static final Identifier STONE_SWORD = Identifier.parse("minecraft:stone_sword");
     private static final ExternalItemModels.Rules RULES = new ExternalItemModels.Rules(
-            Map.of("paper", SWORD, "diamond_sword", SWORD),
+            Map.of("paper", SWORD, "arrow", SWORD, "diamond_sword", SWORD, "stone_sword", STONE),
             Map.of("ATOMSPLIT_KATANA", SWORD, "VOIDWALKER_KATANA", SWORD, "VOIDEDGE_KATANA", SWORD, "VORPAL_KATANA", SWORD));
 
     @Test
-    void paperAlwaysKeepsTheIncomingModelEvenWithASpecialId() {
-        for (var key : List.of(PAPER, CUSTOM, ROD)) {
-            for (var id : List.of("", "ATOMSPLIT_KATANA", "MENU")) assertSame(key, RULES.resolve(key, "paper", id));
+    void paperAndArrowsRetainIncomingModelsBeforeAnySpecialMapping() {
+        for (var item : List.of(PAPER, Identifier.parse("minecraft:arrow"), Identifier.parse("minecraft:spectral_arrow"),
+                Identifier.parse("minecraft:tipped_arrow"))) {
+            for (var key : List.of(item, CUSTOM, DIAMOND_SWORD)) {
+                for (var id : List.of("", "ATOMSPLIT_KATANA", "MENU")) assertSame(key, RULES.resolve(key, item, id));
+            }
+            assertNull(RULES.resolve(null, item, "ATOMSPLIT_KATANA"));
         }
     }
 
     @Test
-    void aKatanaRequiresAnExactSkyBlockId() {
-        for (var id : RULES.skyBlock().keySet()) assertEquals(SWORD, RULES.resolve(ROD, "blaze_rod", id));
-        for (var id : List.of("", "KATANA", "VOIDEDGE_KATANA_FAKE", "BLAZE_ROD", "Atomsplit Katana")) {
-            assertSame(ROD, RULES.resolve(ROD, "blaze_rod", id));
+    void theActualItemWinsEvenWhenTheServerSelectsAnUnrelatedModel() {
+        for (var key : List.of(STONE_SWORD, DIAMOND_SWORD, CUSTOM, PAPER)) {
+            assertEquals(STONE, RULES.resolve(key, STONE_SWORD, "DARK_CLAYMORE"));
+            assertEquals(SWORD, RULES.resolve(key, DIAMOND_SWORD, "DARK_CLAYMORE"));
+            assertEquals(STONE, RULES.resolve(key, STONE_SWORD, ""));
+            assertEquals(ROD, RULES.resolve(key, ROD, "UNLISTED"));
         }
-        assertSame(CUSTOM, RULES.resolve(CUSTOM, "diamond_sword", ""));
-        assertEquals(SWORD, RULES.resolve(Identifier.withDefaultNamespace("diamond_sword"), "diamond_sword", ""));
-        assertEquals(ROD, new ExternalItemModels.Rules(Map.of(), Map.of()).resolve(ROD, "blaze_rod", "VORPAL_KATANA"));
+        assertEquals(STONE, RULES.resolve(null, STONE_SWORD, ""));
+        assertEquals(ROD, RULES.resolve(CUSTOM, ROD, ""));
+    }
+
+    @Test
+    void aKatanaRequiresAnExactSkyBlockId() {
+        for (var id : RULES.skyBlock().keySet()) {
+            assertEquals(SWORD, RULES.resolve(ROD, ROD, id));
+            assertEquals(SWORD, RULES.resolve(CUSTOM, STONE_SWORD, id));
+        }
+        for (var id : List.of("", "KATANA", "VOIDEDGE_KATANA_FAKE", "BLAZE_ROD", "Atomsplit Katana")) {
+            assertEquals(ROD, RULES.resolve(CUSTOM, ROD, id));
+        }
+    }
+
+    @Test
+    void drillToolsAndArrowAmmoAreProtectedIndependentlyOfTheirBaseItem() {
+        for (var id : List.of("MITHRIL_DRILL_1", "MITHRIL_DRILL_2", "GEMSTONE_DRILL_1", "GEMSTONE_DRILL_2",
+                "GEMSTONE_DRILL_3", "GEMSTONE_DRILL_4", "TITANIUM_DRILL_1", "TITANIUM_DRILL_2", "TITANIUM_DRILL_3",
+                "TITANIUM_DRILL_4", "DIVAN_DRILL", "NEW_DRILL_12", "ARROW", "BOUNCY_ARROW", "GOLD_TIPPED_ARROW")) {
+            assertSame(CUSTOM, RULES.resolve(CUSTOM, STONE_SWORD, id), id);
+            var explicit = new ExternalItemModels.Rules(RULES.base(), Map.of(id, SWORD));
+            assertSame(CUSTOM, explicit.resolve(CUSTOM, DIAMOND_SWORD, id), id);
+        }
+        for (var id : List.of("TITANIUM_DRILL_ENGINE", "DRILL_FUEL", "DRILL_PART", "ARROW_SWAPPER",
+                "TOXIC_ARROW_POISON", "MITHRIL_DRILL_1_FAKE")) {
+            assertEquals(STONE, RULES.resolve(CUSTOM, STONE_SWORD, id), id);
+        }
+    }
+
+    @Test
+    void disablingOrUsingASpecialOnlyPackLeavesOrdinaryStacksAlone() {
+        for (var specials : List.of(Map.<String, Identifier>of(), RULES.skyBlock())) {
+            var rules = new ExternalItemModels.Rules(Map.of(), specials);
+            assertSame(CUSTOM, rules.resolve(CUSTOM, STONE_SWORD, "DARK_CLAYMORE"));
+        }
+        assertSame(CUSTOM, new ExternalItemModels.Rules(Map.of(), Map.of()).resolve(CUSTOM, ROD, "ATOMSPLIT_KATANA"));
+        assertSame(CUSTOM, RULES.resolve(CUSTOM, Identifier.parse("another_mod:stone_sword"), "ATOMSPLIT_KATANA"));
+        var shard = Identifier.parse("qcloudy_addition:shards/guide");
+        assertSame(shard, RULES.resolve(shard, Identifier.parse("minecraft:player_head"), ""));
     }
 
     @Test
