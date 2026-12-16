@@ -36,7 +36,17 @@ final class MobNameplateRulesTest {
                 "Shadow Assassin", "Lost Adventurer", "Frozen Adventurer", "Angry Archaeologist", "King Midas",
                 "Superior Dragon", "Endstone Protector", "Special Zealot", "Scatha", "Thunder", "Lord Jawbus",
                 "Golden Ghoul", "Key Guardian", "Broodmother", "Shiny Pig", "Uncatalogued Creature");
-        assertNull(ordinaryName("[Lv10] Blaze 200❤", IslandArea.CRIMSON_ISLE));
+    }
+
+    @Test
+    void ambiguousQuestNamesStayVisibleWhileTheIslandIsUnresolved() {
+        for (String name : List.of("Blaze", "Wither Guard")) {
+            String label = "[Lv10] " + name + " 200❤";
+            assertNull(ordinaryName(label, IslandArea.NONE));
+            assertNull(ordinaryName(label, IslandArea.CRIMSON_ISLE));
+            assertNotNull(ordinaryName(label, IslandArea.HUB));
+        }
+        assertNotNull(ordinaryName("[Lv1] Zombie 100❤", IslandArea.NONE));
         assertNull(ordinaryName("[Lv10] Watcher 200❤", IslandArea.NONE));
         assertNotNull(ordinaryName("[Lv10] Watcher 200❤", IslandArea.THE_END));
     }

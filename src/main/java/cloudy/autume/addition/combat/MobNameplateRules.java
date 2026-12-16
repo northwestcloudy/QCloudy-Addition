@@ -63,10 +63,10 @@ final class MobNameplateRules {
         if (!match.matches()) return null;
         String name = match.group(1).toLowerCase(Locale.ROOT);
         if (!ORDINARY.contains(name)) return null;
-        // On the Isle even a bare "Blaze" can be Elle's story target.
-        if (area == IslandArea.CRIMSON_ISLE && name.equals("blaze")) return null;
+        // Keep ambiguous quest names while the island is still resolving, too.
+        if ((area == IslandArea.CRIMSON_ISLE || area == IslandArea.NONE)
+                && (name.equals("blaze") || name.equals("wither guard"))) return null;
         if (name.equals("watcher") && area != IslandArea.THE_END) return null;
-        if (area == IslandArea.CRIMSON_ISLE && name.equals("wither guard")) return null;
         return name;
     }
 
