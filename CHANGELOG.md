@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.3.14-alpha12] - 2026-12-16
+
+- Added **Hide regular mob nameplates** under **Combat → Combat Visibility**. This optional filter keeps bosses, minibosses, special mobs and recognized quest targets visible.
+
 ## [0.3.14-alpha8] - 2026-12-15
 
 - Added **Hide extra Wolf Slayer tags** under **SLAYER → Wolf Slayer**. Hide summoned wolves’ nameplates and matching `SLAYER BOSS` owner lines in your own and other players’ fights while keeping boss names and health visible. It defaults to off and works independently of Wolf Slayer Helper.

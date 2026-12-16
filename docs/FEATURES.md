@@ -4,13 +4,13 @@
 
 ## External resource packs
 
-With **0.3.14-alpha11+26.3**, place the mod JAR in `mods` and the compatible `.qca.zip` or `.qca` file directly in the same instance’s `resourcepacks` folder. Use **Options → Resource Packs** to enable, reorder or disable it. No separate QCA switch is needed.
+With **0.3.14-alpha12+26.3**, place the mod JAR in `mods` and the compatible `.qca.zip` or `.qca` file directly in the same instance’s `resourcepacks` folder. Use **Options → Resource Packs** to enable, reorder or disable it. No separate QCA switch is needed.
 
 Keep the full filename and leave the archive packed. A file manager that hides known extensions shows `Example.qca.zip` as `Example.qca` with the ZIP icon. Minecraft can list the ZIP without QCA, but the resources inside its `qca/` folder require the mod. Renaming an old ZIP does not convert its contents.
 
 Selected resources apply in singleplayer and multiplayer, including SkyBlock. A pack may supply day, evening and night skies for the Overworld.
 
-Packs with SkyBlock menu rules can hide decorative glass panes and unused slot borders in the upper panel of menus such as **SkyBlock Menu** and **Bank**. Button icons and click targets stay in place. Item input slots, the player inventory and dungeon terminals keep their usual behavior and layout.
+Compatible packs can detect decoration and unused slots in SkyBlock chest menus with one to six rows, including new titles, paginated views, shops and pages without a back button. Buttons appear in their original positions as contents change. The player inventory, storage and dungeon terminals keep their grids. Input screens such as reforging, anvils and crafting keep their empty slots. When evidence is insufficient, only explicit decorations with hidden tooltips are removed.
 
 With base item mappings active, QCA matches textures by the actual Minecraft item ID. For example, a Dark Claymore backed by `minecraft:stone_sword` uses the pack’s stone sword. Unmapped items use their base model in the current resource pack order.
 
@@ -28,6 +28,12 @@ Open **General → Player Appearance** and right-click either card to adjust it.
 In **0.3.14-alpha5+26.3**, bind **Open Player Appearance** under **Player Proportions** and **Toggle Empty Hand Visibility** under **First-Person View**. Both start unbound. Click the shortcut row and press a key or mouse button, optionally with modifiers. Press `Esc` while listening to clear it. Use shortcuts during gameplay with menus and chat closed. The empty-hand shortcut requires QCA’s First-Person View to be active. **Restore defaults** resets only the current page’s options and keeps both main switches and all bindings.
 
 QCA can import 26 appearance settings from the same game instance. It keeps the original file and your existing QCA bindings. If the source settings stay the same, your later QCA edits survive restarts. When a card says **Managed by another mod**, QCA saves your edits but leaves rendering to that mod.
+
+## Hide regular mob nameplates
+
+Turn on **Hide regular mob nameplates** under **Combat → Combat Visibility** to reduce clutter from mob names and health in SkyBlock. It defaults to off. Bosses, minibosses, special mobs, recognized quest targets and unknown labels keep their original appearance.
+
+This changes local rendering only. Slayer bosses and minibosses, Crimson Isle minibosses, M7 dragons, starred mobs, players and NPCs retain their existing labels. QCA checks received sidebar and Tab objectives and nearby markers. An ordinary mob involved in a quest without a visible clue may be indistinguishable from other mobs of that kind. The Wolf Slayer option still controls summoned wolves and ownership lines separately.
 
 ## Wolf Slayer
 

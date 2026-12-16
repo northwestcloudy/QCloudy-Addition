@@ -66,7 +66,7 @@ The quick view contacts only `https://api.qcloudy.net`; the mod never contains o
 
 **0.3.14-alpha11+26.3** supports `.qca.zip` packs and keeps support for the original `.qca` format introduced in **0.3.14-alpha9+26.3**. Put the pack directly in your instance’s `resourcepacks` folder and enable it under **Options → Resource Packs**. Keep the file intact. If your file manager hides known extensions, `Example.qca.zip` appears as `Example.qca` with the ZIP icon.
 
-Packs are distributed separately and apply globally while selected. A pack can also hide decorative panes and unused slots in SkyBlock menus while keeping button icons, input slots and the player inventory visible. See [external resource packs](docs/FEATURES.md#external-resource-packs).
+Packs are distributed separately and apply globally while selected. In **0.3.14-alpha12+26.3**, compatible packs can recognize SkyBlock chest menus by their contents regardless of title and hide unused slots while keeping buttons, input slots and the player inventory. See [external resource packs](docs/FEATURES.md#external-resource-packs).
 
 **0.3.14-alpha10+26.3** matches textures by Minecraft item ID. Paper, arrows and drills keep their original models, and Katana mappings still apply.
 
@@ -114,6 +114,8 @@ Foraging and Hunting are separate top-level settings categories, while Safari is
 - **Island Weather HUD** — reads the received scoreboard weather symbol together with the current island. It supports all 11 weather islands, keeps the panel through brief icon blinking, and expires missing scoreboard evidence after 15 seconds. Island/world changes clear it immediately; unknown symbols and Glacite Mineshafts never receive guessed weather. A symbol does not supply a remaining-time countdown.
 
 ### Combat
+
+- **0.3.14-alpha12+26.3** Turn on **Hide regular mob nameplates** under **Combat → Combat Visibility** to reduce clutter from mob names and health in SkyBlock. It defaults to off. Bosses, minibosses, special mobs, recognized quest targets and unknown labels keep their original appearance.
 
 - **Ender Dragon Highlight** — puts Hypixel Ender Dragons in the vanilla outline pipeline while the scoreboard location is The End or Dragon's Nest. The outline color is selectable from red, yellow, cyan, green, purple, and white.
 - **Power Orb & SOS Despawn Alert** — the four Power Orbs use exact player-owned despawn chat lines. Warning/Alert/SOS Flares use exact item IDs plus the successful placement sound to start a three-minute local lifecycle. Replacing a Flare resets the complete three-minute timer and invalidates the old expiry. Failed uses, entity unload, distance, and buff range do not trigger an alert. Power Orb, Flare, center text, sound, and volume are independently configurable; sound defaults to 64%.

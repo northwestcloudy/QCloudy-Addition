@@ -4,7 +4,7 @@ Release `0.3.13` targets Minecraft 26.2 and 26.3. See the [installation table](.
 
 ## External resource packs
 
-**0.3.14-alpha11+26.3** supports two ZIP layouts for local files directly inside `resourcepacks`. Both use a root `pack.mcmeta` and an optional root `pack.png`. Minecraft validates the metadata and manages pack selection, order and reloads. QCA reads resources directly from the archive without extracting files to disk or executing code.
+**0.3.14-alpha12+26.3** supports two ZIP layouts for local files directly inside `resourcepacks`. Both use a root `pack.mcmeta` and an optional root `pack.png`. Minecraft validates the metadata and manages pack selection, order and reloads. QCA reads resources directly from the archive without extracting files to disk or executing code.
 
 - Original `.qca` packs keep `assets/` at the root. QCA extends vanilla pack discovery to recognize the suffix.
 - For `.qca.zip`, move the resource tree under `qca/assets/`, preserving all paths below `assets/`. Minecraft can list the ZIP from its root metadata. QCA reads the `qca/` overlay when the pack is selected. Without QCA, the overlay is inactive.
@@ -13,11 +13,17 @@ The following paths are relative to the resource root, which is `qca/` in the ne
 
 - Optional `assets/qcloudy_addition/menus/skyblock.json` specifies which background column to sample and whether to hide decorative panes and unused slots. For example, the full path in a `.qca.zip` archive is `qca/assets/qcloudy_addition/menus/skyblock.json`. The rules affect only the upper panel of SkyBlock button menus. They preserve button icons, input slots, the player inventory, click handling and dungeon terminals.
   - The same pack must supply `minecraft:textures/gui/container/generic_54.png`. Set `backgroundColumn` to a clear column from 1 to 6 in its left margin.
-  - `navigation` maps item IDs to exact button names. At least one pair must match. `fillerPanes` lists stained glass pane IDs eligible for hiding when the pane has a blank name and no meaningful lore. Only a matching title and row count in `displayOnly` also hides empty frames.
+  - Start with the [generic menu rules](examples/skyblock.json). A minimal `<name>.qca.zip` needs a compatible `pack.mcmeta` at the root, the rules above, and your own `qca/assets/minecraft/textures/gui/container/generic_54.png`. QCA reads both resources from the same active pack without checking its brand. If another pack overrides the panel, the empty-slot effect stops. Omit the rules if your panel has no clean margin. Renaming an ordinary ZIP alone does not convert it.
+  - Earlier packs keep their `navigation` and `displayOnly` semantics. Since Alpha 12, `automatic` opts in to content recognition across one to six rows using navigation, `buttonHints` in lore or named controls and decorative panes. Titles matching `keepGrid` retain all slots. A `keepEmpty` title or `inputHints` in lore preserves empty slots. Title patterns support wildcards only at the ends.
+  - `fillerPanes` lists panes with blank names. `automatic.hiddenPanes` maps title patterns to panes whose entire tooltip is hidden. Use `*` for all titles. These decorations can be hidden individually even without navigation. Named controls, nonblank lore, stacks, glint and SkyBlock IDs remain visible. Each screen rechecks its upper inventory when contents, title or active rules change.
 
 - Place base definitions in `assets/qcloudy_addition/items/overrides/minecraft/<item>.json` and special definitions in `assets/qcloudy_addition/items/overrides/skyblock/<lowercase_id>.json`. Keep models and textures in the pack’s own namespace.
 - Only the local render key changes. Paper, the three vanilla arrow types, SkyBlock arrows and drills keep their incoming model. QCA checks the drill ID or, if absent, the drill type line in lore. Remaining stacks use an exact SkyBlock match (such as a Katana), then the Minecraft registry ID. With base mappings active, unmapped items use their own default models and higher-priority vanilla overrides still win. Special-only packs leave ordinary items alone.
 - In 26.3, `assets/qcloudy_addition/sky/overworld.json` accepts up to eight layers. Each names a 3 × 2 atlas at `assets/qcloudy_addition/textures/sky/<file>.png` in the same archive. Set `start`, `full`, `fade` and `end` in minutes after midnight, `rotation` in turns per day and `additive` for additive blending. The client draws them before celestial bodies and releases the mesh when disabled. Reloading replaces both the sky and item rules.
+
+## Hide regular mob nameplates
+
+The independent `combat.hideOrdinaryMobTags` switch runs only in SkyBlock. Mob, armor stand and single-line text display labels must match an exact regular mob name and health format. Special modifiers, multiline text, unknown labels and nearby interaction or elite markers prevent hiding. The filter also checks sidebar and Tab objectives. Only render state changes. Entity data, player names, hitboxes, outlines and Slayer tracking are preserved.
 
 ## Wolf Slayer
 

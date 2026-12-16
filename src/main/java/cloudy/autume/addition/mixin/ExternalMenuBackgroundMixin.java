@@ -12,13 +12,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ContainerScreen.class)
 abstract class ExternalMenuBackgroundMixin implements ExternalMenus.View {
+    @Unique private final ExternalMenus.Layout qca$layout = new ExternalMenus.Layout();
     @Unique private long qca$blankCells;
 
     @Inject(method = "extractBackground", at = @At(value = "INVOKE", shift = At.Shift.AFTER,
             target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;extractBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V"),
             cancellable = true)
     private void qca$menuBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
-        qca$blankCells = ExternalMenus.draw((ContainerScreen) (Object) this, graphics);
+        qca$blankCells = ExternalMenus.draw((ContainerScreen) (Object) this, graphics, qca$layout);
         if (qca$blankCells != 0) ci.cancel();
     }
 

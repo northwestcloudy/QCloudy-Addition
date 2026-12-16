@@ -21,6 +21,7 @@
     "ExternalItemModelMixin",
     "ExternalSkyMixin",
     "LivingEntityRendererMixin",
+    "MobTextDisplayMixin",
     "FirstPersonViewMixin",
     "PlayerArmorVisualsMixin",
     "PlayerHeldItemMixin",

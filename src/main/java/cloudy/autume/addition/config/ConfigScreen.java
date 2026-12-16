@@ -799,6 +799,8 @@ public final class ConfigScreen extends Screen {
         DEPLOYABLE_EXPIRY_ALERT(FeatureGroup.COMBAT_DEPLOYABLES, "config.combat.deployable_expiry",
                 "config.desc.combat.deployable_expiry"),
         DRAGON_HIGHLIGHT(FeatureGroup.COMBAT_VISIBILITY, "config.dragon_highlight", "config.desc.dragon_highlight"),
+        HIDE_ORDINARY_MOB_TAGS(FeatureGroup.COMBAT_VISIBILITY, "config.combat.hide_ordinary_mob_tags",
+                "config.desc.combat.hide_ordinary_mob_tags"),
         PET_HUD(FeatureGroup.PET_DISPLAY, "config.pet_hud", "config.desc.pet_hud"),
         CENTURY_CAKE_EFFECTS(FeatureGroup.CENTURY_CAKES, "config.century_cake",
                 "config.desc.century_cake"),
@@ -875,6 +877,7 @@ public final class ConfigScreen extends Screen {
                 case PHOENIX_COOLDOWN_HUD -> config.combat.phoenixCooldownHud;
                 case DEPLOYABLE_EXPIRY_ALERT -> config.combat.deployableExpiryAlert;
                 case DRAGON_HIGHLIGHT -> config.combat.enderDragonHighlight;
+                case HIDE_ORDINARY_MOB_TAGS -> config.combat.hideOrdinaryMobTags;
                 case PET_HUD -> config.pets.equippedPetHud;
                 case CENTURY_CAKE_EFFECTS -> config.centuryCakes.expiryAlerts;
                 case SHARD_FUSION_HELPER -> config.inventory.shardFusionHelper;
@@ -958,6 +961,7 @@ public final class ConfigScreen extends Screen {
                 case DEPLOYABLE_EXPIRY_ALERT -> config.combat.deployableExpiryAlert =
                         !config.combat.deployableExpiryAlert;
                 case DRAGON_HIGHLIGHT -> config.combat.enderDragonHighlight = !config.combat.enderDragonHighlight;
+                case HIDE_ORDINARY_MOB_TAGS -> config.combat.hideOrdinaryMobTags = !config.combat.hideOrdinaryMobTags;
                 case PET_HUD -> config.pets.equippedPetHud = !config.pets.equippedPetHud;
                 case CENTURY_CAKE_EFFECTS -> config.centuryCakes.expiryAlerts =
                         !config.centuryCakes.expiryAlerts;
@@ -993,7 +997,7 @@ public final class ConfigScreen extends Screen {
                         FAIRY_SOUL_WAYPOINTS, SAFARI_CRITTER_HIGHLIGHT, BEEHEEMOTH_HELPER,
                         LASSO_REEL_SOUND, TREE_GIFT_ALERTS,
                         SPARKLING_ALERT, SNOOZLE_WALL_OVERLAY, SAFARI_BELT,
-                        DEATH_SAVE_ALERTS, DEPLOYABLE_EXPIRY_ALERT, DRAGON_HIGHLIGHT, CHAT_PEEK,
+                        DEATH_SAVE_ALERTS, DEPLOYABLE_EXPIRY_ALERT, DRAGON_HIGHLIGHT, HIDE_ORDINARY_MOB_TAGS, CHAT_PEEK,
                         CENTURY_CAKE_EFFECTS -> null;
                 case SHARD_FUSION_HELPER, ITEM_TIMESTAMPS, CURSOR_MEMORY, TELEPORT_SOUNDS -> null;
             };
@@ -1017,6 +1021,7 @@ public final class ConfigScreen extends Screen {
                     || this == MANUAL_RECONNECT || this == DEATH_SAVE_ALERTS
                     || this == TERMINAL_MIDDLE_CLICK || this == MIDDLE_CLICK_LD
                     || this == WOLF_SLAYER_HELPER || this == WOLF_SLAYER_HIDE_EXTRA_TAGS
+                    || this == HIDE_ORDINARY_MOB_TAGS
                     || this == DIRECT_MESSAGE_PARTY_REQUEST
                     || this == QUICK_PRIVATE_PARTY_REQUEST) return false;
             if (this == FAIRY_SOUL_WAYPOINTS) return false;

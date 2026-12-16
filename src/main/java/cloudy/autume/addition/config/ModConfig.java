@@ -810,6 +810,7 @@ public final class ModConfig {
     public static final class Combat {
         public boolean enderDragonHighlight = true;
         public int enderDragonHighlightColor = 0xFF405C;
+        public boolean hideOrdinaryMobTags;
         public boolean deployableExpiryAlert = true;
         public boolean deployablePowerOrbAlerts = true;
         public boolean deployableFlareAlerts = true;

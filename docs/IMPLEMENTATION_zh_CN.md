@@ -4,7 +4,7 @@ Release `0.3.13` 面向 Minecraft 26.2 和 26.3。两个版本的依赖要求见
 
 ## 外置资源包
 
-**0.3.14-alpha11+26.3** 支持直接放在本地 `resourcepacks` 文件夹中的两种 ZIP 布局。两种格式都在根目录放置 `pack.mcmeta`，可选图标为根目录的 `pack.png`。原版负责校验元数据、选择、排序和重载。QCA 直接读取压缩包内的资源，不落盘解压，也不执行包内代码。
+**0.3.14-alpha12+26.3** 支持直接放在本地 `resourcepacks` 文件夹中的两种 ZIP 布局。两种格式都在根目录放置 `pack.mcmeta`，可选图标为根目录的 `pack.png`。原版负责校验元数据、选择、排序和重载。QCA 直接读取压缩包内的资源，不落盘解压，也不执行包内代码。
 
 - 原有 `.qca` 包继续在根目录放置 `assets/`。QCA 扩展原版的资源包后缀检查以识别该格式。
 - 新的 `.qca.zip` 包将资源放在 `qca/assets/`，保留 `assets/` 下的相对路径。原版通过根目录的元数据列出压缩包。选中后由 QCA 读取 `qca/` 覆盖层。未安装 QCA 时，这一层的资源不生效。
@@ -13,11 +13,17 @@ Release `0.3.13` 面向 Minecraft 26.2 和 26.3。两个版本的依赖要求见
 
 - 可选的 `assets/qcloudy_addition/menus/skyblock.json` 指定背景采样列，以及是否隐藏装饰玻璃板和纯菜单中的闲置空位。在 `.qca.zip` 中，完整路径为 `qca/assets/qcloudy_addition/menus/skyblock.json`。这些规则只影响 SkyBlock 按钮菜单的上半部分，保留按钮图标、实际输入格、玩家背包、原有点击逻辑和地牢终端。
   - 同一个资源包还需提供 `minecraft:textures/gui/container/generic_54.png`。将 `backgroundColumn` 设为左边距中没有图案的一列，取值为 1 到 6。
-  - `navigation` 将物品 ID 对应到完整的按钮名称，至少要匹配一组才能生效。`fillerPanes` 列出允许隐藏的染色玻璃板 ID，仅处理名称为空白且没有有效描述的装饰板。只有标题和行数同时匹配 `displayOnly` 的菜单才额外隐藏空格边框。
+  - 可从[通用菜单规则](examples/skyblock.json)开始适配。最简的 `<自选名称>.qca.zip` 只需根目录的兼容版 `pack.mcmeta`、上述规则文件和自己的 `qca/assets/minecraft/textures/gui/container/generic_54.png`。QCA 从同一个已启用的包读取规则和底图，不限定包名。若其他包覆盖了底图，隐藏空格的效果会停用。底图左侧没有干净边距时可省略规则。普通 ZIP 只改后缀无法完成转换。
+  - 旧包继续使用 `navigation` 和 `displayOnly`。从 Alpha 12 起，包可用 `automatic` 按内容识别 1 至 6 行菜单。可通过导航按钮、`buttonHints` 操作提示或命名按钮与占位板组合识别。命中 `keepGrid` 的标题保留完整布局。命中 `keepEmpty` 或 `inputHints` 的输入界面仅隐藏装饰板。标题规则只识别首尾的 `*` 通配符。
+  - `fillerPanes` 指定空名装饰板。`automatic.hiddenPanes` 按标题匹配隐藏整个提示框的装饰板，通用规则用 `*`。即使没有菜单按钮也可单独处理这些格子。保留命名按钮、有效说明、多件物品、附魔光效及真实 SkyBlock 物品。每个界面缓存上栏内容，容器内容、标题或包规则发生变化时重新识别。
 
 - 在 `assets/qcloudy_addition/items/overrides/minecraft/<物品名>.json` 中定义基础模型，在 `assets/qcloudy_addition/items/overrides/skyblock/<小写物品ID>.json` 中定义专用模型。贴图和模型使用独立命名空间。
 - 渲染时仅更换本地模型键。纸张、三种原版箭、SkyBlock 箭矢与钻头保留传入模型。钻头按工具 ID 识别，缺少 ID 时检查物品说明中的钻头类型行。其余物品先查 SkyBlock 精确映射（如 Katana），再按注册表中的 Minecraft ID 查基础模型。启用基础映射时，未映射的物品使用本身的默认模型，优先级更高的普通资源包仍然生效。仅含专用规则的包不会改变普通物品。
 - 26.3 的 `assets/qcloudy_addition/sky/overworld.json` 支持最多八层天空。每层读取同一包内的 `assets/qcloudy_addition/textures/sky/<file>.png`，布局为三列两行。`start`、`full`、`fade`、`end` 分别表示开始淡入、完全显示、开始淡出和结束的时刻，以午夜起算的分钟数表示。`rotation` 为每日旋转圈数，`additive` 控制叠加混合。客户端先画天空再画日月，停用后释放网格，重载后重新读取天空和物品规则。
+
+## 隐藏普通生物名牌
+
+独立开关 `combat.hideOrdinaryMobTags` 只在 SkyBlock 生效。对普通生物、盔甲架和单行文字展示实体，仅匹配带血量且完整名称可确认的常见生物。保留特殊前后缀、多行文字、未知名牌及附近带独立交互或精英标记的目标。同步检查计分板和 Tab 的任务行。只改当帧渲染状态，保留原始实体信息、玩家名牌、碰撞、高亮和 Slayer 追踪。
 
 ## 狼 Slayer
 

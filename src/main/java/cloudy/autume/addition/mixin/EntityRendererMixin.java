@@ -1,5 +1,6 @@
 package cloudy.autume.addition.mixin;
 
+import cloudy.autume.addition.combat.MobNameplates;
 import cloudy.autume.addition.config.ConfigManager;
 import cloudy.autume.addition.hunting.HuntingTracker;
 import cloudy.autume.addition.slayer.WolfSlayerTags;
@@ -23,7 +24,8 @@ public class EntityRendererMixin {
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void autumeCloudyAddition$updateRenderState(Entity entity, EntityRenderState state,
                                                        float tickDelta, CallbackInfo callbackInfo) {
-        if (state.nameTag != null && ConfigManager.get().wolfSlayer.hideExtraTags && WolfSlayerTags.shouldHide(entity)) {
+        if (state.nameTag != null && (ConfigManager.get().wolfSlayer.hideExtraTags && WolfSlayerTags.shouldHide(entity)
+                || ConfigManager.get().combat.hideOrdinaryMobTags && MobNameplates.shouldHide(entity, state.nameTag))) {
             state.nameTag = null;
             state.nameTagAttachment = null;
         }

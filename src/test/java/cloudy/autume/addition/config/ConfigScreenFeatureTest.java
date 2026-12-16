@@ -1,5 +1,6 @@
 package cloudy.autume.addition.config;
 
+import com.google.gson.Gson;
 import com.mojang.blaze3d.platform.InputConstants;
 import org.junit.jupiter.api.Test;
 
@@ -42,6 +43,53 @@ final class ConfigScreenFeatureTest {
         feature.toggle(config);
         assertFalse(config.hudStyle.showOwnNameTag);
         assertFalse(config.hudStyle.animations);
+    }
+
+    @Test
+    void ordinaryMobTagsAreOptInAndIndependentOfTheOtherNameAndDragonSettings() {
+        var feature = ConfigScreen.Feature.HIDE_ORDINARY_MOB_TAGS;
+        assertEquals(ConfigScreen.Category.COMBAT, feature.category);
+        assertEquals(ConfigScreen.FeatureGroup.COMBAT_VISIBILITY, feature.group);
+        assertFalse(feature.hasSettings());
+        assertNull(feature.hudType());
+        assertFalse(feature.enabled(new ModConfig()));
+
+        var gson = new Gson();
+        var config = gson.fromJson("""
+                {"configVersion":33,"combat":{"enderDragonHighlight":false},
+                 "wolfSlayer":{"hideExtraTags":true},"hudStyle":{"showOwnNameTag":true}}
+                """, ModConfig.class);
+        config.normalize();
+        assertFalse(feature.enabled(config));
+        for (boolean expected : List.of(true, false)) {
+            feature.toggle(config);
+            config = gson.fromJson(gson.toJson(config), ModConfig.class);
+            config.normalize();
+            assertEquals(expected, feature.enabled(config));
+            assertFalse(config.combat.enderDragonHighlight);
+            assertTrue(config.wolfSlayer.hideExtraTags);
+            assertTrue(config.hudStyle.showOwnNameTag);
+        }
+    }
+
+    @Test
+    void bothLanguagesHaveOneOrdinaryMobTagCardWithQuestAndMinibossExceptions() {
+        String language = ConfigManager.get().language;
+        try {
+            for (String locale : List.of("en_us", "zh_cn")) {
+                ConfigManager.get().language = locale;
+                var cards = UnifiedModIntegration.buildFeatures(List.of()).stream()
+                        .filter(f -> f.qcloudyFeature == ConfigScreen.Feature.HIDE_ORDINARY_MOB_TAGS).toList();
+                assertEquals(1, cards.size());
+                var card = cards.getFirst();
+                boolean english = locale.equals("en_us");
+                assertEquals(english ? "Hide regular mob nameplates" : "隐藏普通生物名牌", card.title);
+                assertTrue(card.description.contains(english ? "minibosses" : "小 Boss"));
+                assertTrue(card.description.contains(english ? "quest targets" : "任务目标"));
+            }
+        } finally {
+            ConfigManager.get().language = language;
+        }
     }
 
     @Test
